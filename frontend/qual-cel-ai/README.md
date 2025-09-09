@@ -66,7 +66,7 @@ qual-cel-ai/
 O **shadcn/ui** não funciona como uma biblioteca comum:  
 ele copia os componentes direto para `src/components/ui/`, dando controle total para modificar estilos e comportamento.
 
-### ➕ Adicionar um novo componente
+### Adicionar um novo componente
 
 ```bash
 npx shadcn@latest add button
