@@ -59,7 +59,7 @@ export default function Home() {
                   <FormItem>
                     <FormLabel>Fabricante</FormLabel>
                     <FormControl>
-                      <Input placeholder="Ex: Apple" {...field} />
+                      <Input placeholder="Ex: Motorola" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -74,7 +74,7 @@ export default function Home() {
                   <FormItem>
                     <FormLabel>Modelo</FormLabel>
                     <FormControl>
-                      <Input placeholder="Ex: iPhone 15 Pro" {...field} />
+                      <Input placeholder="Ex: Motorola Edge 60 Pro" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
