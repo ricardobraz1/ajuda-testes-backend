@@ -31,6 +31,40 @@ services:
     networks:
       - app-network
 
+  mysql_qualcelai_bd:
+    image: mysql:latest
+    container_name: MySQL_qualcelai_bd
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: pass2025
+      MYSQL_DATABASE: qualcelai
+      MYSQL_CHARSET: utf8mb4
+      MYSQL_COLLATION: utf8mb4_unicode_ci
+    ports:
+      - "3306:3306"
+    volumes:
+      - volume_mysql_qualcelai_bd:/var/lib/mysql
+    networks:
+      - app-network
+
+  phpmyadmin_qualcelai_bd:
+    image: phpmyadmin/phpmyadmin
+    container_name: PHPMyAdmin_qualcelai_bd
+    restart: always
+    depends_on:
+      - mysql_qualcelai_bd
+    ports:
+      - "8080:80"
+    environment:
+      PMA_HOST: mysql_qualcelai_bd
+      MYSQL_ROOT_PASSWORD: pass2025
+    networks:
+      - app-network
+
 networks:
   app-network:
     driver: bridge
+
+volumes:
+  volume_mysql_qualcelai_bd:
+  logs:
