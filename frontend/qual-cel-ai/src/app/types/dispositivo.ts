@@ -1,13 +1,12 @@
 export interface CreateDispositivoDTO {
-    tx_fabricante: string;
-    tx_modelo: string;
+  fabricante: string;
+  modelo: string;
 }
 
-
 export interface Dispositivo {
-    id_dispositivo: string;
-    tx_fabricante: string;
-    tx_modelo: string;
-    createdAt: string;
-    updatedAt: string;
+  idDispositivo: string;
+  fabricante: string;
+  modelo: string;
+  createdAt: string;
+  updatedAt: string;
 }

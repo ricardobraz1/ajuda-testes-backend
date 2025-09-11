@@ -14,14 +14,76 @@ datasource db {
 }
 
 model Dispositivo {
-  id_dispositivo String   @id @default(uuid()) @db.Char(36)
-  tx_fabricante  String   @db.VarChar(100)
-  tx_modelo      String   @db.VarChar(100)
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  idDispositivo     String      @id @default(uuid()) @db.Char(36) @map("id_dispositivo")
+  fabricante        String      @db.VarChar(40) @map("tx_fabricante")
+  modelo            String      @db.VarChar(100) @map("tx_modelo")
+  CreatedAt         DateTime    @default(now()) @map("dt_created_at")
+  UpdatedAt         DateTime?   @updatedAt @map("dt_updated_at")
 
-  @@index([tx_fabricante])
-  @@index([tx_modelo])
+  @@index([fabricante])
+  @@index([modelo])
+
+  @@map("dispositivo")
+
+  caracteristicas Caracteristica_dispositivo[]
+
+}
+model Usuario {
+  idUsuario     String       @id @default(uuid()) @db.Char(36) @map("id_usuario")
+  username      String       @unique @db.VarChar(30) @map("tx_username")
+  nome          String       @db.VarChar(45) @map("tx_nome")
+  nascimento    DateTime     @db.Date @map("dt_nascimento") 
+  tipo          String       @db.Char(1) @map("tx_tipo") //0 - Administrador 1- Usuário
+
+  favoritos     Favorito[]
+  pesquisas     Pesquisa[]
+
+  @@index([username])
+
+  @@map("usuario")
 }
 
+model Caracteristica {
+  idCaracteristica    String      @id @default(uuid()) @db.Char(36) @map("id_caracteristica")
+  tipo                String      @db.VarChar(45) @map("tx_tipo")  //memória, armazenamento, câmera, bateria
+  descricao           String      @db.VarChar(45) @map("tx_descricao") //16 GB, 256 GB, 48 MP, 5000 mAh
 
+  dispositivos     Caracteristica_dispositivo[]
+  pesquisas        Pesquisa[]
+
+  @@map("caracteristica")
+}
+
+model Caracteristica_dispositivo {
+  idCatDispositivo  String    @id @default(uuid()) @db.Char(36) @map("id_cat_dispositivo")
+  idCaracteristica  String    @map("id_caracteristica")
+  idDispositivo     String    @map("id_dispositivo")
+
+  caracteristica    Caracteristica @relation(fields: [idCaracteristica], references: [idCaracteristica])
+  dispositivo       Dispositivo    @relation(fields: [idDispositivo], references: [idDispositivo])
+  favoritos         Favorito[]
+
+  @@map("caracteristica_dispositivo")
+}
+
+model Favorito {
+  idFavorito        String   @id @default(uuid()) @db.Char(36) @map("id_favorito")
+  idUsuario         String   @map("id_usuario")
+  idCatDispositivo  String   @map("id_cat_dispositivo")
+
+  usuario           Usuario                  @relation(fields: [idUsuario], references: [idUsuario])
+  catDispositivo    Caracteristica_dispositivo @relation(fields: [idCatDispositivo], references: [idCatDispositivo])
+
+  @@map("favorito")
+}
+
+model Pesquisa {
+  idPesquisa       String   @id @default(uuid()) @db.Char(36) @map("id_pesquisa")
+  idUsuario        String   @map("id_usuario")
+  idCaracteristica String   @map("id_caracteristica")
+
+  usuario          Usuario       @relation(fields: [idUsuario], references: [idUsuario])
+  caracteristica   Caracteristica @relation(fields: [idCaracteristica], references: [idCaracteristica])
+
+  @@map("pesquisa")
+}
