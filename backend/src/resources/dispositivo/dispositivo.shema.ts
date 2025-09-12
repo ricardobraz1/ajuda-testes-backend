@@ -11,6 +11,18 @@ const schema = Joi.object({
   caracteristicas: Joi.array().items(caracteristicaSchema).required(),
 });
 
+// schema para batch (lista de dispositivos)
+export const schemaBatch = Joi.array()
+  .items(schema)
+  .min(1)
+  .max(100) // limite de segurança
+  .required()
+  .messages({
+    "array.base": "O payload deve ser uma lista de dispositivos.",
+    "array.min": "É necessário enviar pelo menos 1 dispositivo.",
+    "array.max": "O limite máximo é de 100 dispositivos por requisição.",
+  });
+
 export const pesquisaSchema = Joi.object({
   caracteristicas: Joi.array()
     .items(caracteristicaSchema)

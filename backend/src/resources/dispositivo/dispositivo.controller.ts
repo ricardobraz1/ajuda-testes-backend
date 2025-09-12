@@ -13,6 +13,8 @@ import {
 } from "./dispositivo.service";
 import { StatusCodes, ReasonPhrases } from "http-status-codes";
 import createDispositivoError from "./dispositivo.errors";
+import { createManyDispositivos } from "./dispositivo.service"; // você precisa implementar no service
+
 
 /**
  * Pesquisa dispositivos por características.
@@ -177,4 +179,28 @@ const remove = async (req: Request, res: Response) => {
   }
 };
 
-export default { index, create, read, update, remove, pesquisa };
+
+/**
+ * Cria vários dispositivos de uma vez (batch).
+ * POST /dispositivos/batch
+ * Espera no body: [ { fabricante, modelo, caracteristicas }, ... ]
+ */
+
+const createMany = async (req: Request, res: Response) => {
+  /*
+    #swagger.summary = 'Adiciona uma lista de dispositivos de uma só vez.'
+  */
+  const dispositivos: CreateDispositivoDTO[] = req.body;
+
+  try {
+    const novosDispositivos = await createManyDispositivos(dispositivos);
+    res.status(StatusCodes.CREATED).json(novosDispositivos);
+  } catch (error) {
+    console.error(error);
+    res
+      .status(StatusCodes.INTERNAL_SERVER_ERROR)
+      .json({ message: ReasonPhrases.INTERNAL_SERVER_ERROR });
+  }
+};
+
+export default { index, create, read, update, remove, pesquisa, createMany };
