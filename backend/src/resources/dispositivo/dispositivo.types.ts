@@ -1,3 +1,8 @@
 import { Dispositivo } from "@prisma/client";
 
-export type CreateDispositivoDTO = Pick<Dispositivo, "tx_fabricante" | "tx_modelo">;
+export type CreateDispositivoDTO = Pick<Dispositivo, "fabricante" | "modelo"> & {
+  caracteristicas?: {
+    tipo: string;
+    descricao: string;
+  }[];
+};
