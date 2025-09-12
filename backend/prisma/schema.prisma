@@ -13,21 +13,21 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+
 model Dispositivo {
   idDispositivo     String      @id @default(uuid()) @db.Char(36) @map("id_dispositivo")
   fabricante        String      @db.VarChar(40) @map("tx_fabricante")
   modelo            String      @db.VarChar(100) @map("tx_modelo")
   CreatedAt         DateTime    @default(now()) @map("dt_created_at")
-  UpdatedAt         DateTime?   @updatedAt @map("dt_updated_at")
+  UpdatedAt         DateTime   @updatedAt @map("dt_updated_at")
 
-  @@index([fabricante])
-  @@index([modelo])
+  caracteristicas   Caracteristica_dispositivo[]
+  favoritos         Favorito[]
 
+  @@unique([fabricante, modelo], name: "fabricante_modelo")
   @@map("dispositivo")
-
-  caracteristicas Caracteristica_dispositivo[]
-
 }
+
 model Usuario {
   idUsuario     String       @id @default(uuid()) @db.Char(36) @map("id_usuario")
   username      String       @unique @db.VarChar(30) @map("tx_username")
@@ -38,41 +38,42 @@ model Usuario {
   favoritos     Favorito[]
   pesquisas     Pesquisa[]
 
-  @@index([username])
-
   @@map("usuario")
 }
 
 model Caracteristica {
   idCaracteristica    String      @id @default(uuid()) @db.Char(36) @map("id_caracteristica")
-  tipo                String      @db.VarChar(45) @map("tx_tipo")  //memória, armazenamento, câmera, bateria
-  descricao           String      @db.VarChar(45) @map("tx_descricao") //16 GB, 256 GB, 48 MP, 5000 mAh
+  tipo                String      @db.VarChar(45) @map("tx_tipo")  
+  descricao           String      @db.VarChar(45) @map("tx_descricao") 
 
   dispositivos     Caracteristica_dispositivo[]
   pesquisas        Pesquisa[]
 
+  @@unique([tipo, descricao], name: "tipo_descricao")
   @@map("caracteristica")
 }
 
 model Caracteristica_dispositivo {
-  idCatDispositivo  String    @id @default(uuid()) @db.Char(36) @map("id_cat_dispositivo")
-  idCaracteristica  String    @map("id_caracteristica")
   idDispositivo     String    @map("id_dispositivo")
+  idCaracteristica  String    @map("id_caracteristica")
 
   caracteristica    Caracteristica @relation(fields: [idCaracteristica], references: [idCaracteristica])
-  dispositivo       Dispositivo    @relation(fields: [idDispositivo], references: [idDispositivo])
+  dispositivo       Dispositivo    @relation(fields: [idDispositivo], references: [idDispositivo], onDelete: Cascade)
   favoritos         Favorito[]
 
+  @@id([idDispositivo, idCaracteristica])
   @@map("caracteristica_dispositivo")
 }
 
 model Favorito {
   idFavorito        String   @id @default(uuid()) @db.Char(36) @map("id_favorito")
   idUsuario         String   @map("id_usuario")
-  idCatDispositivo  String   @map("id_cat_dispositivo")
+  idDispositivo     String   @map("id_dispositivo")
+  idCaracteristica  String   @map("id_caracteristica")
 
-  usuario           Usuario                  @relation(fields: [idUsuario], references: [idUsuario])
-  catDispositivo    Caracteristica_dispositivo @relation(fields: [idCatDispositivo], references: [idCatDispositivo])
+  usuario           Usuario        @relation(fields: [idUsuario], references: [idUsuario])
+  dispositivo       Dispositivo    @relation(fields: [idDispositivo], references: [idDispositivo], onDelete: Cascade)
+  catDispositivo    Caracteristica_dispositivo @relation(fields: [idDispositivo, idCaracteristica], references: [idDispositivo, idCaracteristica], onDelete: Cascade)
 
   @@map("favorito")
 }
@@ -82,8 +83,9 @@ model Pesquisa {
   idUsuario        String   @map("id_usuario")
   idCaracteristica String   @map("id_caracteristica")
 
-  usuario          Usuario       @relation(fields: [idUsuario], references: [idUsuario])
+  usuario          Usuario        @relation(fields: [idUsuario], references: [idUsuario])
   caracteristica   Caracteristica @relation(fields: [idCaracteristica], references: [idCaracteristica])
 
   @@map("pesquisa")
 }
+
