@@ -1,26 +1,75 @@
 import { Request, Response } from "express";
-import { CreateDispositivoDTO } from "./dispositivo.types";
-import {createDispositivo, getAllDispositivos, deleteDispositivo, getDispositivoById,updateDispositivo,} from "./dispositivo.service";
+import {
+  CreateDispositivoDTO,
+  PesquisaDispositivoDTO,
+} from "./dispositivo.types";
+import {
+  createDispositivo,
+  getAllDispositivos,
+  deleteDispositivo,
+  getDispositivoById,
+  updateDispositivo,
+  findMatchingDispositivos,
+} from "./dispositivo.service";
 import { StatusCodes, ReasonPhrases } from "http-status-codes";
 import createDispositivoError from "./dispositivo.errors";
 
-/** 
+/**
+ * Pesquisa dispositivos por características.
+ * POST /dispositivos/pesquisa
+ * Exemplo de body para usar na requisicao post
+ * 
+  {
+  "caracteristicas": [
+    { "tipo": "RAM", "descricao": "12GB" },
+    { "tipo": "ROM", "descricao": "256GB" }
+  ]
+}
+ * Retorna dispositivos que correspondem aos critérios fornecidos.
+ */
+
+const pesquisa = async (req: Request, res: Response) => {
+  /*
+    #swagger.summary = 'Pesquisa dispositivos por características (ex: RAM = 4GB, Camera = 12MP).'
+  */
+  try {
+    const { caracteristicas } = req.body as PesquisaDispositivoDTO;
+    const dispositivos = await findMatchingDispositivos(caracteristicas);
+
+    if (dispositivos.length === 0) {
+      return res.status(StatusCodes.OK).json({
+        message:
+          "Nenhum dispositivo encontrado com as características solicitadas.",
+      });
+    }
+
+    res.status(StatusCodes.OK).json(dispositivos);
+  } catch (error) {
+    console.error("Erro na pesquisa de dispositivos:", error);
+    res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({
+      message: "Ocorreu um erro inesperado durante a pesquisa.",
+    });
+  }
+};
+
+/**
  * Lista todos os dispositivos cadastrados.
  * GET /dispositivos
  */
 
 const index = async (req: Request, res: Response) => {
-    try {
-        const dispositivos = await getAllDispositivos();
-        res.status(StatusCodes.OK).json(dispositivos);
-    } catch (error) {
-        console.error(error);
-        res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ message: ReasonPhrases.INTERNAL_SERVER_ERROR });
+  try {
+    const dispositivos = await getAllDispositivos();
+    res.status(StatusCodes.OK).json(dispositivos);
+  } catch (error) {
+    console.error(error);
+    res
+      .status(StatusCodes.INTERNAL_SERVER_ERROR)
+      .json({ message: ReasonPhrases.INTERNAL_SERVER_ERROR });
   }
 };
 
-
-/** 
+/**
  * Cria um novo dispositivo.
  * POST /dispositivos
  * Espera no body: { fabricante, modelo, caracteristicas }
@@ -34,7 +83,6 @@ const create = async (req: Request, res: Response) => {
     fabricante: req.body.fabricante,
     modelo: req.body.modelo,
     caracteristicas: req.body.caracteristicas, // lista de objetos { tipo, descricao }
-
   };
 
   try {
@@ -46,7 +94,7 @@ const create = async (req: Request, res: Response) => {
   }
 };
 
-/** 
+/**
  * Recupera um dispositivo pelo ID.
  * GET /dispositivos/:id
  */
@@ -59,17 +107,21 @@ const read = async (req: Request, res: Response) => {
   try {
     const dispositivo = await getDispositivoById(id);
     if (!dispositivo) {
-      res.status(StatusCodes.NOT_FOUND).json({ message: "Dispositivo não encontrado" });
+      res
+        .status(StatusCodes.NOT_FOUND)
+        .json({ message: "Dispositivo não encontrado" });
     } else {
       res.status(StatusCodes.OK).json(dispositivo);
     }
   } catch (error) {
     console.error(error);
-    res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ message: ReasonPhrases.INTERNAL_SERVER_ERROR });
+    res
+      .status(StatusCodes.INTERNAL_SERVER_ERROR)
+      .json({ message: ReasonPhrases.INTERNAL_SERVER_ERROR });
   }
 };
 
-/** 
+/**
  * Atualiza um dispositivo existente.
  * PUT /dispositivos/:id
  * Espera no body (parcial ou completo): { fabricante, modelo, caracteristicas }
@@ -89,13 +141,17 @@ const update = async (req: Request, res: Response) => {
   try {
     const updated = await updateDispositivo(id, updatedData);
     if (!updated) {
-      res.status(StatusCodes.NOT_FOUND).json({ message: "Dispositivo não encontrado para atualização" });
+      res
+        .status(StatusCodes.NOT_FOUND)
+        .json({ message: "Dispositivo não encontrado para atualização" });
     } else {
       res.status(StatusCodes.OK).json(updated);
     }
   } catch (error) {
     console.error(error);
-    res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ message: ReasonPhrases.INTERNAL_SERVER_ERROR });
+    res
+      .status(StatusCodes.INTERNAL_SERVER_ERROR)
+      .json({ message: ReasonPhrases.INTERNAL_SERVER_ERROR });
   }
 };
 
@@ -107,14 +163,18 @@ const remove = async (req: Request, res: Response) => {
   try {
     const deleted = await deleteDispositivo(id);
     if (!deleted) {
-      res.status(StatusCodes.NOT_FOUND).json({ message: "Dispositivo não encontrado para exclusão" });
+      res
+        .status(StatusCodes.NOT_FOUND)
+        .json({ message: "Dispositivo não encontrado para exclusão" });
     } else {
       res.status(StatusCodes.NO_CONTENT).send();
     }
   } catch (error) {
     console.error(error);
-    res.status(StatusCodes.INTERNAL_SERVER_ERROR).json({ message: ReasonPhrases.INTERNAL_SERVER_ERROR });
+    res
+      .status(StatusCodes.INTERNAL_SERVER_ERROR)
+      .json({ message: ReasonPhrases.INTERNAL_SERVER_ERROR });
   }
 };
 
-export default { index, create, read, update, remove };
+export default { index, create, read, update, remove, pesquisa };

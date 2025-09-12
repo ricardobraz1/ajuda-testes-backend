@@ -1,10 +1,16 @@
-// Arquivo src/resources/dispositivo/dispositivo.router.ts
 import { Router } from "express";
 import dispositivoController from "./dispositivo.controller";
-import schema from "./dispositivo.shema";
+import schema, { pesquisaSchema } from "./dispositivo.shema";
 import validate from "../../middlewares/validate";
 
 const router = Router();
+
+// Essa rota fica antes das rotas com id para evitar conflitos de matching
+router.post(
+  "/pesquisa",
+  validate(pesquisaSchema),
+  dispositivoController.pesquisa
+);
 
 // Dispositivo controller
 router.get("/", dispositivoController.index);
