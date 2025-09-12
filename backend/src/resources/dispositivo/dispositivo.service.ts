@@ -230,3 +230,106 @@ export async function deleteDispositivo(id: string): Promise<boolean> {
     return false;
   }
 }
+
+
+export async function createManyDispositivos(dispositivos: CreateDispositivoDTO[]) {
+  if (!dispositivos?.length) return [];
+
+  // 0. Checagem de duplicados no payload
+  const seen = new Set<string>();
+  for (const d of dispositivos) {
+    const key = `${d.fabricante}||${d.modelo}`;
+    if (seen.has(key)) {
+      throw new Error(`Payload contém duplicado: ${d.fabricante} ${d.modelo}`);
+    }
+    seen.add(key);
+  }
+
+  // 1. Checa se já existem dispositivos iguais no banco
+  const existentes = await prisma.dispositivo.findMany({
+    where: {
+      OR: dispositivos.map((d) => ({ fabricante: d.fabricante, modelo: d.modelo })),
+    },
+    select: { fabricante: true, modelo: true },
+  });
+  if (existentes.length) {
+    const msg = existentes.map((e) => `${e.fabricante} ${e.modelo}`).join(', ');
+    throw new Error(`Dispositivo já existe: ${msg}`);
+  }
+
+  // 2. Coleta características únicas do payload
+  const allCaracteristicas = dispositivos.flatMap((d) => d.caracteristicas ?? []);
+  const mapCar = new Map<string, { tipo: string; descricao: string }>();
+  for (const c of allCaracteristicas) {
+    mapCar.set(`${c.tipo}||${c.descricao}`, c);
+  }
+  const uniqueCaracteristicas = Array.from(mapCar.values());
+
+  // 3. Insere características em lote (skipDuplicates)
+  if (uniqueCaracteristicas.length > 0) {
+    await prisma.caracteristica.createMany({
+      data: uniqueCaracteristicas.map((c) => ({ tipo: c.tipo, descricao: c.descricao })),
+      skipDuplicates: true,
+    });
+  }
+
+  // 4. Busca IDs das características
+  const fetchedCaracteristicas = uniqueCaracteristicas.length
+    ? await prisma.caracteristica.findMany({
+        where: {
+          OR: uniqueCaracteristicas.map((c) => ({ tipo: c.tipo, descricao: c.descricao })),
+        },
+        select: { idCaracteristica: true, tipo: true, descricao: true },
+      })
+    : [];
+
+  const caracteristicaIdMap = new Map(
+    fetchedCaracteristicas.map((c) => [`${c.tipo}||${c.descricao}`, c.idCaracteristica])
+  );
+
+  // 5. Cria dispositivos em lote
+  await prisma.dispositivo.createMany({
+    data: dispositivos.map((d) => ({ fabricante: d.fabricante, modelo: d.modelo })),
+  });
+
+  // 6. Busca IDs dos dispositivos criados
+  const createdDispositivos = await prisma.dispositivo.findMany({
+    where: { OR: dispositivos.map((d) => ({ fabricante: d.fabricante, modelo: d.modelo })) },
+    select: { idDispositivo: true, fabricante: true, modelo: true },
+  });
+  const dispositivoIdMap = new Map(
+    createdDispositivos.map((d) => [`${d.fabricante}||${d.modelo}`, d.idDispositivo])
+  );
+
+  // 7. Monta registros da tabela de junção
+  const linkRows: Array<{ idDispositivo: string; idCaracteristica: string }> = [];
+  for (const d of dispositivos) {
+    const idDisp = dispositivoIdMap.get(`${d.fabricante}||${d.modelo}`);
+    for (const c of d.caracteristicas ?? []) {
+      const idCar = caracteristicaIdMap.get(`${c.tipo}||${c.descricao}`);
+      if (idDisp && idCar) {
+        linkRows.push({ idDispositivo: idDisp, idCaracteristica: idCar });
+      }
+    }
+  }
+
+  // 8. Insere ligações em lote
+  if (linkRows.length > 0) {
+    await prisma.caracteristica_dispositivo.createMany({
+      data: linkRows,
+      skipDuplicates: true,
+    });
+  }
+
+  // 9. Retorna os dispositivos com as características incluídas
+  return prisma.dispositivo.findMany({
+    where: { OR: dispositivos.map((d) => ({ fabricante: d.fabricante, modelo: d.modelo })) },
+    include: {
+      caracteristicas: {
+        include: { caracteristica: true },
+      },
+    },
+  });
+}
+
+
