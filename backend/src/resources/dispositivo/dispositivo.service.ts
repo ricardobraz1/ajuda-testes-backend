@@ -1,11 +1,86 @@
 import { PrismaClient } from "@prisma/client";
-import { CreateDispositivoDTO } from "./dispositivo.types";
+import {
+  CreateDispositivoDTO,
+  PesquisaDispositivoDTO,
+} from "./dispositivo.types";
 
 const prisma = new PrismaClient();
 
+// Funcao auxiliar para extrair numeros de strings
+const parseValue = (descricao: string): number | null => {
+  const numericPart = descricao.replace(/[^0-9.,]/g, "").replace(",", ".");
+  if (numericPart) {
+    return parseFloat(numericPart);
+  }
+  return null;
+};
 
-/** 
- * Retorna todos os dispositivos cadastrados, 
+export async function findMatchingDispositivos(
+  criterios: PesquisaDispositivoDTO["caracteristicas"]
+) {
+  const allDispositivos = await getAllDispositivos();
+  const scoredDispositivos = [];
+
+  const numericTypes = new Set([
+    "ram",
+    "rom",
+    "camera",
+    "benchmark",
+    "tela",
+    "bateria",
+  ]);
+
+  // Normaliza criterios/ filtros
+  const criteriosNormalizados = criterios.map((criterio) => ({
+    tipo: criterio.tipo.toLowerCase(),
+    descricao: criterio.descricao.toLowerCase(),
+    valor: parseValue(criterio.descricao),
+  }));
+
+  for (const dispositivo of allDispositivos) {
+    // Converte caracteristicas em um Map para busca
+    const caracteristicasMap = new Map(
+      dispositivo.caracteristicas.map((c) => [
+        c.caracteristica.tipo.toLowerCase(),
+        c.caracteristica.descricao,
+      ])
+    );
+
+    let score = 0;
+
+    for (const criterio of criteriosNormalizados) {
+      const caracteristicaDesc = caracteristicasMap.get(criterio.tipo);
+
+      if (!caracteristicaDesc) continue;
+
+      if (numericTypes.has(criterio.tipo)) {
+        const valorDispositivo = parseValue(caracteristicaDesc);
+        if (
+          criterio.valor !== null &&
+          valorDispositivo !== null &&
+          valorDispositivo >= criterio.valor
+        ) {
+          score++;
+        }
+      } else {
+        // Comparacao textual exata
+        if (caracteristicaDesc.toLowerCase() === criterio.descricao) {
+          score++;
+        }
+      }
+    }
+
+    // so entra se bateu todos os criterios
+    if (score === criteriosNormalizados.length) {
+      scoredDispositivos.push(dispositivo);
+    }
+  }
+
+  return scoredDispositivos.slice(0, 3);
+}
+
+/**
+ * Retorna todos os dispositivos cadastrados,
  * já trazendo as características relacionadas.
  */
 
@@ -71,8 +146,7 @@ export async function createDispositivo(dispositivo: CreateDispositivoDTO) {
   });
 }
 
-
-/** 
+/**
  * Busca um dispositivo específico pelo ID,
  * incluindo suas características.
  */
@@ -90,8 +164,7 @@ export async function getDispositivoById(id: string) {
   });
 }
 
-
-/** 
+/**
  * Atualiza os dados de um dispositivo existente.
  * Se vierem novas características → apaga todas as antigas e recria.
  */
@@ -141,7 +214,7 @@ export async function updateDispositivo(
     .catch(() => null);
 }
 
-/** 
+/**
  * Remove um dispositivo pelo ID.
  * Retorna true se removeu, false se não encontrou.
  */
