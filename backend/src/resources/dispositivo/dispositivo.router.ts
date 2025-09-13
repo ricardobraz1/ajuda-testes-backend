@@ -1,6 +1,6 @@
 import { Router } from "express";
 import dispositivoController from "./dispositivo.controller";
-import schema, { pesquisaSchema, schemaBatch} from "./dispositivo.shema";
+import schema, { pesquisaSchema, schemaBatch } from "./dispositivo.shema";
 import validate from "../../middlewares/validate";
 
 const router = Router();

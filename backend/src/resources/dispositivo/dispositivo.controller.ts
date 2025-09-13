@@ -15,7 +15,6 @@ import { StatusCodes, ReasonPhrases } from "http-status-codes";
 import createDispositivoError from "./dispositivo.errors";
 import { createManyDispositivos } from "./dispositivo.service"; // você precisa implementar no service
 
-
 /**
  * Pesquisa dispositivos por características.
  * POST /dispositivos/pesquisa
@@ -178,7 +177,6 @@ const remove = async (req: Request, res: Response) => {
       .json({ message: ReasonPhrases.INTERNAL_SERVER_ERROR });
   }
 };
-
 
 /**
  * Cria vários dispositivos de uma vez (batch).
