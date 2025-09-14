@@ -1,10 +1,10 @@
-import { PrismaClient } from "@prisma/client";
+//importacao de da instancia global do banco
+import prisma from "../../database/prismaSingleton";
+
 import {
   CreateDispositivoDTO,
   PesquisaDispositivoDTO,
 } from "./dispositivo.types";
-
-const prisma = new PrismaClient();
 
 // Funcao auxiliar para extrair numeros de strings
 const parseValue = (descricao: string): number | null => {
