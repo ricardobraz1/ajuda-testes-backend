@@ -19,3 +19,7 @@ export async function updateDispositivo(id: string, data: Partial<CreateDisposit
 export async function deleteDispositivo(id: string): Promise<void> {
     await backApi.delete(`/dispositivos/${id}`);
 }
+
+export async function pesquisarDispositivos(): Promise<Dispositivo[]> {
+    return await backApi.post("/dispositivos/pesquisar", {}).then((res) => res.data);
+}
