@@ -2,7 +2,7 @@
 
 import { useState, useCallback } from "react"
 import ChatBase from "./ChatBase"
-import { Message } from "@/app/types/chat";
+import { Message } from "@/types/chat";
 
 export default function ChatContainer() {
   const [messages, setMessages] = useState<Message[]>([])

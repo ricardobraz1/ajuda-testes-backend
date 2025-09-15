@@ -1,4 +1,5 @@
-import { ClientSection } from "./client-section";
+import { ClientSection } from "@/lib/client-section";
+
 
 export const metadata = { title: "QUAL CEL AI" };
 

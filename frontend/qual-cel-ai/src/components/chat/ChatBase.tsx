@@ -3,7 +3,7 @@
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { ChatBaseProps } from "@/app/types/chat"
+import { ChatBaseProps } from "@/types/chat"
 
 
 export default function ChatBase({
