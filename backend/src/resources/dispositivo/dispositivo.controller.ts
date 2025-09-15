@@ -13,7 +13,7 @@ import {
 } from "./dispositivo.service";
 import { StatusCodes, ReasonPhrases } from "http-status-codes";
 import createDispositivoError from "./dispositivo.errors";
-import { createManyDispositivos } from "./dispositivo.service"; // você precisa implementar no service
+import { createManyDispositivos } from "./dispositivo.service";
 
 /**
  * Pesquisa dispositivos por características.
