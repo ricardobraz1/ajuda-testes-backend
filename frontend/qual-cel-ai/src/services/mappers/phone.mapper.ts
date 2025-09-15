@@ -1,0 +1,44 @@
+import type {
+  BackendDispositivo,
+  PhoneItem,
+  PhoneSpecs,
+  BackendCaracteristica,
+} from "@/types/phones";
+
+const specMapping: Record<string, keyof PhoneSpecs> = {
+  ram: "ram",
+  rom: "storage",
+  main_camera: "camera",
+  battery: "battery",
+  screen_size: "display",
+  benchmark: "benchmark",
+  processor: "processor",
+  refresh_rate: "refreshRate",
+};
+
+function mapCaracteristicasToSpecs(
+  caracteristicas: BackendCaracteristica[]
+): PhoneSpecs {
+  const specs: Partial<PhoneSpecs> = {};
+
+  caracteristicas.forEach((item) => {
+    const tipo = item.caracteristica.tipo.toLowerCase();
+    const descricao = item.caracteristica.descricao;
+
+    const specKey = specMapping[tipo];
+    if (specKey) {
+      specs[specKey] = descricao;
+    }
+  });
+  return specs as PhoneSpecs;
+}
+
+export function mapDispositivoToPhoneItem(
+  dispositivo: BackendDispositivo
+): PhoneItem {
+  return {
+    id: dispositivo.idDispositivo,
+    title: `${dispositivo.fabricante} ${dispositivo.modelo}`,
+    specs: mapCaracteristicasToSpecs(dispositivo.caracteristicas),
+  };
+}
