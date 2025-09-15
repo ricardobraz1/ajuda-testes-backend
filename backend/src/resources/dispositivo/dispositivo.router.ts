@@ -7,7 +7,7 @@ const router = Router();
 
 // Essa rota fica antes das rotas com id para evitar conflitos de matching
 router.post(
-  "/pesquisa",
+  "/pesquisar",
   validate(pesquisaSchema),
   dispositivoController.pesquisa
 );

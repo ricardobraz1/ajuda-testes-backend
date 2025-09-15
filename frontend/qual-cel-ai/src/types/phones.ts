@@ -1,0 +1,45 @@
+export type Hex = `#${string}`;
+
+export interface PhoneSpecs {
+  storage?: string; // ROM
+  ram?: string;
+  camera?: string; // Main Camera
+  battery?: string;
+  display?: string;
+  benchmark?: string;
+  processor?: string;
+  refreshRate?: string;
+}
+
+export interface PhoneItem {
+  id: string;
+  title: string;
+  imageUrl?: string;
+  specs: PhoneSpecs;
+}
+
+// Como os dados chegam da API
+export interface BackendCaracteristicaAninhada {
+  idCaracteristica: string;
+  tipo: string;
+  descricao: string;
+}
+
+export interface BackendCaracteristica {
+  idDispositivo: string;
+  idCaracteristica: string;
+  caracteristica: BackendCaracteristicaAninhada;
+}
+
+export interface BackendDispositivo {
+  idDispositivo: string;
+  fabricante: string;
+  modelo: string;
+  caracteristicas: BackendCaracteristica[];
+}
+
+// Tipo para o corpo da requisicao da API
+export interface CriterioPesquisa {
+  tipo: string;
+  descricao: string;
+}
