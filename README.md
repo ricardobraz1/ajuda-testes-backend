@@ -1,84 +1,36 @@
-# QualCel AI - Projeto WebAcademy
+This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-**Universidade Federal do Amazonas | Curso de Desenvolvimento Web FullStack**
+## Getting Started
 
-Um sistema inteligente de recomendação de smartphones baseado em análise de sentimentos e perfil de uso.
+First, run the development server:
 
----
+```bash
+npm run dev
+# or
+yarn dev
+# or
+pnpm dev
+# or
+bun dev
+```
 
-## Equipe de Desenvolvimento
+Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
 
-| Nome                             | Função                |
-| :------------------------------- | :-------------------- |
-| **Cleicy Priscilla Aragão dos Santos** | FullStack Developer   |
-| **Josival Salvador Monteiro Júnior** | FullStack Developer   |
-| **Messyas Gois França** | FullStack Developer   |
-| **Ricardo Mendonça Braz** | FrontEnd Developer    |
-| **Vanderson Cardoso Rodrigues** | DevOps / Tester       |
+You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
 
----
+This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
-## Índice
+## Learn More
 
-* [Sobre o Projeto](#-sobre-o-projeto)
-* [Setup e Execução do Ambiente Local](#-setup-e-execução-do-ambiente-local)
-* [Escopo e Funcionalidades](#-escopo-e-funcionalidades)
+To learn more about Next.js, take a look at the following resources:
 
----
+- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
+- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
 
-## Sobre o Projeto
+You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
-**QualCel AI** é uma plataforma que utiliza inteligência artificial para ajudar consumidores a escolherem o celular ideal. O sistema coleta e analisa avaliações reais de usuários de grandes e-commerces (Amazon, Magazine Luiza, etc.) para extrair sentimentos e identificar os pontos fortes e fracos de cada modelo da Motorola.
+## Deploy on Vercel
 
-Através de um quiz interativo, o usuário informa suas prioridades (bateria, câmera, custo-benefício, desempenho) e recebe recomendações personalizadas, simplificando o complexo processo de decisão de compra de um smartphone.
+The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
-
-## Setup e Execução do Ambiente Local
-
-### Pré-requisitos
-* **[Docker](https://www.docker.com/get-started)**
-* **[Docker Compose](https://docs.docker.com/compose/install/)**
-
-### Passo a Passo
-
-1.  **Clone o repositório:**
-    ```bash
-    git clone https://github.com/webacademyufam/hands-on-t5-01-qualcelai.git
-    cd seu-repositorio
-    ```
-
-2.  **Suba os containers:**
-    * Para a **primeira execução** ou se houver **alteração de pacotes** (no `package.json`), utilize o comando `up` com a flag `--build`:
-        ```bash
-        docker compose up --build
-        ```
-    * Para as execuções seguintes, o comando `up` já é suficiente:
-        ```bash
-        docker compose up
-        ```
-
-3.  **Acesse as aplicações:**
-    * **Front-End:** http://localhost:3000
-    * **Back-End:** http://localhost:3001
-
-**Hot Reloading:** O ambiente está configurado com volumes para refletir automaticamente as alterações feitas no código-fonte do front-end e do back-end nos containers em execução. Você **não precisa** derrubar e subir os containers a cada modificação
-
-### Parando a Execução
-
-* Para **parar os containers** em execução no terminal, pressione `Ctrl + C`.
-* Para **parar e remover os containers, redes e volumes** criados, utilize o comando `down`:
-    ```bash
-    docker compose down
-    ```
-
-## Escopo e Funcionalidades
-
-### Escopo Inicial (MVP)
-* **Quiz Interativo:** O usuário responde a um questionário simples para obter sugestões de aparelhos.
-* **Visualização de Especificações:** Página dedicada para exibir os detalhes técnicos de cada smartphone.
-
-### Escopo Completo
-* Coleta de avaliações de múltiplas fontes.
-* Análise de sentimento e extração de temas.
-* Ferramenta de comparação lado a lado de modelos.
-* Dashboard com rankings e tendências de mercado.
+Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
