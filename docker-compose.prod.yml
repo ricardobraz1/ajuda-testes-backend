@@ -1,0 +1,25 @@
+version: "3.8"
+services:
+  backend:
+    image: vandersoncr/qualcel-backend:latest
+    env_file:
+      - ./backend/.env
+    ports:
+      - "3001:3001"
+    networks:
+      - app-network
+
+  frontend:
+    image: vandersoncr/qualcel-frontend:latest
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXT_PUBLIC_API_URL=http://backend:3001/v1
+    depends_on:
+      - backend
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
