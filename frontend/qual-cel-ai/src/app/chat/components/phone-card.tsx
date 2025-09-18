@@ -77,7 +77,13 @@ export function PhoneCard({ item }: Props) {
           )}
         </ul>
         <div className="mt-auto w-full pt-2 space-y-2">
-          <Button className="w-full h-10 rounded-full bg-[#ff554d] hover:bg-[#e44b44] text-white font-bold">
+          <Button
+            className="w-full h-10 rounded-full font-bold
+     bg-transparent border-2 border-pink-[#001428] text-pink-[#001428]
+     transition-all duration-200 
+     hover:bg-[#001428] hover:text-white 
+     active:scale-95"
+          >
             Ver Especificações
           </Button>
         </div>

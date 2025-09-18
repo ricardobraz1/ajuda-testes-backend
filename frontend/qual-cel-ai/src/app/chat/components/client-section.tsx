@@ -1,9 +1,12 @@
 /**
  * @component ClientSection
- * @description Componente orquestrador principal para a interface de recomendação de celulares. Ele gerencia o estado da
- * "conversa", tratando o envio de filtros do usuário, o estado de carregamento, a chamada à API e a exibição dos resultados ou erros.
- * A interação é renderizada como uma sequência de mensagens (`MessageBubble`), criando uma experiência de chat.
- * @returns {JSX.Element} A interface de chat completa para a busca e recomendação de celulares.
+ * @description Componente principal e orquestrador da interface de recomendação de celulares.
+ * É um componente stateful que gerencia todo o fluxo da conversa:
+ * - Mantém o estado do histórico de mensagens (`messages`) e de erros (`error`).
+ * - Lida com a submissão de filtros do usuário através da função `handleRecommend`.
+ * - Realiza a chamada assíncrona à API para buscar os dispositivos.
+ * - Renderiza condicionalmente os diferentes tipos de mensagem (usuário, carregamento, resultados, erro).
+ * @returns {JSX.Element} A interface de chat completa, com a área de mensagens rolável e o console de busca fixo na parte inferior.
  */
 
 "use client";
@@ -13,9 +16,9 @@ import { pesquisarDispositivos } from "@/services/phone.service";
 import type { CriterioPesquisa } from "@/types/phones";
 import { MessageBubble } from "./message-bubble";
 import { PhoneCardSkeleton } from "./phone-card-skeleton";
-import { ChatMsg } from "../types/chat.types";
 import { QualCelConsole } from "./message-console";
 import { QualCelResults } from "./message-results";
+import { ChatMsg } from "../types/chat.types";
 
 export function ClientSection() {
   const [messages, setMessages] = useState<ChatMsg[]>([]);
@@ -33,13 +36,11 @@ export function ClientSection() {
 
   async function handleRecommend(criterios: CriterioPesquisa[]) {
     setError(null);
-
     const userMsg: ChatMsg = {
       id: crypto.randomUUID(),
       role: "user",
       criterios: criterios,
     };
-
     setMessages((prev) => [
       ...prev,
       userMsg,
@@ -67,7 +68,6 @@ export function ClientSection() {
       const errorMessage =
         err instanceof Error ? err.message : "Ocorreu um erro desconhecido.";
       setError(errorMessage);
-
       setMessages((prev) =>
         prev.filter((m) => !(m.role === "assistant" && m.type === "loading"))
       );
@@ -75,56 +75,72 @@ export function ClientSection() {
   }
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto">
-      <MessageBubble align="left" title="QualCel AI">
-        <QualCelConsole onSubmit={handleRecommend} />
-      </MessageBubble>
+    <div className="relative flex flex-col h-screen">
+      {/* Area de Mensagens Rolavel */}
+      <div className="flex-1 space-y-4 overflow-y-auto pb-28 pt-6">
+        {" "}
+        {/* Padding no topo e no fundo */}
+        <div className="max-w-4xl w-full mx-auto px-4 space-y-4">
+          {/* Mensagem inicial */}
+          {messages.length === 0 && (
+            <MessageBubble align="left" title="Moto Metch AI">
+              <p>
+                Selecione os filtros abaixo e envie para encontrar o seu novo
+                Motorola.
+              </p>
+            </MessageBubble>
+          )}
 
-      <div className="space-y-4">
-        {messages.map((m) => {
-          if (m.role === "user") {
-            return (
-              <MessageBubble key={m.id} align="right" title="Seus critérios">
-                <p className="text-sm font-semibold opacity-90">
-                  {summarizeFilters(m.criterios)}
-                </p>
-              </MessageBubble>
-            );
-          }
+          {/* Historico de conversa */}
+          {messages.map((m) => {
+            if (m.role === "user") {
+              return (
+                <MessageBubble key={m.id} align="right" title="Seus critérios">
+                  <p className="text-sm font-semibold opacity-90">
+                    {summarizeFilters(m.criterios)}
+                  </p>
+                </MessageBubble>
+              );
+            }
+            if (m.type === "loading") {
+              return (
+                <MessageBubble
+                  key={m.id}
+                  align="left"
+                  title="Moto Match AI está pensando..."
+                >
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <PhoneCardSkeleton />
+                    <PhoneCardSkeleton />
+                  </div>
+                </MessageBubble>
+              );
+            }
+            if (m.type === "cards") {
+              return (
+                <MessageBubble
+                  key={m.id}
+                  align="left"
+                  title="Aqui estão minhas recomendações"
+                >
+                  <QualCelResults items={m.items} error={null} />
+                </MessageBubble>
+              );
+            }
+          })}
+          {error && (
+            <MessageBubble align="left" title="Ocorreu um erro">
+              <p className="text-sm text-destructive">{error}</p>
+            </MessageBubble>
+          )}
+        </div>
+      </div>
 
-          if (m.type === "loading") {
-            return (
-              <MessageBubble
-                key={m.id}
-                align="left"
-                title="QualCel AI está pensando..."
-              >
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
-                  <PhoneCardSkeleton />
-                  <PhoneCardSkeleton />
-                  <PhoneCardSkeleton />
-                </div>
-              </MessageBubble>
-            );
-          }
-
-          if (m.type === "cards") {
-            return (
-              <MessageBubble
-                key={m.id}
-                align="left"
-                title="Aqui estão minhas recomendações"
-              >
-                <QualCelResults items={m.items} error={null} />
-              </MessageBubble>
-            );
-          }
-        })}
-        {error && (
-          <MessageBubble align="left" title="Ocorreu um erro">
-            <p className="text-sm text-destructive">{error}</p>
-          </MessageBubble>
-        )}
+      {/* 2. Console Fixo na Parte Inferior */}
+      <div className="fixed bottom-0 left-0 right-0 ">
+        <div className="max-w-4xl mx-auto px-4 py-3">
+          <QualCelConsole onSubmit={handleRecommend} />
+        </div>
       </div>
     </div>
   );
