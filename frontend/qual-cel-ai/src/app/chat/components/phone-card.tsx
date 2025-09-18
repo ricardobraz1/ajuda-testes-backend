@@ -69,8 +69,6 @@ export function PhoneCard({ item }: Props) {
             </li>
           )}
         </ul>
-
-        {/* MUDANÇA: Padding top (pt) do container do botão reduzido de 4 para 2 */}
         <div className="mt-auto w-full pt-2 space-y-2">
           <Button className="w-full h-10 rounded-full bg-[#ff554d] hover:bg-[#e44b44] text-white font-bold">
             Ver Especificações
