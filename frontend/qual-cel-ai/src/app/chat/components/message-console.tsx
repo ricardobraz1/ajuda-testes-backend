@@ -47,14 +47,17 @@ export function QualCelConsole({ onSubmit }: Props) {
 
   function handleSend(e: React.FormEvent) {
     e.preventDefault();
-
-    // Transforma o estado do componente para o formato que a API espera
     const criteriosParaApi: CriterioPesquisa[] = Object.entries(criterios)
-      .filter(([_, valor]) => valor) // Filtra apenas os criterios que foram selecionados
+      .filter(([_, valor]) => valor)
       .map(([tipo, valor]) => ({
-        tipo: tipo, // "ram", "rom", etc.
+        tipo: tipo,
         descricao: valor,
       }));
+
+    if (criteriosParaApi.length === 0) {
+      alert("Selecione pelo menos uma opção de pesquisa antes de continuar.");
+      return;
+    }
 
     onSubmit(criteriosParaApi);
   }
@@ -100,7 +103,7 @@ export function QualCelConsole({ onSubmit }: Props) {
         <div className="grid gap-1.5">
           <Label htmlFor="battery-select">Bateria (mínima)</Label>
           <Select
-            onValue-change={(value: string) =>
+            onValueChange={(value: string) =>
               handleSelectChange("battery", value)
             }
           >
