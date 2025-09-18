@@ -1,3 +1,12 @@
+/**
+ * @component QualCelConsole
+ * @description Renderiza um formulário com seletores que permitem ao usuário definir critérios de busca para um smartphone, como RAM, armazenamento, bateria e desempenho.
+ * Ao submeter, o componente formata os filtros selecionados e os envia para um componente pai através da prop `onSubmit`.
+ * @param {object} props - As propriedades do componente.
+ * @param {(criterios: CriterioPesquisa[]) => void} props.onSubmit - Função de callback executada ao submeter o formulário, passando um array com os critérios selecionados.
+ * @returns {JSX.Element} Um formulário com os seletores de filtro e um botão para iniciar a busca.
+ */
+
 "use client";
 
 import { useState } from "react";

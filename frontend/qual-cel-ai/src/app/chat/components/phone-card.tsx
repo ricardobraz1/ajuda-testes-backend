@@ -1,3 +1,10 @@
+/**
+ * @component PhoneCard
+ * @description Componente de UI reutilizável que renderiza um card para exibir as informações resumidas de um smartphone.
+ * @param {object} props - As propriedades do componente.
+ * @param {PhoneItem} props.item - Objeto contendo os dados do celular a ser exibido (título, imagem, especificações).
+ * @returns {JSX.Element} Um card de produto com imagem, uma lista de especificações principais e um botão de ação.
+ */
 "use client";
 
 import Image from "next/image";

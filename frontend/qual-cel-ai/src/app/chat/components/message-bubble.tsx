@@ -1,3 +1,13 @@
+/**
+ * @component MessageBubble
+ * @description Componente de UI que renderiza um container estilizado como um "balão de mensagem", típico de interfaces de chat. Pode ser alinhado à esquerda ou à direita e pode conter qualquer conteúdo filho.
+ * @param {object} props - As propriedades do componente.
+ * @param {'left' | 'right'} [props.align='left'] - Controla o alinhamento e o estilo visual do balão. 'left' é o padrão.
+ * @param {string} [props.title] - Título opcional exibido no topo do balão.
+ * @param {ReactNode} props.children - O conteúdo principal a ser renderizado dentro do balão de mensagem.
+ * @returns {JSX.Element} Um elemento div estilizado que funciona como um container para o conteúdo.
+ */
+
 "use client";
 
 import { ReactNode } from "react";

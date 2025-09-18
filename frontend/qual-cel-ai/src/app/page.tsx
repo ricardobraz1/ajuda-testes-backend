@@ -6,7 +6,7 @@ export default function HomePage() {
     <main className="container mx-auto flex min-h-screen items-center justify-center p-8">
       <div className="text-center">
         <h1 className="text-4xl font-bold bg-gradient-to-r from-orange-500 via-pink-500 to-blue-500 bg-clip-text text-transparent">
-          Bem-vindo a Moto Match
+          Bem-vindo ao Moto Match
         </h1>
 
         <p className="mt-2 text-gray-600">

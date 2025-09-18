@@ -1,3 +1,11 @@
+/**
+ * @component ClientSection
+ * @description Componente orquestrador principal para a interface de recomendação de celulares. Ele gerencia o estado da
+ * "conversa", tratando o envio de filtros do usuário, o estado de carregamento, a chamada à API e a exibição dos resultados ou erros.
+ * A interação é renderizada como uma sequência de mensagens (`MessageBubble`), criando uma experiência de chat.
+ * @returns {JSX.Element} A interface de chat completa para a busca e recomendação de celulares.
+ */
+
 "use client";
 
 import { useState } from "react";

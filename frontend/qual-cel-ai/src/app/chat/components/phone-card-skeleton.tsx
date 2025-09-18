@@ -1,3 +1,8 @@
+/**
+ * @component PhoneCardSkeleton
+ * @description Componente que renderiza uma versão de esqueleto (skeleton) do `PhoneCard`. É utilizado para indicar um estado de carregamento na interface, mantendo a consistência visual com o card de conteúdo real.
+ * @returns {JSX.Element} Um card com elementos de placeholder que imitam a estrutura do `PhoneCard` durante o carregamento de dados.
+ */
 "use client";
 
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
