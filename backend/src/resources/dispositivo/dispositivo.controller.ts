@@ -35,6 +35,14 @@ const pesquisa = async (req: Request, res: Response) => {
   */
   try {
     const { caracteristicas } = req.body as PesquisaDispositivoDTO;
+
+    if (!caracteristicas || caracteristicas.length === 0) {
+      return res.status(StatusCodes.BAD_REQUEST).json({
+        message:
+          "O campo 'caracteristicas' é obrigatório e deve conter ao menos uma característica.",
+      });
+    }
+
     const dispositivos = await findMatchingDispositivos(caracteristicas);
 
     if (dispositivos.length === 0) {

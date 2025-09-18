@@ -18,6 +18,11 @@ const parseValue = (descricao: string): number | null => {
 export async function findMatchingDispositivos(
   criterios: PesquisaDispositivoDTO["caracteristicas"]
 ) {
+  if (!criterios || criterios.length === 0) {
+    throw new Error("Critérios de pesquisa são obrigatórios.");
+  }
+
+  // Busca todos os dispositivos
   const allDispositivos = await getAllDispositivos();
   const scoredDispositivos = [];
 
