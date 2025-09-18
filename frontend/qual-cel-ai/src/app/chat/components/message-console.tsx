@@ -28,11 +28,31 @@ type Props = {
   onSubmit: (criterios: CriterioPesquisa[]) => void;
 };
 
-const filterOptions = {
-  ram: ["4", "6", "8", "12"],
-  rom: ["64", "128", "256", "512"],
-  battery: ["4000", "4500", "5000", "6000"],
-  benchmark: ["400000", "700000", "1000000", "1500000"],
+const filterMappings = {
+  ram: [
+    { value: "4", label: "4 GB" },
+    { value: "6", label: "6 GB" },
+    { value: "8", label: "8 GB" },
+    { value: "12", label: "12 GB" },
+  ],
+  rom: [
+    { value: "64", label: "64 GB" },
+    { value: "128", label: "128 GB" },
+    { value: "256", label: "256 GB" },
+    { value: "512", label: "512 GB" },
+  ],
+  battery: [
+    { value: "4000", label: "Uso leve" },
+    { value: "4500", label: "Uso moderado" },
+    { value: "5000", label: "Dia todo de uso" },
+    { value: "6000", label: "Mais de um dia" },
+  ],
+  benchmark: [
+    { value: "400000", label: "Básico" },
+    { value: "700000", label: "Intermediário" },
+    { value: "1000000", label: "Avançado" },
+    { value: "1500000", label: "Topo de Linha" },
+  ],
 };
 
 export function QualCelConsole({ onSubmit }: Props) {
@@ -43,7 +63,10 @@ export function QualCelConsole({ onSubmit }: Props) {
     benchmark: "",
   });
 
-  function handleSelectChange(tipo: keyof typeof filterOptions, valor: string) {
+  function handleSelectChange(
+    tipo: keyof typeof filterMappings,
+    valor: string
+  ) {
     setCriterios((prev) => ({ ...prev, [tipo]: valor }));
   }
 
@@ -54,7 +77,6 @@ export function QualCelConsole({ onSubmit }: Props) {
       .map(([tipo, valor]) => ({ tipo, descricao: valor }));
 
     if (criteriosParaApi.length === 0) {
-      // Poderia usar um toast aqui para uma melhor UX
       alert("Selecione pelo menos um filtro para buscar.");
       return;
     }
@@ -72,9 +94,9 @@ export function QualCelConsole({ onSubmit }: Props) {
           <SelectValue placeholder="RAM" />
         </SelectTrigger>
         <SelectContent>
-          {filterOptions.ram.map((v) => (
-            <SelectItem key={v} value={v}>
-              {v} GB
+          {filterMappings.ram.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
             </SelectItem>
           ))}
         </SelectContent>
@@ -85,9 +107,9 @@ export function QualCelConsole({ onSubmit }: Props) {
           <SelectValue placeholder="Armazenamento" />
         </SelectTrigger>
         <SelectContent>
-          {filterOptions.rom.map((v) => (
-            <SelectItem key={v} value={v}>
-              {v} GB
+          {filterMappings.rom.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
             </SelectItem>
           ))}
         </SelectContent>
@@ -98,9 +120,9 @@ export function QualCelConsole({ onSubmit }: Props) {
           <SelectValue placeholder="Bateria" />
         </SelectTrigger>
         <SelectContent>
-          {filterOptions.battery.map((v) => (
-            <SelectItem key={v} value={v}>
-              {v} mAh
+          {filterMappings.battery.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
             </SelectItem>
           ))}
         </SelectContent>
@@ -111,9 +133,9 @@ export function QualCelConsole({ onSubmit }: Props) {
           <SelectValue placeholder="Desempenho" />
         </SelectTrigger>
         <SelectContent>
-          {filterOptions.benchmark.map((v) => (
-            <SelectItem key={v} value={v}>
-              {Number(v).toLocaleString("pt-BR")}
+          {filterMappings.benchmark.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
             </SelectItem>
           ))}
         </SelectContent>
