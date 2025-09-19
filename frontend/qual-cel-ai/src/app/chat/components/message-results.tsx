@@ -19,7 +19,7 @@ type Props = {
   error?: string | null;
 };
 
-export function QualCelResults({ loading, items, error }: Props) {
+export function MessageResults({ loading, items, error }: Props) {
   if (loading) {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">

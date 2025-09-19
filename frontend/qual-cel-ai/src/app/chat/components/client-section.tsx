@@ -16,8 +16,8 @@ import { pesquisarDispositivos } from "@/services/phone.service";
 import type { CriterioPesquisa } from "@/types/phones";
 import { MessageBubble } from "./message-bubble";
 import { PhoneCardSkeleton } from "./phone-card-skeleton";
-import { QualCelConsole } from "./message-console";
-import { QualCelResults } from "./message-results";
+import { Console } from "./message-console";
+import { MessageResults } from "./message-results";
 import { ChatMsg } from "../types/chat.types";
 
 export function ClientSection() {
@@ -123,7 +123,7 @@ export function ClientSection() {
                   align="left"
                   title="Aqui estão minhas recomendações"
                 >
-                  <QualCelResults items={m.items} error={null} />
+                  <MessageResults items={m.items} error={null} />
                 </MessageBubble>
               );
             }
@@ -138,8 +138,8 @@ export function ClientSection() {
 
       {/* 2. Console Fixo na Parte Inferior */}
       <div className="fixed bottom-0 left-0 right-0 ">
-        <div className="max-w-4xl mx-auto px-4 py-3">
-          <QualCelConsole onSubmit={handleRecommend} />
+        <div className="max-w-4xl mx-auto px-4 py-8 flex justify-center">
+          <Console onSubmit={handleRecommend} />
         </div>
       </div>
     </div>
