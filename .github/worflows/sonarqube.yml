@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - develop
+      - feature/QA-23_workflow_ci
   pull_request:
 
 jobs:
