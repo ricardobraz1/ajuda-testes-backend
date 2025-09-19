@@ -25,7 +25,9 @@ describe("DispositivoController", () => {
   describe("index", () => {
     it("deve retornar lista de dispositivos com status 200", async () => {
       const mockDispositivos = [{ id: "1", fabricante: "LG", modelo: "K10" }];
-      (service.getAllDispositivos as jest.Mock).mockResolvedValue(mockDispositivos);
+      (service.getAllDispositivos as jest.Mock).mockResolvedValue(
+        mockDispositivos
+      );
 
       await controller.index(req as Request, res as Response);
 
@@ -35,12 +37,18 @@ describe("DispositivoController", () => {
     });
 
     it("deve retornar 500 em caso de erro", async () => {
-      (service.getAllDispositivos as jest.Mock).mockRejectedValue(new Error("DB error"));
+      (service.getAllDispositivos as jest.Mock).mockRejectedValue(
+        new Error("DB error")
+      );
 
       await controller.index(req as Request, res as Response);
 
-      expect(res.status).toHaveBeenCalledWith(StatusCodes.INTERNAL_SERVER_ERROR);
-      expect(res.json).toHaveBeenCalledWith({ message: "Internal Server Error" });
+      expect(res.status).toHaveBeenCalledWith(
+        StatusCodes.INTERNAL_SERVER_ERROR
+      );
+      expect(res.json).toHaveBeenCalledWith({
+        message: "Internal Server Error",
+      });
     });
   });
 
@@ -51,7 +59,9 @@ describe("DispositivoController", () => {
     it("deve criar um dispositivo e retornar 201", async () => {
       req.body = { fabricante: "Samsung", modelo: "S20", caracteristicas: [] };
       const mockDispositivo = { id: "1", ...req.body };
-      (service.createDispositivo as jest.Mock).mockResolvedValue(mockDispositivo);
+      (service.createDispositivo as jest.Mock).mockResolvedValue(
+        mockDispositivo
+      );
 
       await controller.create(req as Request, res as Response);
 
@@ -62,7 +72,9 @@ describe("DispositivoController", () => {
 
     it("deve lidar com erro no service e chamar createDispositivoError", async () => {
       req.body = { fabricante: "Samsung", modelo: "S20", caracteristicas: [] };
-      (service.createDispositivo as jest.Mock).mockRejectedValue(new Error("Erro inesperado"));
+      (service.createDispositivo as jest.Mock).mockRejectedValue(
+        new Error("Erro inesperado")
+      );
 
       // espiamos console.error só para não poluir saída
       jest.spyOn(console, "error").mockImplementation(() => {});
@@ -79,8 +91,14 @@ describe("DispositivoController", () => {
   describe("read", () => {
     it("deve retornar dispositivo existente com status 200", async () => {
       req.params = { id: "1" };
-      const mockDispositivo = { id: "1", fabricante: "Apple", modelo: "iPhone 14" };
-      (service.getDispositivoById as jest.Mock).mockResolvedValue(mockDispositivo);
+      const mockDispositivo = {
+        id: "1",
+        fabricante: "Apple",
+        modelo: "iPhone 14",
+      };
+      (service.getDispositivoById as jest.Mock).mockResolvedValue(
+        mockDispositivo
+      );
 
       await controller.read(req as Request, res as Response);
 
@@ -96,17 +114,25 @@ describe("DispositivoController", () => {
       await controller.read(req as Request, res as Response);
 
       expect(res.status).toHaveBeenCalledWith(StatusCodes.NOT_FOUND);
-      expect(res.json).toHaveBeenCalledWith({ message: "Dispositivo não encontrado" });
+      expect(res.json).toHaveBeenCalledWith({
+        message: "Dispositivo não encontrado",
+      });
     });
 
     it("deve retornar 500 em caso de erro", async () => {
       req.params = { id: "1" };
-      (service.getDispositivoById as jest.Mock).mockRejectedValue(new Error("DB error"));
+      (service.getDispositivoById as jest.Mock).mockRejectedValue(
+        new Error("DB error")
+      );
 
       await controller.read(req as Request, res as Response);
 
-      expect(res.status).toHaveBeenCalledWith(StatusCodes.INTERNAL_SERVER_ERROR);
-      expect(res.json).toHaveBeenCalledWith({ message: "Internal Server Error" });
+      expect(res.status).toHaveBeenCalledWith(
+        StatusCodes.INTERNAL_SERVER_ERROR
+      );
+      expect(res.json).toHaveBeenCalledWith({
+        message: "Internal Server Error",
+      });
     });
   });
 
@@ -144,12 +170,18 @@ describe("DispositivoController", () => {
     it("deve retornar 500 em caso de erro", async () => {
       req.params = { id: "1" };
       req.body = { fabricante: "Motorola" };
-      (service.updateDispositivo as jest.Mock).mockRejectedValue(new Error("DB error"));
+      (service.updateDispositivo as jest.Mock).mockRejectedValue(
+        new Error("DB error")
+      );
 
       await controller.update(req as Request, res as Response);
 
-      expect(res.status).toHaveBeenCalledWith(StatusCodes.INTERNAL_SERVER_ERROR);
-      expect(res.json).toHaveBeenCalledWith({ message: "Internal Server Error" });
+      expect(res.status).toHaveBeenCalledWith(
+        StatusCodes.INTERNAL_SERVER_ERROR
+      );
+      expect(res.json).toHaveBeenCalledWith({
+        message: "Internal Server Error",
+      });
     });
   });
 
@@ -182,12 +214,18 @@ describe("DispositivoController", () => {
 
     it("deve retornar 500 em caso de erro", async () => {
       req.params = { id: "1" };
-      (service.deleteDispositivo as jest.Mock).mockRejectedValue(new Error("DB error"));
+      (service.deleteDispositivo as jest.Mock).mockRejectedValue(
+        new Error("DB error")
+      );
 
       await controller.remove(req as Request, res as Response);
 
-      expect(res.status).toHaveBeenCalledWith(StatusCodes.INTERNAL_SERVER_ERROR);
-      expect(res.json).toHaveBeenCalledWith({ message: "Internal Server Error" });
+      expect(res.status).toHaveBeenCalledWith(
+        StatusCodes.INTERNAL_SERVER_ERROR
+      );
+      expect(res.json).toHaveBeenCalledWith({
+        message: "Internal Server Error",
+      });
     });
   });
 
@@ -200,11 +238,15 @@ describe("DispositivoController", () => {
         caracteristicas: [{ tipo: "RAM", descricao: "12GB" }],
       };
       const mockResult = [{ id: "1", fabricante: "Xiaomi", modelo: "Note 12" }];
-      (service.findMatchingDispositivos as jest.Mock).mockResolvedValue(mockResult);
+      (service.findMatchingDispositivos as jest.Mock).mockResolvedValue(
+        mockResult
+      );
 
       await controller.pesquisa(req as Request, res as Response);
 
-      expect(service.findMatchingDispositivos).toHaveBeenCalledWith(req.body.caracteristicas);
+      expect(service.findMatchingDispositivos).toHaveBeenCalledWith(
+        req.body.caracteristicas
+      );
       expect(res.status).toHaveBeenCalledWith(StatusCodes.OK);
       expect(res.json).toHaveBeenCalledWith(mockResult);
     });
@@ -217,17 +259,22 @@ describe("DispositivoController", () => {
 
       expect(res.status).toHaveBeenCalledWith(StatusCodes.OK);
       expect(res.json).toHaveBeenCalledWith({
-        message: "Nenhum dispositivo encontrado com as características solicitadas.",
+        message:
+          "Nenhum dispositivo encontrado com as características solicitadas.",
       });
     });
 
     it("deve retornar 500 em caso de erro", async () => {
       req.body = { caracteristicas: [{ tipo: "RAM", descricao: "4GB" }] };
-      (service.findMatchingDispositivos as jest.Mock).mockRejectedValue(new Error("DB error"));
+      (service.findMatchingDispositivos as jest.Mock).mockRejectedValue(
+        new Error("DB error")
+      );
 
       await controller.pesquisa(req as Request, res as Response);
 
-      expect(res.status).toHaveBeenCalledWith(StatusCodes.INTERNAL_SERVER_ERROR);
+      expect(res.status).toHaveBeenCalledWith(
+        StatusCodes.INTERNAL_SERVER_ERROR
+      );
       expect(res.json).toHaveBeenCalledWith({
         message: "Ocorreu um erro inesperado durante a pesquisa.",
       });
@@ -243,8 +290,15 @@ describe("DispositivoController", () => {
         { fabricante: "LG", modelo: "G8", caracteristicas: [] },
         { fabricante: "Sony", modelo: "XZ2", caracteristicas: [] },
       ];
-      const mockDispositivos = (req.body as any[]).map((d: { fabricante: string; modelo: string; caracteristicas: any[] }, i: number) => ({id: String(i + 1), ...d,}));
-      (service.createManyDispositivos as jest.Mock).mockResolvedValue(mockDispositivos);
+      const mockDispositivos = (req.body as any[]).map(
+        (
+          d: { fabricante: string; modelo: string; caracteristicas: any[] },
+          i: number
+        ) => ({ id: String(i + 1), ...d })
+      );
+      (service.createManyDispositivos as jest.Mock).mockResolvedValue(
+        mockDispositivos
+      );
 
       await controller.createMany(req as Request, res as Response);
 
@@ -258,12 +312,18 @@ describe("DispositivoController", () => {
         { fabricante: "LG", modelo: "G8", caracteristicas: [] },
         { fabricante: "Sony", modelo: "XZ2", caracteristicas: [] },
       ];
-      (service.createManyDispositivos as jest.Mock).mockRejectedValue(new Error("DB error"));
+      (service.createManyDispositivos as jest.Mock).mockRejectedValue(
+        new Error("DB error")
+      );
 
       await controller.createMany(req as Request, res as Response);
 
-      expect(res.status).toHaveBeenCalledWith(StatusCodes.INTERNAL_SERVER_ERROR);
-      expect(res.json).toHaveBeenCalledWith({ message: "Internal Server Error" });
+      expect(res.status).toHaveBeenCalledWith(
+        StatusCodes.INTERNAL_SERVER_ERROR
+      );
+      expect(res.json).toHaveBeenCalledWith({
+        message: "Internal Server Error",
+      });
     });
   });
 });

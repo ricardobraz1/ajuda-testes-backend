@@ -19,7 +19,7 @@ type Props = {
 
 export function PhoneCard({ item }: Props) {
   return (
-    <Card className="w-full bg-[#f5f3f1] border border-gray-200 rounded-2xl shadow-sm scroll-m-2 overflow-hidden flex flex-col">
+    <Card className="w-full bg-[#f5f3f1] border border-gray-200 rounded-2xl shadow-sm scroll-m-2 overflow-hidden flex flex-col transition-transform duration-300 hover:scale-[1.02]">
       <CardHeader className="space-y-2 p-3">
         <h3 className="text-[#001428] font-semibold text-sm leading-snug">
           {item.title}
@@ -45,9 +45,9 @@ export function PhoneCard({ item }: Props) {
         </div>
 
         <ul className="w-full text-sm text-[#001428] space-y-1">
-          {item.specs.processor && (
+          {item.specs.camera && (
             <li>
-              <strong>Processador:</strong> {item.specs.processor}
+              <strong>Câmera Principal:</strong> {item.specs.camera} MP
             </li>
           )}
           {item.specs.ram && (
@@ -60,19 +60,9 @@ export function PhoneCard({ item }: Props) {
               <strong>Armazenamento:</strong> {item.specs.storage} GB
             </li>
           )}
-          {item.specs.refreshRate && (
-            <li>
-              <strong>Taxa de Atualização:</strong> {item.specs.refreshRate} Hz
-            </li>
-          )}
           {item.specs.battery && (
             <li>
               <strong>Bateria:</strong> {item.specs.battery} mAh
-            </li>
-          )}
-          {item.specs.camera && (
-            <li>
-              <strong>Câmera Principal:</strong> {item.specs.camera} MP
             </li>
           )}
         </ul>

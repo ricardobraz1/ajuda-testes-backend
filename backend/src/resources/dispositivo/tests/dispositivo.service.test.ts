@@ -340,7 +340,9 @@ describe("Service de Dispositivo", () => {
       prismaMock.dispositivo.findMany.mockResolvedValueOnce([]);
 
       // 3) createMany caracteristica -> ok
-      prismaMock.caracteristica.createMany.mockResolvedValue({ count: 2 } as any);
+      prismaMock.caracteristica.createMany.mockResolvedValue({
+        count: 2,
+      } as any);
 
       // 4) fetchedCaracteristicas
       prismaMock.caracteristica.findMany.mockResolvedValueOnce([
@@ -409,7 +411,9 @@ describe("Service de Dispositivo", () => {
 
       expect(prismaMock.caracteristica.createMany).toHaveBeenCalled();
       expect(prismaMock.dispositivo.createMany).toHaveBeenCalled();
-      expect(prismaMock.caracteristica_dispositivo.createMany).toHaveBeenCalled();
+      expect(
+        prismaMock.caracteristica_dispositivo.createMany
+      ).toHaveBeenCalled();
       expect(result).toEqual(finalDevices);
     });
   });
