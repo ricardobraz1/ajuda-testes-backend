@@ -73,7 +73,7 @@ export function QualCelConsole({ onSubmit }: Props) {
   function handleSend(e: React.FormEvent) {
     e.preventDefault();
     const criteriosParaApi: CriterioPesquisa[] = Object.entries(criterios)
-      .filter(([_, valor]) => valor)
+      .filter(([, valor]) => valor)
       .map(([tipo, valor]) => ({ tipo, descricao: valor }));
 
     if (criteriosParaApi.length === 0) {
