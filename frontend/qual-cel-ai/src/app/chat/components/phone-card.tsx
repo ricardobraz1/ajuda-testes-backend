@@ -20,12 +20,14 @@ type Props = {
 export function PhoneCard({ item }: Props) {
   return (
     <Card className="w-full bg-[#f5f3f1] border border-gray-200 rounded-2xl shadow-sm scroll-m-2 overflow-hidden flex flex-col transition-transform duration-300 hover:scale-[1.02]">
-      <CardHeader className="space-y-2 p-3">
+      {/* Se quiser mudar o espacamento interno dos cards é aqui */}
+      <CardHeader className="p-2">
         <h3 className="text-[#001428] font-semibold text-sm leading-snug">
           {item.title}
         </h3>
       </CardHeader>
-      <CardContent className="flex flex-col items-center gap-3 p-3 flex-1">
+      {/* css do card */}
+      <CardContent className="flex flex-col items-center gap-2 p-2 flex-1">
         <div className="h-36 w-full grid place-items-center bg-white/60 rounded-md">
           {item.imageUrl ? (
             <Image
@@ -66,13 +68,20 @@ export function PhoneCard({ item }: Props) {
             </li>
           )}
         </ul>
-        <div className="mt-auto w-full pt-2 space-y-2">
+
+        <div className="mt-auto w-full pt-2 flex justify-center">
           <Button
-            className="w-full h-10 rounded-full font-bold
-     bg-transparent border-2 border-pink-[#001428] text-pink-[#001428]
-     transition-all duration-200 
-     hover:bg-[#001428] hover:text-white 
-     active:scale-95"
+            className="w-[60%] h-10 rounded-full font-bold
+            bg-transparent border-2 border-[#001428]/8 text-[#001428]
+            transition-all duration-200 
+            hover:bg-gradient-to-r
+          hover:from-orange-500
+          hover:via-pink-500
+          hover:to-blue-500
+          hover:text-white
+            hover:border-transparent
+            bg-clip-padding
+            active:scale-95"
           >
             Ver Especificações
           </Button>

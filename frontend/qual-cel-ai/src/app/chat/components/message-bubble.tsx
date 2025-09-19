@@ -42,7 +42,7 @@ export function MessageBubble({ align = "left", title, children }: Props) {
         {title && (
           <div
             className={cn(
-              "text-xs font-semibold mb-2",
+              "text-xs font-semibold mb-4",
               isLeft ? "text-[#001428]" : "text-[#001428]/80"
             )}
           >
