@@ -118,7 +118,8 @@ export function ClientSection() {
                   align="left"
                   title="Moto Match AI está pensando..."
                 >
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <PhoneCardSkeleton />
                     <PhoneCardSkeleton />
                     <PhoneCardSkeleton />
                   </div>
