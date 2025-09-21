@@ -91,6 +91,7 @@ const create = async (req: Request, res: Response) => {
   const newDispositivo: CreateDispositivoDTO = {
     fabricante: req.body.fabricante,
     modelo: req.body.modelo,
+    photos: req.body.photos,
     caracteristicas: req.body.caracteristicas, // lista de objetos { tipo, descricao }
   };
 
@@ -144,6 +145,7 @@ const update = async (req: Request, res: Response) => {
   const updatedData: Partial<CreateDispositivoDTO> = {
     fabricante: req.body.fabricante,
     modelo: req.body.modelo,
+    photos: req.body.photos,
     caracteristicas: req.body.caracteristicas, // { tipo, descricao }[]
   };
 

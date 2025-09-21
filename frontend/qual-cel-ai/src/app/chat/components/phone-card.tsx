@@ -28,23 +28,26 @@ export function PhoneCard({ item }: Props) {
       </CardHeader>
       {/* css do card */}
       <CardContent className="flex flex-col items-center gap-2 p-2 flex-1">
-        <div className="h-36 w-full grid place-items-center bg-white/60 rounded-md">
+        <div className="relative h-36 w-full bg-white/60 rounded-md">
           {item.imageUrl ? (
             <Image
               src={item.imageUrl}
               alt={item.title}
-              width={160}
-              height={144}
-              className="object-contain h-36 w-auto"
+              fill
+              className="object-contain p-2"
+              sizes="(max-width: 768px) 100vw,
+                    (max-width: 1200px) 50vw,
+                    33vw"
               priority
             />
           ) : (
-            <div className="flex flex-col items-center gap-2 text-gray-400">
+            <div className="flex flex-col items-center justify-center h-full text-gray-400">
               <Smartphone size={40} />
               <span className="text-xs">Imagem indisponível</span>
             </div>
           )}
         </div>
+
 
         <ul className="w-full text-sm text-[#001428] space-y-1">
           {item.specs.camera && (

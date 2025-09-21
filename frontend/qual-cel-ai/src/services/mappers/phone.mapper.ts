@@ -39,6 +39,7 @@ export function mapDispositivoToPhoneItem(
   return {
     id: dispositivo.idDispositivo,
     title: `${dispositivo.fabricante} ${dispositivo.modelo}`,
+    imageUrl: dispositivo.photos?.[0]?.src,
     specs: mapCaracteristicasToSpecs(dispositivo.caracteristicas),
   };
 }

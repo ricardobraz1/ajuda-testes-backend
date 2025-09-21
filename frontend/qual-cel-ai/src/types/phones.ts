@@ -18,6 +18,12 @@ export interface PhoneItem {
   specs: PhoneSpecs;
 }
 
+
+interface Foto {
+  titulo: string;
+  src: string;
+}
+
 // Como os dados chegam da API
 export interface BackendCaracteristicaAninhada {
   idCaracteristica: string;
@@ -35,6 +41,7 @@ export interface BackendDispositivo {
   idDispositivo: string;
   fabricante: string;
   modelo: string;
+  photos: Foto[];
   caracteristicas: BackendCaracteristica[];
 }
 

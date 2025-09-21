@@ -17,6 +17,7 @@ model Dispositivo {
   idDispositivo String   @id @default(uuid()) @map("id_dispositivo") @db.Char(36)
   fabricante    String   @map("tx_fabricante") @db.VarChar(40)
   modelo        String   @map("tx_modelo") @db.VarChar(100)
+  photos        Json?
   CreatedAt     DateTime @default(now()) @map("dt_created_at")
   UpdatedAt     DateTime @updatedAt @map("dt_updated_at")
 

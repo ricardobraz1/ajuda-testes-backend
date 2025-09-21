@@ -1,4 +1,4 @@
-import { backApi } from "@/lib/api";
+import { backApi } from "./api";
 import type {
   BackendDispositivo,
   PhoneItem,
@@ -26,6 +26,7 @@ export async function pesquisarDispositivos(
     if (!response.data) {
       return [];
     }
+
 
     return response.data.map(mapDispositivoToPhoneItem);
   } catch (error) {

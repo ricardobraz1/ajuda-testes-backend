@@ -1,4 +1,5 @@
 //importacao de da instancia global do banco
+import { Prisma } from "@prisma/client";
 import prisma from "../../database/prismaSingleton";
 
 import {
@@ -6,83 +7,6 @@ import {
   PesquisaDispositivoDTO,
 } from "./dispositivo.types";
 
-// Funcao auxiliar para extrair numeros de strings
-const parseValue = (descricao: string): number | null => {
-  const numericPart = descricao.replace(/[^0-9.,]/g, "").replace(",", ".");
-  if (numericPart) {
-    return parseFloat(numericPart);
-  }
-  return null;
-};
-
-export async function findMatchingDispositivos(
-  criterios: PesquisaDispositivoDTO["caracteristicas"]
-) {
-  if (!criterios || criterios.length === 0) {
-    throw new Error("Critérios de pesquisa são obrigatórios.");
-  }
-
-  // Busca todos os dispositivos
-  const allDispositivos = await getAllDispositivos();
-  const scoredDispositivos = [];
-
-  const numericTypes = new Set([
-    "ram",
-    "rom",
-    "camera",
-    "benchmark",
-    "tela",
-    "bateria",
-  ]);
-
-  // Normaliza criterios/ filtros
-  const criteriosNormalizados = criterios.map((criterio) => ({
-    tipo: criterio.tipo.toLowerCase(),
-    descricao: criterio.descricao.toLowerCase(),
-    valor: parseValue(criterio.descricao),
-  }));
-
-  for (const dispositivo of allDispositivos) {
-    // Converte caracteristicas em um Map para busca
-    const caracteristicasMap = new Map(
-      dispositivo.caracteristicas.map((c) => [
-        c.caracteristica.tipo.toLowerCase(),
-        c.caracteristica.descricao,
-      ])
-    );
-
-    let score = 0;
-
-    for (const criterio of criteriosNormalizados) {
-      const caracteristicaDesc = caracteristicasMap.get(criterio.tipo);
-
-      if (!caracteristicaDesc) continue;
-
-      if (numericTypes.has(criterio.tipo)) {
-        const valorDispositivo = parseValue(caracteristicaDesc);
-        if (
-          criterio.valor !== null &&
-          valorDispositivo !== null &&
-          valorDispositivo >= criterio.valor
-        ) {
-          score++;
-        }
-      } else {
-        // Comparacao textual exata
-        if (caracteristicaDesc.toLowerCase() === criterio.descricao) {
-          score++;
-        }
-      }
-    }
-
-    // so entra se bateu todos os criterios
-    if (score === criteriosNormalizados.length) {
-      scoredDispositivos.push(dispositivo);
-    }
-  }
-
-  return scoredDispositivos.slice(0, 3);
-}
 
 /**
  * Retorna todos os dispositivos cadastrados,
@@ -106,7 +30,7 @@ export async function createDispositivo(dispositivo: CreateDispositivoDTO) {
   const existente = await prisma.dispositivo.findFirst({
     where: {
       fabricante: dispositivo.fabricante,
-      modelo: dispositivo.modelo,
+      modelo: dispositivo.modelo
     },
   });
   if (existente) {
@@ -137,6 +61,7 @@ export async function createDispositivo(dispositivo: CreateDispositivoDTO) {
     data: {
       fabricante: dispositivo.fabricante,
       modelo: dispositivo.modelo,
+      photos: dispositivo.photos as Prisma.InputJsonValue,
       caracteristicas: {
         create: caracteristicas,
       },
@@ -184,6 +109,7 @@ export async function updateDispositivo(
       data: {
         fabricante: data.fabricante,
         modelo: data.modelo,
+        photos: data.photos as Prisma.InputJsonValue,
         caracteristicas: data.caracteristicas
           ? {
               deleteMany: {},
@@ -312,6 +238,7 @@ export async function createManyDispositivos(
     data: dispositivos.map((d) => ({
       fabricante: d.fabricante,
       modelo: d.modelo,
+      photos: d.photos as Prisma.InputJsonValue,
     })),
   });
 
@@ -368,3 +295,172 @@ export async function createManyDispositivos(
     },
   });
 }
+
+// NOVA
+// Função auxiliar para extrair números de strings
+const parseValue = (descricao: string): number | null => {
+  const numericPart = descricao.replace(/[^0-9.,]/g, "").replace(",", ".");
+  if (numericPart) {
+    return parseFloat(numericPart);
+  }
+  return null;
+};
+
+export async function findMatchingDispositivos(
+  criterios: PesquisaDispositivoDTO["caracteristicas"]
+) {
+  if (!criterios || criterios.length === 0) {
+    throw new Error("Critérios de pesquisa são obrigatórios.");
+  }
+
+  // Busca todos os dispositivos
+  const allDispositivos = await getAllDispositivos();
+  const scoredDispositivos: { dispositivo: any; score: number }[] = [];
+
+  // Tipos que devem ser tratados numericamente
+  const numericTypes = new Set([
+    "screen_size",
+    "ram",
+    "rom",
+    "battery",
+    "benchmark",
+    "main_camera",
+    "secondary_camera",
+    "tertiary_camera",
+    "front_camera",
+    "refresh_rate",
+  ]);
+
+  // Normaliza critérios: tipo, descrição, valor numérico
+  const criteriosNormalizados = criterios.map((c) => ({
+    tipo: c.tipo.toLowerCase(),
+    descricao: c.descricao.toLowerCase(),
+    valor: parseValue(c.descricao),
+  }));
+
+  for (const dispositivo of allDispositivos) {
+    const caracteristicasMap = new Map(
+      dispositivo.caracteristicas.map((c) => [
+        c.caracteristica.tipo.toLowerCase(),
+        c.caracteristica.descricao,
+      ])
+    );
+
+    let score = 0;
+
+    for (const criterio of criteriosNormalizados) {
+      const caracteristicaDesc = caracteristicasMap.get(criterio.tipo);
+      if (!caracteristicaDesc) continue;
+
+      if (numericTypes.has(criterio.tipo)) {
+        const valorDispositivo = parseValue(caracteristicaDesc);
+        if (
+          criterio.valor !== null &&
+          valorDispositivo !== null &&
+          valorDispositivo >= criterio.valor
+        ) {
+          score++;
+        }
+      } else {
+        // Comparação textual exata
+        if (caracteristicaDesc.toLowerCase() === criterio.descricao) {
+          score++;
+        }
+      }
+    }
+
+    // Guarda dispositivo e score
+    scoredDispositivos.push({ dispositivo, score });
+  }
+
+  // Ordena pelo score decrescente
+  scoredDispositivos.sort((a, b) => b.score - a.score);
+
+  // Retorna top 3, adicionando matchScore percentual
+  return scoredDispositivos.slice(0, 3).map((s) => ({
+    ...s.dispositivo,
+    matchScore: (s.score / criteriosNormalizados.length) * 100, // percentual
+  }));
+}
+
+
+
+
+// ANTIGA
+// // Funcao auxiliar para extrair numeros de strings
+// const parseValue = (descricao: string): number | null => {
+//   const numericPart = descricao.replace(/[^0-9.,]/g, "").replace(",", ".");
+//   if (numericPart) {
+//     return parseFloat(numericPart);
+//   }
+//   return null;
+// };
+
+// export async function findMatchingDispositivos(
+//   criterios: PesquisaDispositivoDTO["caracteristicas"]
+// ) {
+//   if (!criterios || criterios.length === 0) {
+//     throw new Error("Critérios de pesquisa são obrigatórios.");
+//   }
+
+//   // Busca todos os dispositivos
+//   const allDispositivos = await getAllDispositivos();
+//   const scoredDispositivos = [];
+
+//   const numericTypes = new Set([
+//     "ram",
+//     "rom",
+//     "camera",
+//     "benchmark",
+//     "tela",
+//     "bateria",
+//   ]);
+
+//   // Normaliza criterios/ filtros
+//   const criteriosNormalizados = criterios.map((criterio) => ({
+//     tipo: criterio.tipo.toLowerCase(),
+//     descricao: criterio.descricao.toLowerCase(),
+//     valor: parseValue(criterio.descricao),
+//   }));
+
+//   for (const dispositivo of allDispositivos) {
+//     // Converte caracteristicas em um Map para busca
+//     const caracteristicasMap = new Map(
+//       dispositivo.caracteristicas.map((c) => [
+//         c.caracteristica.tipo.toLowerCase(),
+//         c.caracteristica.descricao,
+//       ])
+//     );
+
+//     let score = 0;
+
+//     for (const criterio of criteriosNormalizados) {
+//       const caracteristicaDesc = caracteristicasMap.get(criterio.tipo);
+
+//       if (!caracteristicaDesc) continue;
+
+//       if (numericTypes.has(criterio.tipo)) {
+//         const valorDispositivo = parseValue(caracteristicaDesc);
+//         if (
+//           criterio.valor !== null &&
+//           valorDispositivo !== null &&
+//           valorDispositivo >= criterio.valor
+//         ) {
+//           score++;
+//         }
+//       } else {
+//         // Comparacao textual exata
+//         if (caracteristicaDesc.toLowerCase() === criterio.descricao) {
+//           score++;
+//         }
+//       }
+//     }
+
+//     // so entra se bateu todos os criterios
+//     if (score === criteriosNormalizados.length) {
+//       scoredDispositivos.push(dispositivo);
+//     }
+//   }
+
+//   return scoredDispositivos.slice(0, 3);
+// }
