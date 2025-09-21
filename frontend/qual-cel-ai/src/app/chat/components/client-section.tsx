@@ -18,12 +18,7 @@ import { Console } from "./message-console";
 import { MessageResults } from "./message-results";
 import { ChatMsg } from "../types/chat.types";
 import { useDispositivosContext } from "@/components/dispositivosProvider/dispositivosProvider";
-
-// contador global simples
-let idCounter = 0;
-function generateId() {
-  return `msg-${idCounter++}`;
-}
+import { useIdGenerator } from "../hooks/useIdGenerator";
 
 export function ClientSection() {
   const [messages, setMessages] = useState<ChatMsg[]>([]);
@@ -31,6 +26,8 @@ export function ClientSection() {
 
   const { dispositivos, isLoading, isError, setCriterios } =
     useDispositivosContext();
+
+  const generateId = useIdGenerator("msg");
 
   function summarizeFilters(criterios: CriterioPesquisa[]) {
     if (!criterios.length) return "Nenhum filtro selecionado";
@@ -86,7 +83,7 @@ export function ClientSection() {
       }
       return newMsgs;
     });
-  }, [dispositivos, isLoading, isError]);
+  }, [dispositivos, isLoading, isError, generateId]);
 
   return (
     <div className="relative flex flex-col h-screen">
@@ -149,7 +146,7 @@ export function ClientSection() {
         </div>
       </div>
 
-      {/* 2. Console Fixo na Parte Inferior */}
+      {/* Console fixo na parte inferior */}
       <div className="fixed bottom-0 left-0 right-0 ">
         <div className="max-w-4xl mx-auto px-4 py-8 flex justify-center">
           <Console onSubmit={handleRecommend} />
