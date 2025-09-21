@@ -19,16 +19,18 @@ import { MessageResults } from "./message-results";
 import { ChatMsg } from "../types/chat.types";
 import { useDispositivosContext } from "@/components/dispositivosProvider/dispositivosProvider";
 
+// contador global simples
+let idCounter = 0;
+function generateId() {
+  return `msg-${idCounter++}`;
+}
+
 export function ClientSection() {
   const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [error, setError] = useState<string | null>(null);
 
-  const {
-    dispositivos,
-    isLoading,
-    isError,
-    setCriterios,
-  } = useDispositivosContext();
+  const { dispositivos, isLoading, isError, setCriterios } =
+    useDispositivosContext();
 
   function summarizeFilters(criterios: CriterioPesquisa[]) {
     if (!criterios.length) return "Nenhum filtro selecionado";
@@ -45,14 +47,15 @@ export function ClientSection() {
     setCriterios(newCriterios);
 
     const userMsg: ChatMsg = {
-      id: crypto.randomUUID(),
+      id: generateId(),
       role: "user",
       criterios: newCriterios,
     };
+
     setMessages((prev) => [
       ...prev,
       userMsg,
-      { id: crypto.randomUUID(), role: "assistant", type: "loading" },
+      { id: generateId(), role: "assistant", type: "loading" },
     ]);
   }
 
@@ -75,7 +78,7 @@ export function ClientSection() {
 
       if (dispositivos.length && idx !== -1) {
         newMsgs[idx] = {
-          id: crypto.randomUUID(),
+          id: generateId(),
           role: "assistant",
           type: "cards",
           items: dispositivos,

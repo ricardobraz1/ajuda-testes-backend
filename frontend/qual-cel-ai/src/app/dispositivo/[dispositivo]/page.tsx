@@ -4,12 +4,7 @@ import Image from "next/image";
 import { useParams } from "next/navigation";
 import { useDispositivosContext } from "@/components/dispositivosProvider/dispositivosProvider";
 
-import {
-  Card,
-  CardHeader,
-  CardContent,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Loader2, AlertCircle } from "lucide-react";
@@ -72,7 +67,6 @@ export default function DispositivoDetalhes() {
       </main>
     );
   }
-
 
   return (
     <main className="container py-12">
