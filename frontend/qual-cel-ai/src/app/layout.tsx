@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Roboto, Montserrat, Roboto_Mono } from "next/font/google";
 import "./globals.css";
+import { ReactQueryClientProvider } from '../components/ReactQueryClient/ReactQueryClient';
+import { DispositivosProvider } from "@/components/dispositivosProvider/dispositivosProvider";
 
 const roboto = Roboto({
   subsets: ["latin"],
@@ -31,10 +33,12 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-br">
-      <body
-        className={`${roboto.variable} ${montserrat.variable} ${robotoMono.variable} antialiased`}
-      >
-        {children}
+      <body className={`${roboto.variable} ${montserrat.variable} ${robotoMono.variable} antialiased`}>
+        <ReactQueryClientProvider>
+          <DispositivosProvider>
+            {children}
+          </DispositivosProvider>
+        </ReactQueryClientProvider>
       </body>
     </html>
   );

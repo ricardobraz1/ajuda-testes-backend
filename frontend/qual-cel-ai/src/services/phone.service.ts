@@ -27,7 +27,6 @@ export async function pesquisarDispositivos(
       return [];
     }
 
-
     return response.data.map(mapDispositivoToPhoneItem);
   } catch (error) {
     console.error("Erro em phone.service ao pesquisar dispositivos:", error);

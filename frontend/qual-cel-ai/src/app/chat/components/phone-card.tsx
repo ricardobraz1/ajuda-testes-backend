@@ -12,23 +12,33 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Smartphone } from "lucide-react";
 import type { PhoneItem } from "@/types/phones";
+import { useRouter } from "next/navigation";
 
 type Props = {
   item: PhoneItem;
 };
 
 export function PhoneCard({ item }: Props) {
+  const router = useRouter();
+
+  const verDetalhesDispositivo = (id: string) => {
+    router.push(`/dispositivo/${id}`);
+  };
+
   return (
     <Card className="w-full bg-[#f5f3f1] border border-gray-200 rounded-2xl shadow-sm scroll-m-2 overflow-hidden flex flex-col transition-transform duration-300 hover:scale-[1.02]">
-      {/* Se quiser mudar o espacamento interno dos cards é aqui */}
       <CardHeader className="p-2">
         <h3 className="text-[#001428] font-semibold text-sm leading-snug">
           {item.title}
         </h3>
       </CardHeader>
-      {/* css do card */}
+
       <CardContent className="flex flex-col items-center gap-2 p-2 flex-1">
-        <div className="relative h-36 w-full bg-white/60 rounded-md">
+        {/* Imagem com clique para ver detalhes */}
+        <div
+          className="relative h-36 w-full bg-white/60 rounded-md cursor-pointer"
+          onClick={() => verDetalhesDispositivo(item.id)}
+        >
           {item.imageUrl ? (
             <Image
               src={item.imageUrl}
@@ -48,7 +58,7 @@ export function PhoneCard({ item }: Props) {
           )}
         </div>
 
-
+        {/* Especificações resumidas */}
         <ul className="w-full text-sm text-[#001428] space-y-1">
           {item.specs.camera && (
             <li>
@@ -72,19 +82,21 @@ export function PhoneCard({ item }: Props) {
           )}
         </ul>
 
+        {/* Botão que também leva para os detalhes */}
         <div className="mt-auto w-full pt-2 flex justify-center">
           <Button
+            onClick={() => verDetalhesDispositivo(item.id)}
             className="w-[60%] h-10 rounded-full font-bold
-            bg-transparent border-2 border-[#001428]/8 text-[#001428]
-            transition-all duration-200 
-            hover:bg-gradient-to-r
-          hover:from-orange-500
-          hover:via-pink-500
-          hover:to-blue-500
-          hover:text-white
-            hover:border-transparent
-            bg-clip-padding
-            active:scale-95"
+              bg-transparent border-2 border-[#001428]/8 text-[#001428]
+              transition-all duration-200 
+              hover:bg-gradient-to-r
+              hover:from-orange-500
+              hover:via-pink-500
+              hover:to-blue-500
+              hover:text-white
+              hover:border-transparent
+              bg-clip-padding
+              active:scale-95"
           >
             Ver Especificações
           </Button>

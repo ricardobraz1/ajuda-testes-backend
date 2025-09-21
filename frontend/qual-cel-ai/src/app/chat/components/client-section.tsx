@@ -4,25 +4,31 @@
  * É um componente stateful que gerencia todo o fluxo da conversa:
  * - Mantém o estado do histórico de mensagens (`messages`) e de erros (`error`).
  * - Lida com a submissão de filtros do usuário através da função `handleRecommend`.
- * - Realiza a chamada assíncrona à API para buscar os dispositivos.
  * - Renderiza condicionalmente os diferentes tipos de mensagem (usuário, carregamento, resultados, erro).
  * @returns {JSX.Element} A interface de chat completa, com a área de mensagens rolável e o console de busca fixo na parte inferior.
  */
 
 "use client";
 
-import { useState } from "react";
-import { pesquisarDispositivos } from "@/services/phone.service";
+import { useState, useEffect } from "react";
 import type { CriterioPesquisa } from "@/types/phones";
 import { MessageBubble } from "./message-bubble";
 import { PhoneCardSkeleton } from "./phone-card-skeleton";
 import { Console } from "./message-console";
 import { MessageResults } from "./message-results";
 import { ChatMsg } from "../types/chat.types";
+import { useDispositivosContext } from "@/components/dispositivosProvider/dispositivosProvider";
 
 export function ClientSection() {
   const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [error, setError] = useState<string | null>(null);
+
+  const {
+    dispositivos,
+    isLoading,
+    isError,
+    setCriterios,
+  } = useDispositivosContext();
 
   function summarizeFilters(criterios: CriterioPesquisa[]) {
     if (!criterios.length) return "Nenhum filtro selecionado";
@@ -34,52 +40,55 @@ export function ClientSection() {
       .join(" • ");
   }
 
-  async function handleRecommend(criterios: CriterioPesquisa[]) {
+  function handleRecommend(newCriterios: CriterioPesquisa[]) {
     setError(null);
+    setCriterios(newCriterios);
+
     const userMsg: ChatMsg = {
       id: crypto.randomUUID(),
       role: "user",
-      criterios: criterios,
+      criterios: newCriterios,
     };
     setMessages((prev) => [
       ...prev,
       userMsg,
       { id: crypto.randomUUID(), role: "assistant", type: "loading" },
     ]);
-
-    try {
-      const items = await pesquisarDispositivos(criterios);
-      setMessages((prev) => {
-        const newMsgs = [...prev];
-        const idx = newMsgs.findIndex(
-          (m) => m.role === "assistant" && m.type === "loading"
-        );
-        if (idx !== -1) {
-          newMsgs[idx] = {
-            id: crypto.randomUUID(),
-            role: "assistant",
-            type: "cards",
-            items: items,
-          };
-        }
-        return newMsgs;
-      });
-    } catch (err) {
-      const errorMessage =
-        err instanceof Error ? err.message : "Ocorreu um erro desconhecido.";
-      setError(errorMessage);
-      setMessages((prev) =>
-        prev.filter((m) => !(m.role === "assistant" && m.type === "loading"))
-      );
-    }
   }
+
+  // Atualiza mensagens quando dispositivos ou erros mudam
+  useEffect(() => {
+    if (isLoading) return;
+
+    setMessages((prev) => {
+      const newMsgs = [...prev];
+      const idx = newMsgs.findIndex(
+        (m) => m.role === "assistant" && m.type === "loading"
+      );
+
+      if (isError) {
+        setError("Ocorreu um erro ao buscar dispositivos.");
+        return newMsgs.filter(
+          (m) => !(m.role === "assistant" && m.type === "loading")
+        );
+      }
+
+      if (dispositivos.length && idx !== -1) {
+        newMsgs[idx] = {
+          id: crypto.randomUUID(),
+          role: "assistant",
+          type: "cards",
+          items: dispositivos,
+        };
+      }
+      return newMsgs;
+    });
+  }, [dispositivos, isLoading, isError]);
 
   return (
     <div className="relative flex flex-col h-screen">
       {/* Area de Mensagens Rolavel */}
       <div className="flex-1 space-y-4 overflow-y-auto pb-28 pt-6">
-        {" "}
-        {/* Padding no topo e no fundo */}
         <div className="max-w-4xl w-full mx-auto px-4 space-y-4">
           {/* Mensagem inicial */}
           {messages.length === 0 && (
