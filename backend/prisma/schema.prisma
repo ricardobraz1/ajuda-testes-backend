@@ -23,7 +23,7 @@ model Dispositivo {
 
   caracteristicas Caracteristica_dispositivo[]
   favoritos       Favorito[]
-
+  @@index([modelo])
   @@unique([fabricante, modelo], name: "fabricante_modelo")
   @@map("dispositivo")
 }
@@ -36,11 +36,13 @@ model Usuario {
   email      String   @map("tx_email") @db.VarChar(100)
   celular    String   @map("tx_celular") @db.VarChar(15)
   password   String   @map("tx_password") @db.VarChar(255)
-  tipo       String   @map("tx_tipo") @db.Char(1) //0 - Administrador 1- Usuário
+  tipo       String   @map("tx_tipo") @db.Char(1) @default("1") //0 - Administrador 1- Usuário
 
+  
   favoritos Favorito[]
   pesquisas Pesquisa[]
-
+  
+  @@index([username])
   @@map("usuario")
 }
 

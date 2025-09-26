@@ -1,23 +1,43 @@
 import express from "express";
 import dotenv from "dotenv";
 import router from "./router/index";
+import session from "express-session";
+import { v4 as uuidv4 } from "uuid";
 
-import { validateEnv } from "./utils/validateEnv"
+import { validateEnv } from "./utils/validateEnv";
 import swaggerUi from "swagger-ui-express";
 import swaggerFile from "./swagger-output.json";
 import cors from "cors";
 
+declare module "express-session" {
+  interface SessionData {
+    uid: string; // id do usuário logado
+    userTypeId: string; // tipo do usuário (ex: "0" admin, "1" usuário)
+  }
+}
 
 dotenv.config();
-validateEnv()
+validateEnv();
 
 const app = express();
-const PORT = parseInt(process.env.PORT ?? "3001" , 10);
+const PORT = parseInt(process.env.PORT ?? "3001", 10);
 
-app.use(cors({
-  origin: "http://localhost:3000",
-  credentials: true               
-}));
+app.use(
+  session({
+    genid: (req) => uuidv4(),
+    secret: process.env.SESSION_SECRET ?? "minha-chave-super-segura",
+    resave: true,
+    saveUninitialized: true,
+    cookie: { maxAge: 10 * 24 * 60 * 60 * 1000 },
+  })
+);
+
+app.use(
+  cors({
+    origin: "http://localhost:3000",
+    credentials: true,
+  })
+);
 
 app.use(express.json());
 
