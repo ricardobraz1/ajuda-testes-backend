@@ -1,19 +1,18 @@
 /**
  * @component QualCelConsole
  * @description Um formulário interativo que funciona como o console de entrada do usuário.
- * Renderiza uma série de seletores (dropdowns) para que o usuário possa escolher critérios de
- * filtragem para a busca de smartphones. O componente gerencia o estado interno dos filtros
- * selecionados e, ao submeter, formata e envia esses dados para o componente pai.
+ * Renderiza uma série de seletores (dropdowns) e um campo de texto para que o usuário possa escolher
+ * e descrever critérios de filtragem para a busca de smartphones.
  * @param {object} props - As propriedades do componente.
  * @param {(criterios: CriterioPesquisa[]) => void} props.onSubmit - Função de callback executada quando o formulário é enviado.
- * Ela "levanta o estado" (lifts state up), passando os critérios selecionados e formatados para o componente pai.
- * @returns {JSX.Element} Um elemento de formulário estilizado como uma barra de input, contendo os seletores e um botão de envio.
+ * @returns {JSX.Element} Um elemento de formulário estilizado como uma barra de input.
  */
 
 "use client";
 
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
   SelectContent,
@@ -95,6 +94,8 @@ export function Console({ onSubmit }: Props) {
   const [expanded, setExpanded] = useState(false);
   const [showExplosion, setShowExplosion] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+  const [textAreaValue, setTextAreaValue] = useState("");
+  const MAX_CHARS = 300;
 
   const [criterios, setCriterios] = useState<Record<string, string>>({
     ram: "",
@@ -126,8 +127,15 @@ export function Console({ onSubmit }: Props) {
       .filter(([, valor]) => valor)
       .map(([tipo, valor]) => ({ tipo, descricao: valor }));
 
+    if (textAreaValue.trim()) {
+      criteriosParaApi.push({
+        tipo: "descricao_livre",
+        descricao: textAreaValue.trim(),
+      });
+    }
+
     if (criteriosParaApi.length === 0) {
-      alert("Selecione pelo menos um filtro para buscar.");
+      alert("Selecione pelo menos um filtro ou descreva o que você busca.");
       return;
     }
 
@@ -187,50 +195,89 @@ export function Console({ onSubmit }: Props) {
         )}
       </AnimatePresence>
 
-      {/* Filtros */}
+      {/* Conteúdo quando expandido */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
             key="filters"
-            className="flex gap-2 relative z-10 flex-1"
+            className="flex flex-col gap-2 relative z-10 flex-1"
             onClick={(e) => e.stopPropagation()}
             initial={{ opacity: 0, y: -10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.4 }}
           >
-            {(
-              Object.keys(filterMappings) as (keyof typeof filterMappings)[]
-            ).map((tipo) => (
-              <div key={tipo} className="relative flex-1 min-w-[100px]">
-                <Select
-                  value={criterios[tipo] || ""}
-                  onValueChange={(v) => handleSelectChange(tipo, v)}
-                  onOpenChange={(isOpen) => setOpenSelect(isOpen ? tipo : null)}
-                >
-                  <SelectTrigger className="w-full px-2">
-                    <SelectValue placeholder={placeholderMap[tipo]} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {filterMappings[tipo].map((option) => (
-                      <SelectItem
-                        key={option.value}
-                        value={option.value}
-                        onMouseEnter={(e) => {
-                          const rect = (
-                            e.currentTarget as HTMLElement
-                          ).getBoundingClientRect();
-                          setHoveredOption({ tipo, value: option.value, rect });
-                        }}
-                        onMouseLeave={() => setHoveredOption(null)}
-                      >
-                        {option.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+            {/* Container superior Textarea com contador */}
+            <div className="w-full relative">
+              <Textarea
+                placeholder="Descreva seu celular ideal..."
+                className="resize-none border-0 focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none h-[40px] py-2 pr-14 break-all whitespace-pre-wrap"
+                value={textAreaValue}
+                onChange={(e) => setTextAreaValue(e.target.value)}
+                maxLength={MAX_CHARS}
+              />
+              {/* Contador de caracteres */}
+              <div className="absolute bottom-2 right-2 text-xs text-gray-400">
+                {textAreaValue.length}/{MAX_CHARS}
               </div>
-            ))}
+            </div>
+
+            {/* Container inferior Selects e Botao */}
+            <div className="flex items-center gap-2 rounded-xl">
+              {/* Selects */}
+              <div className="flex flex-1 gap-2">
+                {(
+                  Object.keys(filterMappings) as (keyof typeof filterMappings)[]
+                ).map((tipo) => (
+                  <div key={tipo} className="relative flex-1 min-w-[100px]">
+                    <Select
+                      value={criterios[tipo] || ""}
+                      onValueChange={(v) => handleSelectChange(tipo, v)}
+                      onOpenChange={(isOpen) =>
+                        setOpenSelect(isOpen ? tipo : null)
+                      }
+                    >
+                      <SelectTrigger className="w-full px-2">
+                        <SelectValue placeholder={placeholderMap[tipo]} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {filterMappings[tipo].map((option) => (
+                          <SelectItem
+                            key={option.value}
+                            value={option.value}
+                            onMouseEnter={(e) => {
+                              const rect = (
+                                e.currentTarget as HTMLElement
+                              ).getBoundingClientRect();
+                              setHoveredOption({
+                                tipo,
+                                value: option.value,
+                                rect,
+                              });
+                            }}
+                            onMouseLeave={() => setHoveredOption(null)}
+                          >
+                            {option.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                ))}
+              </div>
+
+              {/* Botão de envio */}
+              <Button
+                type="submit"
+                size="icon"
+                className="rounded-full text-white font-semibold
+             bg-gradient-to-r from-orange-500 via-pink-500 to-blue-500
+             bg-[length:200%_200%] animate-gradient-move
+             transition-transform duration-200 hover:scale-105 active:scale-95 "
+              >
+                <SendHorizonal className="h-4 w-4" />
+              </Button>
+            </div>
           </motion.div>
         )}
       </AnimatePresence>
@@ -261,25 +308,6 @@ export function Console({ onSubmit }: Props) {
           </motion.div>
         )}
       </AnimatePresence>
-
-      {/* Botao de envio */}
-      {isOpen && (
-        <div
-          className="ml-auto relative z-10"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <Button
-            type="submit"
-            size="icon"
-            className="rounded-full text-white font-semibold
-               bg-gradient-to-r from-orange-500 via-pink-500 to-blue-500
-               bg-[length:200%_200%] animate-gradient-move
-               transition-transform duration-200 hover:scale-105 active:scale-95"
-          >
-            <SendHorizonal className="h-4 w-4" />
-          </Button>
-        </div>
-      )}
     </motion.form>
   );
 }
