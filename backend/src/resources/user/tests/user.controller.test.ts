@@ -1,11 +1,34 @@
 import request from "supertest";
 import express from "express";
 import session from "express-session";
-import userRouter from "../user.router";
-import { mockUsers, newUserMock } from "../../../tests/mocks/usuarios";
+import {
+  anotherUserMock,
+  mockUsers,
+  newUserMock,
+} from "../../../tests/mocks/usuarios";
 import { compare } from "bcryptjs";
+import { StatusCodes } from "http-status-codes";
 
-// Mock do PrismaClient
+// ------------------------
+// MOCKS DE MIDDLEWARES
+// ------------------------
+jest.mock(
+  "../../../middlewares/validate.ts",
+  () => () => (req: any, res: any, next: any) => next()
+);
+jest.mock("../../../middlewares/isAuth.ts", () => ({
+  isAuth: (req: any, res: any, next: any) => next(),
+}));
+jest.mock("../../../middlewares/canUpdateUser.ts", () => ({
+  canUpdateUser: (req: any, res: any, next: any) => next(),
+}));
+jest.mock("../../../middlewares/isAdmin.ts", () => ({
+  isAdmin: (req: any, res: any, next: any) => next(),
+}));
+
+// ------------------------
+// MOCK DO PRISMA CLIENT
+// ------------------------
 jest.mock("@prisma/client", () => {
   const actual = jest.requireActual("@prisma/client");
   return {
@@ -54,26 +77,23 @@ jest.mock("@prisma/client", () => {
   };
 });
 
-// Mock bcrypt
+// ------------------------
+// MOCK BCRYPT
+// ------------------------
 jest.mock("bcryptjs", () => ({
   compare: jest.fn(),
   hash: jest.fn((pwd: string) => `hashed-${pwd}`),
   genSalt: jest.fn(() => "salt"),
 }));
 
-// Mock middlewares para autorizar todos os testes
-jest.mock("../../../middlewares/isAuth.ts", () => ({
-  isAuth: (req: any, res: any, next: any) => next(),
-}));
+// ------------------------
+// IMPORT DO ROUTER APÓS MOCKS
+// ------------------------
+import userRouter from "../user.router";
 
-jest.mock("../../../middlewares/canUpdateUser.ts", () => ({
-  canUpdateUser: (req: any, res: any, next: any) => next(),
-}));
-
-jest.mock("../../../middlewares/isAdmin.ts", () => ({
-  isAdmin: (req: any, res: any, next: any) => next(),
-}));
-
+// ------------------------
+// TESTES
+// ------------------------
 describe("User Router", () => {
   let app: express.Express;
 
@@ -90,22 +110,25 @@ describe("User Router", () => {
     app.use("/user", userRouter);
   });
 
+  // ---------------------------
+  // Fluxos principais (felizes)
+  // ---------------------------
   it("GET /user → retorna todos usuários", async () => {
     const res = await request(app).get("/user");
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(StatusCodes.OK);
     expect(res.body).toHaveLength(mockUsers.length);
     expect(res.body[0].username).toBe(mockUsers[0].username);
   });
 
   it("POST /user → cria um novo usuário usando mock", async () => {
     const res = await request(app).post("/user").send(newUserMock);
-    expect(res.status).toBe(201);
+    expect(res.status).toBe(StatusCodes.CREATED);
     expect(res.body.username).toBe(newUserMock.username);
   });
 
   it("GET /user/:id → retorna usuário específico do mock", async () => {
     const res = await request(app).get(`/user/${mockUsers[0].idUsuario}`);
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(StatusCodes.OK);
     expect(res.body.username).toBe(mockUsers[0].username);
   });
 
@@ -122,7 +145,7 @@ describe("User Router", () => {
       .put(`/user/${mockUsers[0].idUsuario}`)
       .send(updatedData);
 
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(StatusCodes.OK);
     expect(res.body.nome).toBe("Nome Alterado");
   });
 
@@ -131,13 +154,117 @@ describe("User Router", () => {
 
     const res = await request(app)
       .patch(`/user/${mockUsers[0].idUsuario}`)
-      .send({ oldPassword: "12345", newPassword: "54321" });
+      .send({ oldPassword: "12345Ab@", newPassword: "54321Ab@" });
 
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(StatusCodes.OK);
   });
 
   it("DELETE /user/:id → remove usuário", async () => {
     const res = await request(app).delete(`/user/${mockUsers[0].idUsuario}`);
-    expect(res.status).toBe(204);
+    expect(res.status).toBe(StatusCodes.NO_CONTENT);
+  });
+
+  // ---------------------------
+  // Fluxos de erro / exceções
+  // ---------------------------
+  it("GET /user → deve retornar 500 se getUsuarios lançar erro", async () => {
+    jest
+      .spyOn(require("../../user/user.service"), "getUsuarios")
+      .mockRejectedValueOnce(new Error("fail"));
+
+    const res = await request(app).get("/user");
+    expect(res.status).toBe(StatusCodes.INTERNAL_SERVER_ERROR);
+  });
+
+  it("POST /user → deve retornar 400 se usuário já existir", async () => {
+    const res = await request(app)
+      .post("/user")
+      .send({
+        ...newUserMock,
+        username: mockUsers[0].username,
+      });
+
+    expect(res.status).toBe(StatusCodes.BAD_REQUEST);
+  });
+
+  it("POST /user → deve retornar 500 se createUsuario lançar erro", async () => {
+    jest
+      .spyOn(require("../../user/user.service"), "createUsuario")
+      .mockRejectedValueOnce(new Error("fail"));
+
+    const res = await request(app).post("/user").send(anotherUserMock);
+    expect(res.status).toBe(StatusCodes.INTERNAL_SERVER_ERROR);
+  });
+
+  it("GET /user/:id → deve retornar 404 se usuário não for encontrado", async () => {
+    const res = await request(app).get("/user/nao-existe");
+    expect(res.status).toBe(StatusCodes.NOT_FOUND);
+  });
+
+  it("PUT /user/:id → deve retornar 404 se usuário não for encontrado", async () => {
+    const updatedData = {
+      username: "nao-existe",
+      nome: "Teste",
+      email: "teste@teste.com",
+      celular: "5592999999999",
+      tipo: "1",
+    };
+
+    const res = await request(app).put("/user/nao-existe").send(updatedData);
+    expect(res.status).toBe(StatusCodes.NOT_FOUND);
+  });
+
+  it("PUT /user/:id → deve retornar 500 se updateUsuario lançar erro", async () => {
+    jest
+      .spyOn(require("../../user/user.service"), "updateUsuario")
+      .mockRejectedValueOnce(new Error("fail"));
+
+    const updatedData = {
+      username: mockUsers[0].username,
+      nome: "Teste Erro",
+      email: mockUsers[0].email,
+      celular: mockUsers[0].celular,
+      tipo: mockUsers[0].tipo,
+    };
+
+    const res = await request(app)
+      .put(`/user/${mockUsers[0].idUsuario}`)
+      .send(updatedData);
+    expect(res.status).toBe(StatusCodes.INTERNAL_SERVER_ERROR);
+  });
+
+  it("DELETE /user/:id → deve retornar 404 se usuário não for encontrado", async () => {
+    const res = await request(app).delete("/user/nao-existe");
+    expect(res.status).toBe(StatusCodes.NOT_FOUND);
+  });
+
+  it("DELETE /user/:id → deve retornar 500 se deleteUsuario lançar erro", async () => {
+    jest
+      .spyOn(require("../../user/user.service"), "deleteUsuario")
+      .mockRejectedValueOnce(new Error("fail"));
+
+    const res = await request(app).delete(`/user/${mockUsers[0].idUsuario}`);
+    expect(res.status).toBe(StatusCodes.INTERNAL_SERVER_ERROR);
+  });
+
+  it("PATCH /user/:id → deve retornar 400 se senha incorreta", async () => {
+    (compare as jest.Mock).mockResolvedValue(false);
+
+    const res = await request(app)
+      .patch(`/user/${mockUsers[0].idUsuario}`)
+      .send({ oldPassword: "errada", newPassword: "nova123Ab@" });
+
+    expect(res.status).toBe(StatusCodes.BAD_REQUEST);
+  });
+
+  it("PATCH /user/:id → deve retornar 500 se changePasswordUsuario lançar erro", async () => {
+    jest
+      .spyOn(require("../../user/user.service"), "changePasswordUsuario")
+      .mockRejectedValueOnce(new Error("fail"));
+
+    const res = await request(app)
+      .patch(`/user/${mockUsers[0].idUsuario}`)
+      .send({ oldPassword: "12345Ab@", newPassword: "nova123Ab@" });
+    expect(res.status).toBe(StatusCodes.INTERNAL_SERVER_ERROR);
   });
 });

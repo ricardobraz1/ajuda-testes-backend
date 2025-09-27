@@ -8,6 +8,7 @@ import { validateEnv } from "./utils/validateEnv";
 import swaggerUi from "swagger-ui-express";
 import swaggerFile from "./swagger-output.json";
 import cors from "cors";
+import crypto from "crypto";
 
 declare module "express-session" {
   interface SessionData {
@@ -25,7 +26,8 @@ const PORT = parseInt(process.env.PORT ?? "3001", 10);
 app.use(
   session({
     genid: (req) => uuidv4(),
-    secret: process.env.SESSION_SECRET ?? "minha-chave-super-segura",
+    secret:
+      process.env.SESSION_SECRET ?? crypto.randomBytes(64).toString("hex"),
     resave: true,
     saveUninitialized: true,
     cookie: { maxAge: 10 * 24 * 60 * 60 * 1000 },

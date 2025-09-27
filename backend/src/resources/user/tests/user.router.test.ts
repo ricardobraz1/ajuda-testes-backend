@@ -3,33 +3,38 @@ import express, { Request, Response } from "express";
 import session from "express-session";
 import userRouter from "../user.router";
 import { mockUsers, newUserMock } from "../../../tests/mocks/usuarios";
+import { StatusCodes, ReasonPhrases } from "http-status-codes";
 
 // Mock dos controllers usando os dados do mockUsers
 jest.mock("../user.controller", () => ({
   index: jest.fn((req: Request, res: Response) =>
-    res.status(200).json(require("../../../tests/mocks/usuarios").mockUsers)
+    res
+      .status(StatusCodes.OK)
+      .json(require("../../../tests/mocks/usuarios").mockUsers)
   ),
   create: jest.fn((req: Request, res: Response) => {
     const mockUsers = require("../../../tests/mocks/usuarios").mockUsers;
     const novoUsuario = { ...req.body, idUsuario: "novo-id" };
     mockUsers.push(novoUsuario);
-    return res.status(201).json(novoUsuario);
+    return res.status(StatusCodes.CREATED).json(novoUsuario);
   }),
   read: jest.fn((req: Request, res: Response) =>
-    res.status(200).json(require("../../../tests/mocks/usuarios").mockUsers[0])
+    res
+      .status(StatusCodes.OK)
+      .json(require("../../../tests/mocks/usuarios").mockUsers[0])
   ),
   update: jest.fn((req: Request, res: Response) =>
-    res.status(200).json({
+    res.status(StatusCodes.OK).json({
       ...req.body,
       idUsuario: req.params.id,
       nascimento: new Date("2000-01-01"),
     })
   ),
   changePassword: jest.fn((req: Request, res: Response) =>
-    res.status(200).send("Senha alterada")
+    res.status(StatusCodes.OK).send("Senha alterada")
   ),
   remove: jest.fn((req: Request, res: Response) =>
-    res.status(200).send("Usuário removido")
+    res.status(StatusCodes.OK).send("Usuário removido")
   ),
 }));
 

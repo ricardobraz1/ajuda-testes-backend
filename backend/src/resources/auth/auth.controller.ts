@@ -7,7 +7,7 @@ import { CheckCredentials } from "./auth.service";
 
 const signup = async (req: Request, res: Response) => {
   /*
-        #swagger.summary = 'Adiciona um novo usuario no sistema.'
+        #swagger.summary = 'Adiciona um novo usuário no sistema.'
         #swagger.parameters['body'] = {
         in: 'body',
         schema: { $ref: '#/definitions/SignUpDTO' }
@@ -34,7 +34,7 @@ const signup = async (req: Request, res: Response) => {
 
 const login = async (req: Request, res: Response) => {
   /*
-        #swagger.summary = 'Fazer login do usuario no sistema.'
+        #swagger.summary = 'Fazer login do usuário no sistema.'
         #swagger.parameters['body'] = {
         in: 'body',
         schema: { $ref: '#/definitions/LoginDTO' }
@@ -63,7 +63,7 @@ const login = async (req: Request, res: Response) => {
 
 const logout = async (req: Request, res: Response) => {
   /*
-        #swagger.summary = 'Fazer logout do usuario no sistema.'
+        #swagger.summary = 'Fazer logout do usuário no sistema.'
         #swagger.responses[200] = {
         description: 'OK'
         }
@@ -84,7 +84,7 @@ const logout = async (req: Request, res: Response) => {
         }
       });
     } else {
-      res.status(StatusCodes.BAD_REQUEST).send("Usuario não está logado");
+      res.status(StatusCodes.BAD_REQUEST).send("Usuário não está logado");
     }
   } catch (error) {
     DefaultError(res, error);
