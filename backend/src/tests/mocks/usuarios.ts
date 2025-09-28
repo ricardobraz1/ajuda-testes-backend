@@ -28,7 +28,7 @@ export const newUserMock = {
   nome: "Novo Usuário",
   nascimento: new Date("2000-01-01"),
   email: "novo@teste.com",
-  celular: "5592999999999",
+  celular: "5592929999999",
   password: "12345Ab@",
   tipo: "1",
 };
@@ -40,6 +40,25 @@ export const anotherUserMock = {
   nascimento: new Date("1999-05-05"),
   email: "erro@teste.com",
   celular: "5592988888888",
-  password: "Abc12@",
+  password: "Abc125@",
   tipo: "1",
+};
+
+export const newUserMockAuth = {
+  username: "novoUser",
+  nome: "Novo Usuário",
+  nascimento: new Date("2000-01-01"),
+  email: "novo@teste.com",
+  celular: "5592929999999",
+  password: "12345Ab@",
+};
+
+// Novo usuário para testes de fluxo de erro ou criação única
+export const anotherUserMockAuth = {
+  username: "usuarioUnicoErro",
+  nome: "Usuário Teste Erro",
+  nascimento: new Date("1999-05-05"),
+  email: "erro@teste.com",
+  celular: "5592988888888",
+  password: "Abc125@",
 };

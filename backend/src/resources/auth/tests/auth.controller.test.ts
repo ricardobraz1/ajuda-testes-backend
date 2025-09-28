@@ -4,8 +4,8 @@ import session from "express-session";
 import authRouter from "../auth.router";
 import {
   mockUsers,
-  newUserMock,
-  anotherUserMock,
+  newUserMockAuth,
+  anotherUserMockAuth,
 } from "../../../tests/mocks/usuarios";
 import { compare } from "bcryptjs";
 import { StatusCodes } from "http-status-codes";
@@ -19,32 +19,18 @@ jest.mock("../../user/user.service", () => ({
   getUsuarioByUserName: jest.fn((username: string) => {
     return mockUsers.find((u) => u.username === username) || null;
   }),
+  getUsuarioByEmail: jest.fn((email: string) => {
+    return mockUsers.find((u) => u.email === email) || null;
+  }),
+  getUsuarioByCelular: jest.fn((celular: string) => {
+    return mockUsers.find((u) => u.celular === celular) || null;
+  }),
   createUsuario: jest.fn((data) => {
     const newUser = { ...data, idUsuario: "novo-id" };
     mockUsers.push(newUser as any);
     return newUser;
   }),
 }));
-
-// Mock do PrismaClient (se necessário)
-jest.mock("@prisma/client", () => {
-  const actual = jest.requireActual("@prisma/client");
-  return {
-    ...actual,
-    PrismaClient: jest.fn().mockImplementation(() => ({
-      usuario: {
-        findFirst: jest.fn(({ where }: any) => {
-          return mockUsers.find((u) => u.username === where.username) || null;
-        }),
-        create: jest.fn(({ data }: any) => {
-          const novoUsuario = { ...data, idUsuario: "novo-id" };
-          mockUsers.push(novoUsuario as any);
-          return novoUsuario;
-        }),
-      },
-    })),
-  };
-});
 
 // Mock bcrypt
 jest.mock("bcryptjs", () => ({
@@ -81,16 +67,17 @@ describe("Auth Router", () => {
   // TESTES DE SIGNUP
   // ============================
   it("deve cadastrar um usuário no /signup", async () => {
-    const res = await request(app).post("/auth/signup").send(newUserMock);
+    const res = await agent.post("/auth/signup").send(newUserMockAuth);
     expect(res.status).toBe(StatusCodes.CREATED);
-    expect(res.body.username).toBe(newUserMock.username);
+    expect(res.body.username).toBe(newUserMockAuth.username);
   });
 
   it("não deve cadastrar se usuário já existe", async () => {
-    const res = await request(app)
+    const res = await agent
       .post("/auth/signup")
-      .send({ ...newUserMock, username: mockUsers[0].username });
+      .send({ ...newUserMockAuth, username: mockUsers[0].username });
     expect(res.status).toBe(StatusCodes.BAD_REQUEST);
+    expect(res.body).toHaveProperty("message");
   });
 
   it("deve retornar erro se createUsuario lançar exceção", async () => {
@@ -99,8 +86,9 @@ describe("Auth Router", () => {
       .spyOn(userService, "createUsuario")
       .mockRejectedValueOnce(new Error("fail"));
 
-    const res = await request(app).post("/auth/signup").send(anotherUserMock);
+    const res = await agent.post("/auth/signup").send(anotherUserMockAuth);
     expect(res.status).toBe(StatusCodes.INTERNAL_SERVER_ERROR);
+    expect(res.body).toHaveProperty("message");
 
     spy.mockRestore();
   });
@@ -110,30 +98,33 @@ describe("Auth Router", () => {
   // ============================
   it("deve logar um usuário existente no /login", async () => {
     (compare as jest.Mock).mockResolvedValue(true);
-    const res = await request(app).post("/auth/login").send({
+    const res = await agent.post("/auth/login").send({
       username: mockUsers[0].username,
       password: mockUsers[0].password,
     });
     expect(res.status).toBe(StatusCodes.OK);
-    expect(res.text).toContain("OK");
+    expect(res.body).toHaveProperty("message", "Login realizado com sucesso");
+    expect(res.body.user.username).toBe(mockUsers[0].username);
   });
 
   it("não deve logar com senha incorreta", async () => {
     (compare as jest.Mock).mockResolvedValue(false);
-    const res = await request(app).post("/auth/login").send({
+    const res = await agent.post("/auth/login").send({
       username: mockUsers[0].username,
       password: "wrongpass",
     });
     expect(res.status).toBe(StatusCodes.UNAUTHORIZED);
+    expect(res.body).toHaveProperty("message", "Credenciais inválidas");
   });
 
   it("não deve logar se usuário não existe", async () => {
     (compare as jest.Mock).mockResolvedValue(false);
-    const res = await request(app).post("/auth/login").send({
+    const res = await agent.post("/auth/login").send({
       username: "usuario-inexistente",
       password: mockUsers[0].password,
     });
     expect(res.status).toBe(StatusCodes.UNAUTHORIZED);
+    expect(res.body).toHaveProperty("message", "Credenciais inválidas");
   });
 
   // ============================
@@ -152,7 +143,7 @@ describe("Auth Router", () => {
 
     expect(res.status).toBe(StatusCodes.UNAUTHORIZED);
 
-    // forçar parse do texto para JSON (garante que funciona)
+    // parse seguro
     let body;
     try {
       body = JSON.parse(res.text);
@@ -160,7 +151,7 @@ describe("Auth Router", () => {
       body = { message: res.text };
     }
 
-    expect(body.message).toBe("Unauthorized");
+    expect(body).toHaveProperty("message", "Unauthorized");
   });
 
   it("deve retornar 404 se usuário autenticado não for encontrado", async () => {
@@ -170,7 +161,7 @@ describe("Auth Router", () => {
     await loginUser(mockUsers[0].username, mockUsers[0].password);
     const res = await agent.get("/auth/me");
     expect(res.status).toBe(StatusCodes.NOT_FOUND);
-    expect(res.body.message).toBe("Usuário não encontrado");
+    expect(res.body).toHaveProperty("message", "Usuário não encontrado");
   });
 
   // ============================
@@ -180,13 +171,24 @@ describe("Auth Router", () => {
     await loginUser(mockUsers[0].username, mockUsers[0].password);
     const res = await agent.post("/auth/logout");
     expect(res.status).toBe(StatusCodes.OK);
-    expect(res.text).toContain("OK");
+    expect(res.body).toHaveProperty("message", "Logout realizado com sucesso");
   });
 
   it("não deve deslogar se não houver sessão", async () => {
-    const res = await request(app).post("/auth/logout"); // sem login
+    const unauthAgent = request.agent(app);
+    const res = await unauthAgent.post("/auth/logout");
+
     expect(res.status).toBe(StatusCodes.UNAUTHORIZED);
-    expect(res.text).toContain("Unauthorized");
+
+    // parse seguro
+    let body;
+    try {
+      body = JSON.parse(res.text);
+    } catch {
+      body = { message: res.text };
+    }
+
+    expect(body).toHaveProperty("message", "Unauthorized");
   });
 
   it("deve retornar erro se destroy falhar no logout", async () => {
@@ -202,6 +204,7 @@ describe("Auth Router", () => {
       })
     );
 
+    // Forçar destroy com erro
     testApp.use("/auth/logout", (req, res, next) => {
       if (req.session) req.session.destroy = (cb: any) => cb(new Error("fail"));
       next();
@@ -217,6 +220,7 @@ describe("Auth Router", () => {
 
     const res = await testAgent.post("/auth/logout");
     expect(res.status).toBe(StatusCodes.INTERNAL_SERVER_ERROR);
+    expect(res.body).toHaveProperty("message");
   });
 });
 

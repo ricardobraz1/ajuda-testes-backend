@@ -2,7 +2,7 @@ import request from "supertest";
 import express from "express";
 import session from "express-session";
 import authRouter from "../auth.router";
-import { mockUsers, newUserMock } from "../../../tests/mocks/usuarios";
+import { mockUsers, newUserMockAuth } from "../../../tests/mocks/usuarios";
 import { compare } from "bcryptjs";
 import { StatusCodes } from "http-status-codes";
 
@@ -14,7 +14,17 @@ jest.mock("@prisma/client", () => {
     PrismaClient: jest.fn().mockImplementation(() => ({
       usuario: {
         findFirst: jest.fn(({ where }: any) => {
-          return mockUsers.find((u) => u.username === where.username) || null;
+          // Mock suporta username, email e celular
+          if (where.username) {
+            return mockUsers.find((u) => u.username === where.username) || null;
+          }
+          if (where.email) {
+            return mockUsers.find((u) => u.email === where.email) || null;
+          }
+          if (where.celular) {
+            return mockUsers.find((u) => u.celular === where.celular) || null;
+          }
+          return null;
         }),
         create: jest.fn(({ data }: any) => {
           const novoUsuario = { ...data, idUsuario: "novo-id" };
@@ -50,11 +60,11 @@ describe("Auth Router", () => {
   });
 
   it("deve cadastrar um usuário no /signup", async () => {
-    const res = await request(app).post("/auth/signup").send(newUserMock);
+    const res = await request(app).post("/auth/signup").send(newUserMockAuth);
 
     expect(res.status).toBe(StatusCodes.CREATED);
-    expect(res.body.username).toBe(newUserMock.username);
-  });
+    expect(res.body.username).toBe(newUserMockAuth.username);
+  }, 10000); // Timeout aumentado para 10s caso Prisma demore
 
   it("deve logar um usuário existente no /login", async () => {
     (compare as jest.Mock).mockResolvedValue(true);
@@ -65,7 +75,8 @@ describe("Auth Router", () => {
     });
 
     expect(res.status).toBe(StatusCodes.OK);
-    expect(res.text).toContain("OK");
+    expect(res.body.message).toBe("Login realizado com sucesso");
+    expect(res.body.user.username).toBe(mockUsers[0].username);
   });
 
   it("não deve logar com senha incorreta", async () => {
@@ -77,6 +88,7 @@ describe("Auth Router", () => {
     });
 
     expect(res.status).toBe(StatusCodes.UNAUTHORIZED);
+    expect(res.body.message).toBe("Credenciais inválidas");
   });
 
   it("deve deslogar no /logout", async () => {
@@ -94,6 +106,6 @@ describe("Auth Router", () => {
     const res = await agent.post("/auth/logout");
 
     expect(res.status).toBe(StatusCodes.OK);
-    expect(res.text).toContain("OK");
+    expect(res.body.message).toBe("Logout realizado com sucesso");
   });
 });

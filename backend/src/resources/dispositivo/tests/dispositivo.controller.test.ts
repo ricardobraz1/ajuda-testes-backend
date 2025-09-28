@@ -3,7 +3,7 @@ import controller from "../dispositivo.controller";
 import * as service from "../dispositivo.service";
 import { StatusCodes } from "http-status-codes";
 
-jest.mock("./dispositivo.service");
+jest.mock("../dispositivo.service");
 
 describe("DispositivoController", () => {
   let req: Partial<Request>;

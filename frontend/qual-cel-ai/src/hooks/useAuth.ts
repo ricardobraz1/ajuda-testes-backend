@@ -19,8 +19,12 @@ export function useAuth() {
       });
       setUser(res.data);
     } catch (err: unknown) {
-      // 403 significa "não logado" → não precisa logar erro
-      if (!(axios.isAxiosError(err) && err.response?.status === 403)) {
+      if (
+        !(
+          axios.isAxiosError(err) &&
+          [401, 403].includes(err.response?.status ?? 0)
+        )
+      ) {
         console.error("Erro ao buscar usuário:", err);
       }
       setUser(null);

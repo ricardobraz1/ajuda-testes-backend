@@ -12,6 +12,11 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
 
+interface ApiErrorData {
+  field?: keyof UserCadastro;
+  message?: string;
+}
+
 export default function Cadastro() {
   const router = useRouter();
 
@@ -24,34 +29,50 @@ export default function Cadastro() {
     password: "",
   });
 
+  const [fieldErrors, setFieldErrors] = useState<
+    Partial<Record<keyof UserCadastro, string>>
+  >({});
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { id, value } = e.target;
+
     setFormData((prev) => ({
       ...prev,
       [id]: id === "celular" ? value : value,
     }));
+
+    // Limpa o erro do campo enquanto o usuário digita
+    if (fieldErrors[id as keyof UserCadastro]) {
+      setFieldErrors((prev) => ({ ...prev, [id]: undefined }));
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setError(null);
+    setFieldErrors({});
     setLoading(true);
 
     const payload = { ...formData, celular: unmaskCelular(formData.celular) };
 
     try {
       const res = await backApi.post("/auth/signup", payload);
-      if (res.status === 201) {
-        router.push("/login");
-      }
+      if (res.status === 201) router.push("/login");
     } catch (err: unknown) {
-      if (axios.isAxiosError(err)) {
-        setError("Erro ao cadastrar. Verifique os dados.");
+      if (axios.isAxiosError(err) && err.response?.status === 400) {
+        const data = err.response.data as ApiErrorData;
+
+        if (data?.field && data?.message) {
+          setFieldErrors({ [data.field]: data.message });
+        } else if (typeof err.response.data === "string") {
+          setError(err.response.data);
+        } else {
+          setError("Erro ao cadastrar. Verifique os dados.");
+        }
       } else {
-        setError("Erro inesperado no cadastro.");
+        setError("Erro inesperado ao cadastrar.");
       }
     } finally {
       setLoading(false);
@@ -76,6 +97,7 @@ export default function Cadastro() {
         )}
 
         <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
+          {/* Nome */}
           <div className="flex flex-col">
             <Label htmlFor="nome">Nome</Label>
             <Input
@@ -85,8 +107,12 @@ export default function Cadastro() {
               type="text"
               required
             />
+            {fieldErrors.nome && (
+              <span className="text-sm text-red-500">{fieldErrors.nome}</span>
+            )}
           </div>
 
+          {/* Nascimento */}
           <div className="flex flex-col">
             <Label htmlFor="nascimento">Data de Nascimento</Label>
             <Input
@@ -96,8 +122,14 @@ export default function Cadastro() {
               type="date"
               required
             />
+            {fieldErrors.nascimento && (
+              <span className="text-sm text-red-500">
+                {fieldErrors.nascimento}
+              </span>
+            )}
           </div>
 
+          {/* Username */}
           <div className="flex flex-col">
             <Label htmlFor="username">Username</Label>
             <Input
@@ -107,8 +139,14 @@ export default function Cadastro() {
               type="text"
               required
             />
+            {fieldErrors.username && (
+              <span className="text-sm text-red-500">
+                {fieldErrors.username}
+              </span>
+            )}
           </div>
 
+          {/* Email */}
           <div className="flex flex-col">
             <Label htmlFor="email">E-mail</Label>
             <Input
@@ -118,8 +156,12 @@ export default function Cadastro() {
               type="email"
               required
             />
+            {fieldErrors.email && (
+              <span className="text-sm text-red-500">{fieldErrors.email}</span>
+            )}
           </div>
 
+          {/* Celular */}
           <div className="flex flex-col">
             <Label htmlFor="celular">Celular</Label>
             <Input
@@ -130,8 +172,14 @@ export default function Cadastro() {
               placeholder="(99) 99999-9999"
               required
             />
+            {fieldErrors.celular && (
+              <span className="text-sm text-red-500">
+                {fieldErrors.celular}
+              </span>
+            )}
           </div>
 
+          {/* Senha */}
           <div className="flex flex-col">
             <Label htmlFor="password">Senha</Label>
             <Input
@@ -141,6 +189,11 @@ export default function Cadastro() {
               type="password"
               required
             />
+            {fieldErrors.password && (
+              <span className="text-sm text-red-500">
+                {fieldErrors.password}
+              </span>
+            )}
           </div>
 
           <Button

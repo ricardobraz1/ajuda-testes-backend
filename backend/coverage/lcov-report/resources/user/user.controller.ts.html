@@ -44,9 +44,9 @@
         
             
             <div class='fl pad1y space-right2'>
-                <span class="strong">98.46% </span>
+                <span class="strong">98.48% </span>
                 <span class="quiet">Lines</span>
-                <span class='fraction'>64/65</span>
+                <span class='fraction'>65/66</span>
             </div>
         
             
@@ -270,7 +270,11 @@
 <a name='L205'></a><a href='#L205'>205</a>
 <a name='L206'></a><a href='#L206'>206</a>
 <a name='L207'></a><a href='#L207'>207</a>
-<a name='L208'></a><a href='#L208'>208</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
+<a name='L208'></a><a href='#L208'>208</a>
+<a name='L209'></a><a href='#L209'>209</a>
+<a name='L210'></a><a href='#L210'>210</a>
+<a name='L211'></a><a href='#L211'>211</a>
+<a name='L212'></a><a href='#L212'>212</a></td><td class="line-coverage quiet"><span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -312,8 +316,6 @@
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
-<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -472,6 +474,12 @@
 <span class="cline-any cline-yes">2x</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-yes">1x</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
+<span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-yes">1x</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
 <span class="cline-any cline-neutral">&nbsp;</span>
@@ -525,10 +533,8 @@ const create = async (req: Request, res: Response) =&gt; {
       in: 'body',
       schema: { $ref: '#/definitions/CreateUsuarioDTO' }
     }
-    #swagger.responses[201] = {
-      schema: { $ref: '#/definitions/User' }
-    }
-    #swagger.responses[400] = { description: 'Campo já cadastrado' }
+    #swagger.responses[201] = { schema: { $ref: '#/definitions/User' } }
+    #swagger.responses[400] = { description: 'Campo cadastrado' }
   */
   const newUser = req.body as CreateUsuarioDTO;
 &nbsp;
@@ -565,7 +571,7 @@ const create = async (req: Request, res: Response) =&gt; {
 const read = async (req: Request, res: Response) =&gt; {
   /*
     #swagger.summary = 'Recuperar dados de um usuário específico'
-    #swagger.parameters['idUsuario'] = {description: 'ID do usuário' }
+    #swagger.parameters['idUsuario'] = {description: 'ID do usuário'}
     #swagger.responses[200] = { schema: {$ref: '#/definitions/User'} }
     #swagger.responses[404] = { description: 'Usuário não encontrado' }
   */
@@ -573,9 +579,9 @@ const read = async (req: Request, res: Response) =&gt; {
   try {
     const user = await getUsuario(idUsuario);
     if (!user) {
-      return res
-        .status(StatusCodes.NOT_FOUND)
-        .json({ error: "Usuário não encontrado" });
+      return res.status(StatusCodes.NOT_FOUND).json({
+        message: "Usuário não encontrado",
+      });
     }
     const formattedUser = {
       ...user,
@@ -591,10 +597,10 @@ const read = async (req: Request, res: Response) =&gt; {
 const update = async (req: Request, res: Response) =&gt; {
   /*
     #swagger.summary = 'Atualizar um usuário na base.'
-    #swagger.parameters['idUsuario'] = {description: 'ID do usuário' }
+    #swagger.parameters['idUsuario'] = {description: 'ID do usuário'}
     #swagger.parameters['body'] = { in: 'body', schema: { $ref: '#/definitions/UpdateUsuarioDTO' } }
     #swagger.responses[200] = { schema: { $ref: '#/definitions/User' } }
-    #swagger.responses[400] = { description: 'Campo já cadastrado' }
+    #swagger.responses[400] = { description: 'Campo cadastrado' }
     #swagger.responses[404] = { description: 'Usuário não encontrado' }
   */
   const idUsuario = req.params.id;
@@ -627,9 +633,9 @@ const update = async (req: Request, res: Response) =&gt; {
 &nbsp;
     const updatedUser = await updateUsuario(idUsuario, updatedData);
     if (!updatedUser) {
-      return res
-        .status(StatusCodes.NOT_FOUND)
-        .json({ error: "Usuário não encontrado" });
+      return res.status(StatusCodes.NOT_FOUND).json({
+        message: "Usuário não encontrado",
+      });
     }
 &nbsp;
     const formattedUser = {
@@ -646,7 +652,7 @@ const update = async (req: Request, res: Response) =&gt; {
 const remove = async (req: Request, res: Response) =&gt; {
   /*
     #swagger.summary = 'Deletar um usuário específico'
-    #swagger.parameters['id'] = {description: 'ID do usuário' }
+    #swagger.parameters['id'] = {description: 'ID do usuário'}
     #swagger.responses[204] = { description: 'NO_CONTENT' }
     #swagger.responses[404] = { description: 'Usuário não encontrado' }
   */
@@ -655,9 +661,9 @@ const remove = async (req: Request, res: Response) =&gt; {
     const result = await deleteUsuario(id);
     if (result === true) res.status(StatusCodes.NO_CONTENT).json();
     else
-      res
-        .status(StatusCodes.NOT_FOUND)
-        .json({ error: "Usuário não encontrado" });
+      res.status(StatusCodes.NOT_FOUND).json({
+        message: "Usuário não encontrado",
+      });
   } catch (err) {
     DefaultError(res, err);
   }
@@ -667,7 +673,7 @@ const remove = async (req: Request, res: Response) =&gt; {
 const changePassword = async (req: Request, res: Response) =&gt; {
   /*
     #swagger.summary = 'Alterar a senha de um usuário específico'
-    #swagger.parameters['id'] = {description: 'ID do usuário' }
+    #swagger.parameters['id'] = {description: 'ID do usuário'}
     #swagger.parameters['body'] = { in: 'body', schema: { $ref: '#/definitions/ChangePasswordDTO' } }
     #swagger.responses[200] = { description: 'OK' }
     #swagger.responses[400] = { description: 'BAD_REQUEST' }
@@ -676,8 +682,14 @@ const changePassword = async (req: Request, res: Response) =&gt; {
   const { oldPassword, newPassword } = req.body as ChangePasswordDTO;
   try {
     const ok = await changePasswordUsuario(idUsuario, oldPassword, newPassword);
-    if (ok) res.status(StatusCodes.OK).send(ReasonPhrases.OK);
-    else res.status(StatusCodes.BAD_REQUEST).send(ReasonPhrases.BAD_REQUEST);
+    if (ok)
+      res.status(StatusCodes.OK).json({
+        message: ReasonPhrases.OK,
+      });
+    else
+      res.status(StatusCodes.BAD_REQUEST).json({
+        message: "Senha atual incorreta",
+      });
   } catch (err) {
     DefaultError(res, err);
   }
@@ -691,7 +703,7 @@ export default { index, create, read, update, remove, changePassword };
             <div class='footer quiet pad2 space-top1 center small'>
                 Code coverage generated by
                 <a href="https://istanbul.js.org/" target="_blank" rel="noopener noreferrer">istanbul</a>
-                at 2025-09-28T18:23:16.189Z
+                at 2025-09-28T21:45:15.166Z
             </div>
         <script src="../../prettify.js"></script>
         <script>

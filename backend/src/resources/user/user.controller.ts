@@ -46,10 +46,8 @@ const create = async (req: Request, res: Response) => {
       in: 'body',
       schema: { $ref: '#/definitions/CreateUsuarioDTO' }
     }
-    #swagger.responses[201] = {
-      schema: { $ref: '#/definitions/User' }
-    }
-    #swagger.responses[400] = { description: 'Campo já cadastrado' }
+    #swagger.responses[201] = { schema: { $ref: '#/definitions/User' } }
+    #swagger.responses[400] = { description: 'Campo cadastrado' }
   */
   const newUser = req.body as CreateUsuarioDTO;
 
@@ -86,7 +84,7 @@ const create = async (req: Request, res: Response) => {
 const read = async (req: Request, res: Response) => {
   /*
     #swagger.summary = 'Recuperar dados de um usuário específico'
-    #swagger.parameters['idUsuario'] = {description: 'ID do usuário' }
+    #swagger.parameters['idUsuario'] = {description: 'ID do usuário'}
     #swagger.responses[200] = { schema: {$ref: '#/definitions/User'} }
     #swagger.responses[404] = { description: 'Usuário não encontrado' }
   */
@@ -94,9 +92,9 @@ const read = async (req: Request, res: Response) => {
   try {
     const user = await getUsuario(idUsuario);
     if (!user) {
-      return res
-        .status(StatusCodes.NOT_FOUND)
-        .json({ error: "Usuário não encontrado" });
+      return res.status(StatusCodes.NOT_FOUND).json({
+        message: "Usuário não encontrado",
+      });
     }
     const formattedUser = {
       ...user,
@@ -112,10 +110,10 @@ const read = async (req: Request, res: Response) => {
 const update = async (req: Request, res: Response) => {
   /*
     #swagger.summary = 'Atualizar um usuário na base.'
-    #swagger.parameters['idUsuario'] = {description: 'ID do usuário' }
+    #swagger.parameters['idUsuario'] = {description: 'ID do usuário'}
     #swagger.parameters['body'] = { in: 'body', schema: { $ref: '#/definitions/UpdateUsuarioDTO' } }
     #swagger.responses[200] = { schema: { $ref: '#/definitions/User' } }
-    #swagger.responses[400] = { description: 'Campo já cadastrado' }
+    #swagger.responses[400] = { description: 'Campo cadastrado' }
     #swagger.responses[404] = { description: 'Usuário não encontrado' }
   */
   const idUsuario = req.params.id;
@@ -148,9 +146,9 @@ const update = async (req: Request, res: Response) => {
 
     const updatedUser = await updateUsuario(idUsuario, updatedData);
     if (!updatedUser) {
-      return res
-        .status(StatusCodes.NOT_FOUND)
-        .json({ error: "Usuário não encontrado" });
+      return res.status(StatusCodes.NOT_FOUND).json({
+        message: "Usuário não encontrado",
+      });
     }
 
     const formattedUser = {
@@ -167,7 +165,7 @@ const update = async (req: Request, res: Response) => {
 const remove = async (req: Request, res: Response) => {
   /*
     #swagger.summary = 'Deletar um usuário específico'
-    #swagger.parameters['id'] = {description: 'ID do usuário' }
+    #swagger.parameters['id'] = {description: 'ID do usuário'}
     #swagger.responses[204] = { description: 'NO_CONTENT' }
     #swagger.responses[404] = { description: 'Usuário não encontrado' }
   */
@@ -176,9 +174,9 @@ const remove = async (req: Request, res: Response) => {
     const result = await deleteUsuario(id);
     if (result === true) res.status(StatusCodes.NO_CONTENT).json();
     else
-      res
-        .status(StatusCodes.NOT_FOUND)
-        .json({ error: "Usuário não encontrado" });
+      res.status(StatusCodes.NOT_FOUND).json({
+        message: "Usuário não encontrado",
+      });
   } catch (err) {
     DefaultError(res, err);
   }
@@ -188,7 +186,7 @@ const remove = async (req: Request, res: Response) => {
 const changePassword = async (req: Request, res: Response) => {
   /*
     #swagger.summary = 'Alterar a senha de um usuário específico'
-    #swagger.parameters['id'] = {description: 'ID do usuário' }
+    #swagger.parameters['id'] = {description: 'ID do usuário'}
     #swagger.parameters['body'] = { in: 'body', schema: { $ref: '#/definitions/ChangePasswordDTO' } }
     #swagger.responses[200] = { description: 'OK' }
     #swagger.responses[400] = { description: 'BAD_REQUEST' }
@@ -197,8 +195,14 @@ const changePassword = async (req: Request, res: Response) => {
   const { oldPassword, newPassword } = req.body as ChangePasswordDTO;
   try {
     const ok = await changePasswordUsuario(idUsuario, oldPassword, newPassword);
-    if (ok) res.status(StatusCodes.OK).send(ReasonPhrases.OK);
-    else res.status(StatusCodes.BAD_REQUEST).send(ReasonPhrases.BAD_REQUEST);
+    if (ok)
+      res.status(StatusCodes.OK).json({
+        message: ReasonPhrases.OK,
+      });
+    else
+      res.status(StatusCodes.BAD_REQUEST).json({
+        message: "Senha atual incorreta",
+      });
   } catch (err) {
     DefaultError(res, err);
   }
