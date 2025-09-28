@@ -10,6 +10,18 @@ export const getUsuarioByUserName = async (
   return await prisma.usuario.findFirst({ where: { username } });
 };
 
+export const getUsuarioByEmail = async (
+  email: string
+): Promise<Usuario | null> => {
+  return await prisma.usuario.findFirst({ where: { email } });
+};
+
+export const getUsuarioByCelular = async (
+  celular: string
+): Promise<Usuario | null> => {
+  return await prisma.usuario.findFirst({ where: { celular } });
+};
+
 export const getUsuarios = async (): Promise<Usuario[]> => {
   return await prisma.usuario.findMany();
 };

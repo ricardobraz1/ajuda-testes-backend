@@ -36,15 +36,27 @@ jest.mock("@prisma/client", () => {
     PrismaClient: jest.fn().mockImplementation(() => ({
       usuario: {
         findFirst: jest.fn(({ where }: any) => {
+          // só retorna se realmente encontrar alguém, senão null
           return (
             mockUsers.find(
               (u) =>
-                u.username === where.username || u.idUsuario === where.idUsuario
+                (where.username && u.username === where.username) ||
+                (where.email && u.email === where.email) ||
+                (where.celular && u.celular === where.celular) ||
+                (where.idUsuario && u.idUsuario === where.idUsuario)
             ) || null
           );
         }),
         findUnique: jest.fn(({ where }: any) => {
-          return mockUsers.find((u) => u.idUsuario === where.idUsuario) || null;
+          return (
+            mockUsers.find(
+              (u) =>
+                u.idUsuario === where.idUsuario ||
+                u.username === where.username ||
+                u.email === where.email ||
+                u.celular === where.celular
+            ) || null
+          );
         }),
         findMany: jest.fn(() => mockUsers),
         create: jest.fn(({ data }: any) => {
@@ -176,15 +188,40 @@ describe("User Router", () => {
     expect(res.status).toBe(StatusCodes.INTERNAL_SERVER_ERROR);
   });
 
-  it("POST /user → deve retornar 400 se usuário já existir", async () => {
+  it("POST /user → deve retornar 400 se username já existir", async () => {
+    const res = await request(app)
+      .post("/user")
+      .send({ ...newUserMock, username: mockUsers[0].username });
+
+    expect(res.status).toBe(StatusCodes.BAD_REQUEST);
+    expect(res.body.field).toBe("username");
+  });
+
+  it("POST /user → deve retornar 400 se email já existir", async () => {
     const res = await request(app)
       .post("/user")
       .send({
         ...newUserMock,
-        username: mockUsers[0].username,
+        username: "novo-username-unico",
+        email: mockUsers[0].email,
       });
 
     expect(res.status).toBe(StatusCodes.BAD_REQUEST);
+    expect(res.body.field).toBe("email");
+  });
+
+  it("POST /user → deve retornar 400 se celular já existir", async () => {
+    const res = await request(app)
+      .post("/user")
+      .send({
+        ...newUserMock,
+        username: "username-unico",
+        email: "email-unico@teste.com",
+        celular: mockUsers[0].celular,
+      });
+
+    expect(res.status).toBe(StatusCodes.BAD_REQUEST);
+    expect(res.body.field).toBe("celular");
   });
 
   it("POST /user → deve retornar 500 se createUsuario lançar erro", async () => {
@@ -201,16 +238,55 @@ describe("User Router", () => {
     expect(res.status).toBe(StatusCodes.NOT_FOUND);
   });
 
+  it("PUT /user/:id → deve retornar 400 se username já existir em outro usuário", async () => {
+    const res = await request(app)
+      .put(`/user/${mockUsers[1].idUsuario}`)
+      .send({ ...mockUsers[1], username: mockUsers[0].username });
+
+    expect(res.status).toBe(StatusCodes.BAD_REQUEST);
+    expect(res.body.field).toBe("username");
+  });
+
+  it("PUT /user/:id → deve retornar 400 se email já existir em outro usuário", async () => {
+    const res = await request(app)
+      .put(`/user/${mockUsers[1].idUsuario}`)
+      .send({ ...mockUsers[1], email: mockUsers[0].email });
+
+    expect(res.status).toBe(StatusCodes.BAD_REQUEST);
+    expect(res.body.field).toBe("email");
+  });
+
+  it("PUT /user/:id → deve retornar 400 se celular já existir em outro usuário", async () => {
+    const res = await request(app)
+      .put(`/user/${mockUsers[1].idUsuario}`)
+      .send({ ...mockUsers[1], celular: mockUsers[0].celular });
+
+    expect(res.status).toBe(StatusCodes.BAD_REQUEST);
+    expect(res.body.field).toBe("celular");
+  });
+
   it("PUT /user/:id → deve retornar 404 se usuário não for encontrado", async () => {
     const updatedData = {
-      username: "nao-existe",
+      username: "nao-existe1",
       nome: "Teste",
-      email: "teste@teste.com",
-      celular: "5592999999999",
+      email: "teste1@teste.com",
+      celular: "5592459999999",
       tipo: "1",
     };
 
     const res = await request(app).put("/user/nao-existe").send(updatedData);
+    expect(res.status).toBe(StatusCodes.NOT_FOUND);
+  });
+
+  it("PUT /user/:id → deve retornar 404 se updateUsuario retornar null", async () => {
+    jest
+      .spyOn(require("../../user/user.service"), "updateUsuario")
+      .mockResolvedValueOnce(null);
+
+    const res = await request(app)
+      .put(`/user/${mockUsers[0].idUsuario}`)
+      .send({ ...mockUsers[0], nome: "Qualquer Nome" });
+
     expect(res.status).toBe(StatusCodes.NOT_FOUND);
   });
 

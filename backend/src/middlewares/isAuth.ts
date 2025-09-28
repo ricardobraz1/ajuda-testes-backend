@@ -5,6 +5,6 @@ export const isAuth = (req: Request, res: Response, next: NextFunction) => {
   if (req.session.uid) {
     next();
   } else {
-    res.status(StatusCodes.FORBIDDEN).send(ReasonPhrases.FORBIDDEN);
+    res.status(StatusCodes.UNAUTHORIZED).send(ReasonPhrases.UNAUTHORIZED);
   }
 };

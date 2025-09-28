@@ -1,6 +1,10 @@
 import { Request, Response } from "express";
 import { SignUpDTO, LoginDTO } from "./auth.types";
-import { createUsuario, getUsuarioByUserName } from "../user/user.service";
+import {
+  createUsuario,
+  getUsuarioByUserName,
+  getUsuario,
+} from "../user/user.service";
 import { ReasonPhrases, StatusCodes } from "http-status-codes";
 import { DefaultError } from "../error/erros";
 import { CheckCredentials } from "./auth.service";
@@ -91,4 +95,26 @@ const logout = async (req: Request, res: Response) => {
   }
 };
 
-export default { signup, login, logout };
+const me = async (req: Request, res: Response) => {
+  try {
+    if (!req.session || !req.session.uid) {
+      return res
+        .status(StatusCodes.UNAUTHORIZED)
+        .json({ message: "Não autenticado" });
+    }
+
+    const user = await getUsuario(req.session.uid);
+
+    if (!user) {
+      return res
+        .status(StatusCodes.NOT_FOUND)
+        .json({ message: "Usuário não encontrado" });
+    }
+
+    res.status(StatusCodes.OK).json(user);
+  } catch (err) {
+    DefaultError(res, err);
+  }
+};
+
+export default { signup, login, logout, me };

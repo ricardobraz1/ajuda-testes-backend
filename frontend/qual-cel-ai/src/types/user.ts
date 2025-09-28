@@ -11,3 +11,9 @@ export interface UserLogin {
   username: string;
   password: string;
 }
+
+export interface UserAuth {
+  idUsuario: number;
+  username: string;
+  tipo: string;
+}

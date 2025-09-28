@@ -17,7 +17,7 @@ export const mockUsers: Usuario[] = [
     nome: "Olive Rohan",
     nascimento: new Date("2001-01-23"),
     email: "Graciela_Kunde@yahoo.com",
-    celular: "5592977777777",
+    celular: "5592977777779",
     password: "$2b$10$.F5SqUnFq3mXyQQIU5GRReITW55lmDerg7x7wt4NnChNa5lLskHgu",
     tipo: "0",
   },

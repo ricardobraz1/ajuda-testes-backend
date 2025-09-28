@@ -24,20 +24,24 @@ const app = express();
 const PORT = parseInt(process.env.PORT ?? "3001", 10);
 
 app.use(
-  session({
-    genid: (req) => uuidv4(),
-    secret:
-      process.env.SESSION_SECRET ?? crypto.randomBytes(64).toString("hex"),
-    resave: true,
-    saveUninitialized: true,
-    cookie: { maxAge: 10 * 24 * 60 * 60 * 1000 },
+  cors({
+    origin: "http://localhost:3000",
+    credentials: true,
   })
 );
 
 app.use(
-  cors({
-    origin: "http://localhost:3000",
-    credentials: true,
+  session({
+    genid: () => uuidv4(),
+    secret:
+      process.env.SESSION_SECRET ?? crypto.randomBytes(64).toString("hex"),
+    resave: true,
+    saveUninitialized: true,
+    cookie: {
+      maxAge: 10 * 24 * 60 * 60 * 1000, // 10 dias
+      sameSite: "lax", // garante envio do cookie cross-origin em dev
+      secure: false, // false em localhost, true só em produção com HTTPS
+    },
   })
 );
 

@@ -12,10 +12,9 @@ export const backApi = axios.create({
 backApi.interceptors.response.use(
   (response) => response,
   (error: unknown) => {
-    // garante que seja um AxiosError
     if (axios.isAxiosError(error)) {
       const status = error.response?.status;
-      if (status !== 401) {
+      if (status !== 401 && status !== 403) {
         const msg =
           error.response?.data?.message ||
           error.message ||
@@ -24,8 +23,6 @@ backApi.interceptors.response.use(
       }
       return Promise.reject(error);
     }
-
-    // caso não seja AxiosError
     console.error("Erro desconhecido:", error);
     return Promise.reject(error);
   }
