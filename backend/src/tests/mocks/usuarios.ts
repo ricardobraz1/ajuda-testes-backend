@@ -9,7 +9,7 @@ export const mockUsers: Usuario[] = [
     email: "Bethany.Bosco14@gmail.com",
     celular: "5592977777777",
     password: "$2b$10$.a8UVZKlrwvjkyd3g43eoegVwyJlDnfhYav8ZcBId/vrKJUzTqb/a",
-    tipo: "1",
+    tipo: "0",
   },
   {
     idUsuario: "422496bb-b726-4351-bb8b-5b5faadb425d",
@@ -19,7 +19,7 @@ export const mockUsers: Usuario[] = [
     email: "Graciela_Kunde@yahoo.com",
     celular: "5592977777779",
     password: "$2b$10$.F5SqUnFq3mXyQQIU5GRReITW55lmDerg7x7wt4NnChNa5lLskHgu",
-    tipo: "0",
+    tipo: "1",
   },
 ];
 
@@ -39,8 +39,8 @@ export const anotherUserMock = {
   nome: "Usuário Teste Erro",
   nascimento: new Date("1999-05-05"),
   email: "erro@teste.com",
-  celular: "5592988888888",
-  password: "Abc125@",
+  celular: "5592988888884",
+  password: "Abc1235@",
   tipo: "1",
 };
 
@@ -49,7 +49,7 @@ export const newUserMockAuth = {
   nome: "Novo Usuário",
   nascimento: new Date("2000-01-01"),
   email: "novo@teste.com",
-  celular: "5592929999999",
+  celular: "5592959999999",
   password: "12345Ab@",
 };
 
@@ -59,6 +59,6 @@ export const anotherUserMockAuth = {
   nome: "Usuário Teste Erro",
   nascimento: new Date("1999-05-05"),
   email: "erro@teste.com",
-  celular: "5592988888888",
+  celular: "5592988188888",
   password: "Abc125@",
 };

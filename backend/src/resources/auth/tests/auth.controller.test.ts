@@ -58,6 +58,10 @@ describe("Auth Router", () => {
     agent = request.agent(app);
   });
 
+  afterEach(() => {
+    jest.restoreAllMocks(); // limpa todos os spies e mocks
+  });
+
   const loginUser = async (username: string, password: string) => {
     (compare as jest.Mock).mockResolvedValue(true);
     await agent.post("/auth/login").send({ username, password });
@@ -80,13 +84,29 @@ describe("Auth Router", () => {
     expect(res.body).toHaveProperty("message");
   });
 
-  it("deve retornar erro se createUsuario lançar exceção", async () => {
+  it("deve retornar 500 se createUsuario lançar exceção", async () => {
     const userService = require("../../user/user.service");
+
+    // Forçar duplicidade a não acontecer
+    jest.spyOn(userService, "getUsuarioByUserName").mockResolvedValueOnce(null);
+    jest.spyOn(userService, "getUsuarioByEmail").mockResolvedValueOnce(null);
+    jest.spyOn(userService, "getUsuarioByCelular").mockResolvedValueOnce(null);
+
+    // Forçar createUsuario a falhar
     const spy = jest
       .spyOn(userService, "createUsuario")
       .mockRejectedValueOnce(new Error("fail"));
 
-    const res = await agent.post("/auth/signup").send(anotherUserMockAuth);
+    const res = await request(app).post("/auth/signup").send({
+      username: "usuarioExcecao",
+      nome: "Teste Excecao",
+      nascimento: "1990-01-01",
+      email: "excecao@teste.com",
+      celular: "5592999999999",
+      password: "Abc1323@!",
+    });
+    // console.log("🔎 RESPONSE:", res.body);
+
     expect(res.status).toBe(StatusCodes.INTERNAL_SERVER_ERROR);
     expect(res.body).toHaveProperty("message");
 

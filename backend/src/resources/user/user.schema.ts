@@ -4,11 +4,18 @@ const passwordRegex =
   /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
 
 export const usuarioCreateSchema = Joi.object().keys({
-  username: Joi.string().min(4).max(45).required().messages({
-    "string.min": "Username no mínimo 4 caracteres",
-    "string.max": "Username no máximo 45 caracteres",
-    "string.empty": "Username é obrigatório",
-  }),
+  username: Joi.string()
+    .min(4)
+    .max(45)
+    .pattern(/^[a-zA-Z0-9._]+$/)
+    .required()
+    .messages({
+      "string.min": "Username no mínimo 4 caracteres",
+      "string.max": "Username no máximo 45 caracteres",
+      "string.empty": "Username é obrigatório",
+      "string.pattern.base":
+        "Username só pode conter letras, números, '.' ou '_', sem espaços.",
+    }),
   nome: Joi.string().min(3).max(100).required().messages({
     "string.min": "Nome no mínimo 3 caracteres",
     "string.max": "Nome no máximo 100 caracteres",
