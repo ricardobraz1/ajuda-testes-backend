@@ -104,7 +104,7 @@ export default function Login() {
 
         <p className="mt-4 text-center text-gray-600">
           Não tem uma conta?{" "}
-          <Link href="/cadastro" className="text-blue-500 underline">
+          <Link href="/signup" className="text-blue-500 underline">
             Cadastre-se
           </Link>
         </p>

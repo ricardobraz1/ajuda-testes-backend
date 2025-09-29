@@ -12,12 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
 
-interface ApiErrorData {
-  field?: keyof UserCadastro;
-  message?: string;
-}
-
-export default function Cadastro() {
+export default function SignUp() {
   const router = useRouter();
 
   const [formData, setFormData] = useState<UserCadastro>({
@@ -43,7 +38,7 @@ export default function Cadastro() {
       [id]: id === "celular" ? value : value,
     }));
 
-    // Limpa o erro do campo enquanto o usuário digita
+    // Limpar o erro do campo enquanto o usuário digita
     if (fieldErrors[id as keyof UserCadastro]) {
       setFieldErrors((prev) => ({ ...prev, [id]: undefined }));
     }
@@ -62,17 +57,21 @@ export default function Cadastro() {
       if (res.status === 201) router.push("/login");
     } catch (err: unknown) {
       if (axios.isAxiosError(err) && err.response?.status === 400) {
-        const data = err.response.data as ApiErrorData;
+        const data = err.response.data as {
+          field?: keyof UserCadastro;
+          message?: string;
+          fieldErrors?: Partial<Record<keyof UserCadastro, string>>;
+        };
 
-        if (data?.field && data?.message) {
+        if (data?.fieldErrors) {
+          setFieldErrors(data.fieldErrors);
+        } else if (data?.field && data?.message) {
           setFieldErrors({ [data.field]: data.message });
         } else if (typeof err.response.data === "string") {
           setError(err.response.data);
         } else {
           setError("Erro ao cadastrar. Verifique os dados.");
         }
-      } else {
-        setError("Erro inesperado ao cadastrar.");
       }
     } finally {
       setLoading(false);
@@ -91,9 +90,12 @@ export default function Cadastro() {
         </h2>
 
         {error && (
-          <Alert variant="destructive" className="mb-4">
+          <div
+            role="alert"
+            className="mb-4 w-full rounded-md bg-red-50 border border-red-300 p-3 text-sm text-red-700"
+          >
             {error}
-          </Alert>
+          </div>
         )}
 
         <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
