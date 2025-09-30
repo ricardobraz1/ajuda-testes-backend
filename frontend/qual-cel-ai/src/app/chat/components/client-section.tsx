@@ -92,7 +92,7 @@ export function ClientSection() {
         <div className="max-w-4xl w-full mx-auto px-4 space-y-4">
           {/* Mensagem inicial */}
           {messages.length === 0 && (
-            <MessageBubble align="left" title="Moto Metch AI">
+            <MessageBubble align="left" title="Moto Match AI">
               <p>
                 Selecione os filtros abaixo e envie para encontrar o seu novo
                 Motorola.

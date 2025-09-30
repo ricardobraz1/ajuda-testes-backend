@@ -22,6 +22,8 @@ services:
     volumes:
       - ./frontend/qual-cel-ai:/app
       - /app/node_modules
+    env_file:
+      - ./frontend/qual-cel-ai/.env
     environment:
       - CHOKIDAR_USEPOLLING=true
       - WATCHPACK_POLLING=true

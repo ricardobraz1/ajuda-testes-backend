@@ -89,6 +89,14 @@ export default function Home() {
 
 ---
 
+### API Gemini
+
+Acrescente um .env em qual-cel-ai contendo:
+
+```bash
+NEXT_PUBLIC_GEMINI_API_KEY=
+```
+
 ## Resumo
 
 - **Páginas e layouts** → `src/app`  

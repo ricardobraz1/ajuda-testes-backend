@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Moto Metch",
+  title: "Moto Match",
 };
 
 export default function ChatLayout({ children }: { children: React.ReactNode }) {

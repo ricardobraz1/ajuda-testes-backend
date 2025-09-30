@@ -23,6 +23,7 @@ import {
 import type { CriterioPesquisa } from "@/types/phones";
 import { SendHorizonal, AlertCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { callGeminiToFilters } from "@/app/api/gemini/gemini";
 
 type Props = {
   onSubmit: (criterios: CriterioPesquisa[]) => void;
@@ -120,26 +121,47 @@ export function Console({ onSubmit }: Props) {
     setCriterios((prev) => ({ ...prev, [tipo]: valor }));
   }
 
-  function handleSend(e: React.FormEvent) {
+  async function handleSend(e: React.FormEvent) {
     e.stopPropagation();
     e.preventDefault();
+
     const criteriosParaApi: CriterioPesquisa[] = Object.entries(criterios)
       .filter(([, valor]) => valor)
       .map(([tipo, valor]) => ({ tipo, descricao: valor }));
 
-    if (textAreaValue.trim()) {
-      criteriosParaApi.push({
-        tipo: "descricao_livre",
-        descricao: textAreaValue.trim(),
-      });
-    }
+    const textoLivre = textAreaValue.trim();
 
-    if (criteriosParaApi.length === 0) {
-      alert("Selecione pelo menos um filtro ou descreva o que você busca.");
-      return;
-    }
+    try {
+      let filtrosDoGemini: CriterioPesquisa[] = [];
 
-    onSubmit(criteriosParaApi);
+      if (textoLivre) {
+        filtrosDoGemini = await callGeminiToFilters(textoLivre);
+      }
+
+      // Junta criterios manuais e gemini
+      const todos = [...criteriosParaApi, ...filtrosDoGemini];
+
+      // Deduplica por "tipo"
+      const unicos = Object.values(
+        todos.reduce<Record<string, CriterioPesquisa>>((acc, item) => {
+          if (!acc[item.tipo]) {
+            acc[item.tipo] = item; // mantém o primeiro encontrado
+          }
+          return acc;
+        }, {})
+      );
+
+      if (unicos.length > 0) {
+        onSubmit(unicos);
+        return;
+      }
+
+      // Nenhum critério fornecido
+      alert("Selecione filtros ou descreva o que você busca.");
+    } catch (err) {
+      console.error("Erro ao processar critérios:", err);
+      alert("Erro ao processar critérios. Tente novamente.");
+    }
   }
 
   useEffect(() => {

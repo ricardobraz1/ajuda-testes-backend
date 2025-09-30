@@ -9,12 +9,16 @@ const specMapping: Record<string, keyof PhoneSpecs> = {
   ram: "ram",
   rom: "storage",
   main_camera: "camera",
+  secondary_camera: "secondary_camera",
+  tertiary_camera: "tertiary_camera",
+  front_camera: "front_camera",
   battery: "battery",
   screen_size: "display",
   benchmark: "benchmark",
   processor: "processor",
   refresh_rate: "refreshRate",
 };
+
 
 function mapCaracteristicasToSpecs(
   caracteristicas: BackendCaracteristica[]

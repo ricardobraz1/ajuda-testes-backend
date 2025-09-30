@@ -9,6 +9,9 @@ export interface PhoneSpecs {
   benchmark?: string;
   processor?: string;
   refreshRate?: string;
+  secondary_camera?: string;
+  tertiary_camera?: string;
+  front_camera?: string;
 }
 
 export interface PhoneItem {
