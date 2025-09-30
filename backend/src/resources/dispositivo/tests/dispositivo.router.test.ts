@@ -31,9 +31,9 @@ app.use(express.json());
 app.use("/dispositivos", router);
 
 describe("Dispositivo Router", () => {
-  it("POST /dispositivos/pesquisa chama controller.pesquisa", async () => {
+  it("POST /dispositivos/pesquisar chama controller.pesquisa", async () => {
     const response = await request(app)
-      .post("/dispositivos/pesquisa")
+      .post("/dispositivos/pesquisar")
       .send({ caracteristicas: [{ tipo: "RAM", descricao: "8GB" }] });
 
     expect(response.status).toBe(200);
