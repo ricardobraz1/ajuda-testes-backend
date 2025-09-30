@@ -179,4 +179,34 @@ describe("SignUp Component", () => {
       expect(screen.getByText(/Senha fraca/i)).toBeInTheDocument();
     });
   });
+
+  it("Deve mostrar erro geral quando a API retorna uma string simples", async () => {
+    mockAxios.onPost("/auth/signup").reply(400, "Erro desconhecido");
+
+    render(<SignUp />);
+
+    await userEvent.type(screen.getByLabelText(/nome/i), newUserMock.nome);
+    await userEvent.type(
+      screen.getByLabelText(/username/i),
+      newUserMock.username
+    );
+    await userEvent.type(
+      screen.getByLabelText(/data de nascimento/i),
+      "2000-01-01"
+    );
+    await userEvent.type(screen.getByLabelText(/e-mail/i), newUserMock.email);
+    await userEvent.type(
+      screen.getByLabelText(/celular/i),
+      newUserMock.celular
+    );
+    await userEvent.type(screen.getByLabelText(/senha/i), newUserMock.password);
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /confirmar cadastro/i })
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(/Erro desconhecido/i)).toBeInTheDocument();
+    });
+  });
 });
