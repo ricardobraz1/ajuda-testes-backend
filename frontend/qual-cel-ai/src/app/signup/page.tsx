@@ -10,7 +10,6 @@ import { UserCadastro } from "@/types/user";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Alert } from "@/components/ui/alert";
 
 export default function SignUp() {
   const router = useRouter();
@@ -51,6 +50,19 @@ export default function SignUp() {
     setLoading(true);
 
     const payload = { ...formData, celular: unmaskCelular(formData.celular) };
+
+    const errors: Partial<Record<keyof UserCadastro, string>> = {};
+    (Object.keys(payload) as (keyof UserCadastro)[]).forEach((key) => {
+      if (!payload[key] || !payload[key].toString().trim()) {
+        errors[key] = "Campo obrigatório";
+      }
+    });
+
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors);
+      setLoading(false);
+      return;
+    }
 
     try {
       const res = await backApi.post("/auth/signup", payload);

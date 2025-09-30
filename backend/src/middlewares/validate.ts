@@ -4,15 +4,16 @@ import { StatusCodes } from "http-status-codes";
 
 const validate = (schema: Schema) => {
   return (req: Request, res: Response, next: NextFunction) => {
-    const { error } = schema.validate(req.body, { abortEarly: false });
+    const { error, value } = schema.validate(req.body, {
+      abortEarly: false,
+      convert: true, // garante que lowercase, trim e default sejam aplicados
+      stripUnknown: true, // opcional: remover campos extras não definidos no schema
+    });
 
     if (error) {
-      // Cria um objeto com o campo como chave e a mensagem como valor
       const fieldErrors: Record<string, string> = {};
       error.details.forEach((detail) => {
-        // O detail.path é um array, pega o primeiro item como nome do campo
         const field = detail.path[0] as string;
-        // Só mantém a primeira mensagem por campo
         if (!fieldErrors[field]) {
           fieldErrors[field] = detail.message;
         }
@@ -20,6 +21,9 @@ const validate = (schema: Schema) => {
 
       return res.status(StatusCodes.BAD_REQUEST).json({ fieldErrors });
     }
+
+    // Substitui o req.body pelo valor validado/convertido
+    req.body = value;
 
     next();
   };
