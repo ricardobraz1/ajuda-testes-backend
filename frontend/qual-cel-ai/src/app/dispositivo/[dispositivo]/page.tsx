@@ -16,6 +16,7 @@ import {
   BreadcrumbList,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
+import { ListComments } from "@/components/comments/ListComments";
 
 export default function DispositivoDetalhes() {
   const { dispositivos, isLoading, isError } = useDispositivosContext();
@@ -139,6 +140,10 @@ export default function DispositivoDetalhes() {
             </div>
           </CardContent>
         </Card>
+      </div>
+      {/* comentarios */}
+      <div className="mt-16">
+        <ListComments />
       </div>
     </main>
   );

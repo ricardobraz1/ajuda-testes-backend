@@ -1,9 +1,15 @@
 import axios, { AxiosResponse } from "axios";
 import { CriterioPesquisa } from "./gemini.types";
 
-interface Part { text: string }
-interface Candidate { content: { parts: Part[] } }
-interface GenerateContentResponse { candidates?: Candidate[] }
+interface Part {
+  text: string;
+}
+interface Candidate {
+  content: { parts: Part[] };
+}
+interface GenerateContentResponse {
+  candidates?: Candidate[];
+}
 
 const allowedTypes = [
   "ram",
@@ -99,17 +105,21 @@ export class GeminiService {
       ]
 
       Texto do usuário: """${text}"""
-      `
+      `;
     const URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`;
 
     const body = { contents: [{ parts: [{ text: prompt }] }] };
 
-    const res: AxiosResponse<GenerateContentResponse> = await axios.post(URL, body, {
-      headers: {
-        "Content-Type": "application/json",
-        "x-goog-api-key": process.env.GEMINI_API_KEY ?? "",
-      },
-    });
+    const res: AxiosResponse<GenerateContentResponse> = await axios.post(
+      URL,
+      body,
+      {
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": process.env.GEMINI_API_KEY ?? "",
+        },
+      }
+    );
 
     const raw = res.data.candidates?.[0]?.content?.parts?.[0]?.text ?? "[]";
 
@@ -124,9 +134,7 @@ export class GeminiService {
     const clean = Array.isArray(parsed)
       ? parsed.filter(
           (item: any) =>
-            item &&
-            typeof item === "object" &&
-            allowedTypes.includes(item.tipo)
+            item && typeof item === "object" && allowedTypes.includes(item.tipo)
         )
       : [];
 
