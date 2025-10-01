@@ -2,7 +2,7 @@ import Link from "next/link";
 
 export default function HomePage() {
   return (
-    <main className="flex min-h-screen w-full flex-col items-center justify-center bg-background p-4">
+    <main className="flex min-h-screen w-full flex-col items-center bg-background p-4 pt-16">
       <div className="mb-8 text-center">
         <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">
           Bem-vindo ao{" "}
@@ -20,7 +20,7 @@ export default function HomePage() {
           <span className="bg-gradient-to-r from-pink-500 to-blue-500 bg-clip-text text-transparent">
             {" "}
             Motorola
-          </span>{" "}
+          </span>
           .
         </p>
       </div>
@@ -77,7 +77,7 @@ export default function HomePage() {
               viewBox="0 0 120 220"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
-              className="opacity-40 transition-all duration-300 group-hover:opacity-60 -rotate-6 group-hover:-rotate-12"
+              className="opacity-40 transition-all duration-300 group-hover:opacity-60 -rotate-6 group-hover:rotate-12"
             >
               <rect
                 x="2"
