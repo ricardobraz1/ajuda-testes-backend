@@ -23,7 +23,6 @@ import {
 import type { CriterioPesquisa } from "@/types/phones";
 import { SendHorizonal, AlertCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { callGeminiToFilters } from "@/app/api/gemini/gemini";
 
 type Props = {
   onSubmit: (criterios: CriterioPesquisa[]) => void;
@@ -130,37 +129,24 @@ export function Console({ onSubmit }: Props) {
       .map(([tipo, valor]) => ({ tipo, descricao: valor }));
 
     const textoLivre = textAreaValue.trim();
+    
+    if (textoLivre) {
+      criteriosParaApi.push({
+        tipo: "texto_livre",
+        descricao: textoLivre,
+      });
+    }
+
+    if (criteriosParaApi.length === 0) {
+      alert("Selecione filtros ou descreva o que você busca.");
+      return;
+    }
 
     try {
-      let filtrosDoGemini: CriterioPesquisa[] = [];
-
-      if (textoLivre) {
-        filtrosDoGemini = await callGeminiToFilters(textoLivre);
-      }
-
-      // Junta criterios manuais e gemini
-      const todos = [...criteriosParaApi, ...filtrosDoGemini];
-
-      // Deduplica por "tipo"
-      const unicos = Object.values(
-        todos.reduce<Record<string, CriterioPesquisa>>((acc, item) => {
-          if (!acc[item.tipo]) {
-            acc[item.tipo] = item; // mantém o primeiro encontrado
-          }
-          return acc;
-        }, {})
-      );
-
-      if (unicos.length > 0) {
-        onSubmit(unicos);
-        return;
-      }
-
-      // Nenhum critério fornecido
-      alert("Selecione filtros ou descreva o que você busca.");
+      onSubmit(criteriosParaApi);
     } catch (err) {
-      console.error("Erro ao processar critérios:", err);
-      alert("Erro ao processar critérios. Tente novamente.");
+      console.error("Erro ao enviar critérios:", err);
+      alert("Erro ao enviar critérios. Tente novamente.");
     }
   }
 

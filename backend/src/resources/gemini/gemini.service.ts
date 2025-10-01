@@ -1,17 +1,9 @@
-import { NextResponse } from "next/server";
 import axios, { AxiosResponse } from "axios";
+import { CriterioPesquisa } from "./gemini.types";
 
-interface Part {
-  text: string;
-}
-
-interface Candidate {
-  content: { parts: Part[] };
-}
-
-interface GenerateContentResponse {
-  candidates?: Candidate[];
-}
+interface Part { text: string }
+interface Candidate { content: { parts: Part[] } }
+interface GenerateContentResponse { candidates?: Candidate[] }
 
 const allowedTypes = [
   "ram",
@@ -27,10 +19,8 @@ const allowedTypes = [
   "processor",
 ];
 
-export async function POST(req: Request) {
-  try {
-    const { text } = await req.json();
-
+export class GeminiService {
+  static async extract(text: string): Promise<CriterioPesquisa[]> {
     const prompt = `
       Você é um extrator de critérios técnicos para celulares.  
       Sua única saída deve ser **um JSON válido**, nada além disso.
@@ -110,9 +100,6 @@ export async function POST(req: Request) {
 
       Texto do usuário: """${text}"""
       `
-
-
-
     const URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`;
 
     const body = { contents: [{ parts: [{ text: prompt }] }] };
@@ -143,10 +130,6 @@ export async function POST(req: Request) {
         )
       : [];
 
-    return NextResponse.json(clean);
-  } catch (error: unknown) {
-    const msg = error instanceof Error ? error.message : String(error);
-    console.error("Erro na rota /api/gemini:", msg);
-    return NextResponse.json({ error: "Falha ao chamar Gemini", details: msg }, { status: 500 });
+    return clean;
   }
 }

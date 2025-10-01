@@ -14,6 +14,8 @@ import {
 import { StatusCodes, ReasonPhrases } from "http-status-codes";
 import createDispositivoError from "./dispositivo.errors";
 import { createManyDispositivos } from "./dispositivo.service";
+import { CriterioPesquisa } from '../gemini/gemini.types';
+import { GeminiService } from "../gemini/gemini.service"; 
 
 /**
  * Pesquisa dispositivos por características.
@@ -43,7 +45,30 @@ const pesquisa = async (req: Request, res: Response) => {
       });
     }
 
-    const dispositivos = await findMatchingDispositivos(caracteristicas);
+    // separa texto_livre
+    const textoLivre = caracteristicas.find(c => c.tipo === "texto_livre")?.descricao;
+    const criteriosSemTextoLivre = caracteristicas.filter(c => c.tipo !== "texto_livre");
+
+    let criteriosDoGemini: CriterioPesquisa[] = [];
+    if (textoLivre) {
+      criteriosDoGemini = await GeminiService.extract(textoLivre);
+    }
+
+    // junta e dá prioridade para os critérios manuais
+    const criteriosMap = new Map<string, CriterioPesquisa>();
+    for (const c of criteriosSemTextoLivre) {
+      criteriosMap.set(c.tipo, c);
+    }
+    for (const c of criteriosDoGemini) {
+      if (!criteriosMap.has(c.tipo)) {
+        criteriosMap.set(c.tipo, c);
+      }
+    }
+    const unicos = Array.from(criteriosMap.values());
+
+    console.log(unicos)
+    // agora chama o serviço de matching
+    const dispositivos = await findMatchingDispositivos(unicos);
 
     if (dispositivos.length === 0) {
       return res.status(StatusCodes.OK).json({
@@ -60,7 +85,6 @@ const pesquisa = async (req: Request, res: Response) => {
     });
   }
 };
-
 /**
  * Lista todos os dispositivos cadastrados.
  * GET /dispositivos
