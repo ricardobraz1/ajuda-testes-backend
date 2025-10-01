@@ -1,6 +1,7 @@
 import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { PhoneSpecs } from "@/types/phones";
+import { formatSpec } from "@/utils/formatSpecs";
 
 type DeviceSpecsProps = {
   specs: PhoneSpecs;
@@ -16,20 +17,27 @@ export function DeviceSpecs({ specs }: DeviceSpecsProps) {
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
-          {Object.entries(specs).map(([key, value]) =>
+          {Object.entries(specs).map(([key, value]) => {
             // Renderiza apenas se o valor existir
-            value ? (
+            if (!value) return null;
+
+            // Chama a função para obter os dados formatados
+            const { label, formattedValue } = formatSpec(key, value);
+
+            return (
               <div key={key}>
                 <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center py-2">
-                  <span className="font-medium capitalize text-muted-foreground">
-                    {key.replace(/_/g, " ")}
+                  <span className="font-medium text-muted-foreground">
+                    {label} {/* Usa o rótulo traduzido */}
                   </span>
-                  <span className="text-foreground">{String(value)}</span>
+                  <span className="text-foreground font-semibold">
+                    {formattedValue} {/* Usa o valor formatado */}
+                  </span>
                 </div>
                 <Separator />
               </div>
-            ) : null
-          )}
+            );
+          })}
         </div>
       </CardContent>
     </Card>
