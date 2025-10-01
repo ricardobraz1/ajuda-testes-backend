@@ -1,11 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import { useParams } from "next/navigation";
 import { useDispositivosContext } from "@/components/dispositivosProvider/dispositivosProvider";
-
-import { Card, CardHeader, CardContent, CardTitle } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Loader2, AlertCircle } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -16,13 +12,14 @@ import {
   BreadcrumbList,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { ListComments } from "@/components/comments/ListComments";
+import { ListComments } from "@/components/device/comments/ListComments";
+import { RenderDeviceImage } from "@/components/device/renderImage/RenderDeviceImage";
+import { DeviceSpecs } from "@/components/device/listSpecifications/ListSpecifications";
 
 export default function DispositivoDetalhes() {
   const { dispositivos, isLoading, isError } = useDispositivosContext();
   const params = useParams();
   const idDispositivo = params?.dispositivo as string;
-
   const dispositivo = dispositivos.find((d) => d.id === idDispositivo);
 
   // Primeiro caso: ainda carregando
@@ -92,55 +89,15 @@ export default function DispositivoDetalhes() {
         </Breadcrumb>
       </div>
 
-      {/* Conteúdo principal */}
+      {/* Foto e especificacoes do aparelho */}
       <div className="mx-auto max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-12">
-        {/* Imagem */}
-        <div className="flex flex-col items-center lg:sticky lg:top-24 self-start">
-          <h1 className="text-4xl font-bold tracking-tight text-center mb-6">
-            {dispositivo.title}
-          </h1>
-          {dispositivo.imageUrl ? (
-            <div className="relative w-full max-w-md aspect-[3/4] rounded-lg overflow-hidden shadow-xl bg-background">
-              <Image
-                src={dispositivo.imageUrl}
-                alt={dispositivo.title}
-                fill
-                priority
-                className="object-contain p-4"
-                sizes="(max-width: 768px) 100vw, 600px"
-              />
-            </div>
-          ) : (
-            <p className="text-muted-foreground">Sem imagem disponível</p>
-          )}
-        </div>
-
-        {/* Especificações */}
-        <Card className="shadow-xl border">
-          <CardHeader>
-            <CardTitle className="text-2xl font-semibold">
-              Especificações Técnicas
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {Object.entries(dispositivo.specs).map(([key, value]) =>
-                value ? (
-                  <div key={key}>
-                    <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center py-2">
-                      <span className="font-medium capitalize text-muted-foreground">
-                        {key.replace(/_/g, " ")}
-                      </span>
-                      <span className="text-foreground">{value}</span>
-                    </div>
-                    <Separator />
-                  </div>
-                ) : null
-              )}
-            </div>
-          </CardContent>
-        </Card>
+        <RenderDeviceImage
+          title={dispositivo.title}
+          imageUrl={dispositivo.imageUrl}
+        />
+        <DeviceSpecs specs={dispositivo.specs} />
       </div>
+
       {/* comentarios */}
       <div className="mt-16">
         <ListComments />

@@ -21,7 +21,6 @@ export interface PhoneItem {
   specs: PhoneSpecs;
 }
 
-
 interface Foto {
   titulo: string;
   src: string;
