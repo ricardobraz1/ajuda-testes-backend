@@ -30,8 +30,8 @@ export default function HomePage() {
         <Link href="/chat" className="group block">
           <div
             className="flex flex-col h-120 w-80 overflow-hidden rounded-2xl p-6 text-white shadow-lg
-                          bg-gradient-to-b from-pink-400 to-blue-500
-                          transition-all duration-300 ease-in-out hover:shadow-2xl hover:scale-105"
+                  bg-gradient-to-b from-pink-400 to-blue-500
+                  transition-all duration-300 ease-in-out hover:shadow-2xl hover:scale-105"
           >
             <h2 className="text-2xl font-bold">
               Escolha seu novo Motorola aqui!
@@ -54,10 +54,12 @@ export default function HomePage() {
                   stroke="white"
                   strokeWidth="4"
                 />
-                <path
-                  d="M60 35 L48 55 C48 65, 72 65, 72 55 L60 35 Z"
-                  fill="white"
-                />
+                <g transform="translate(39, 87.5) scale(0.9)">
+                  <path
+                    d="m 22.474,0 c 12.579,0 22.481,10.134 22.481,22.477 0,12.416 -10.067,22.478 -22.481,22.478 C 10.062,44.956 0,34.893 0,22.478 0,10.061 10.062,0 22.474,0 M 22.424,27.191 16.137,6.329 7.9959995,33.039 h 1.527 c 0,0 1.0270005,-4.646 2.6970005,-7.421 0.909,-1.507 2.31,-2.739 4.183,-2.705 1.319,0.026 2.462,0.747 3.889,2.743 0.858,1.195 2.179,4.244 2.179,4.244 0,0 1.322,-3.045 2.183,-4.244 1.423,-1.996 2.566,-2.717 3.889,-2.743 1.871,-0.034 3.275,1.198 4.18,2.708 1.671,2.771 2.697,7.418 2.697,7.418 h 1.531 l -8.146,-26.71 -6.286,20.862 -0.045,0.037 -0.05,-0.037 z"
+                    fill="white"
+                  />
+                </g>
               </svg>
             </div>
           </div>
