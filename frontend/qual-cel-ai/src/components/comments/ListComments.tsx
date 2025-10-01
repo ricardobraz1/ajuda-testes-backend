@@ -1,5 +1,4 @@
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 
 const fakeData = [
   {
@@ -39,30 +38,25 @@ export function ListComments() {
   const displayComments = fakeData;
 
   return (
-    <div className="w-full max-w-5xl mx-auto mt-12">
-      <h3 className="text-xl font-semibold mb-6">Comentários e Análises</h3>
+    <div className="w-full max-w-4xl mx-auto mt-12">
+      <h3 className="text-xl font-semibold mb-8">Comentários e Análises</h3>
       <div className="space-y-6">
-        {displayComments.map((comment, index) => (
-          <div key={comment.id}>
-            <Card className="border-none shadow-none bg-transparent">
-              <CardHeader className="p-0 mb-1">
-                <div className="flex items-center">
-                  <span className="font-semibold text-sm">
-                    {comment.author}
-                  </span>
-                  <span className="text-xs text-muted-foreground ml-2">
-                    • {comment.timestamp}
-                  </span>
-                </div>
-              </CardHeader>
-              <CardContent className="p-0">
-                <p className="text-sm text-foreground">{comment.text}</p>
-              </CardContent>
-            </Card>
-            {index < displayComments.length - 1 && (
-              <Separator className="mt-6" />
-            )}
-          </div>
+        {displayComments.map((comment) => (
+          <Card key={comment.id} className="shadow-lg border bg-muted/50">
+            <CardHeader className="p-4 pb-2">
+              <div className="flex items-center">
+                <span className="font-semibold text-sm">{comment.author}</span>
+                <span className="text-xs text-muted-foreground ml-2">
+                  • {comment.timestamp}
+                </span>
+              </div>
+            </CardHeader>
+            <CardContent className="p-4 pt-0">
+              <p className="text-sm text-foreground/90 text-pretty">
+                {comment.text}
+              </p>
+            </CardContent>
+          </Card>
         ))}
       </div>
     </div>
