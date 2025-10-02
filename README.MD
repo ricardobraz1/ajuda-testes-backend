@@ -32,6 +32,7 @@ Um sistema inteligente de recomendação de smartphones baseado em análise de s
 
 Através de um quiz interativo, o usuário informa suas prioridades (bateria, câmera, custo-benefício, desempenho) e recebe recomendações personalizadas, simplificando o complexo processo de decisão de compra de um smartphone.
 
+---
 
 ## Setup e Execução do Ambiente Local
 
@@ -39,46 +40,92 @@ Através de um quiz interativo, o usuário informa suas prioridades (bateria, c�
 * **[Docker](https://www.docker.com/get-started)**
 * **[Docker Compose](https://docs.docker.com/compose/install/)**
 
-### Passo a Passo
+### Opções de Banco de Dados
 
-1.  **Clone o repositório:**
-    ```bash
-    git clone https://github.com/webacademyufam/hands-on-t5-01-qualcelai.git
-    cd seu-repositorio
-    ```
+O projeto permite rodar o backend de duas formas:
 
-2.  **Suba os containers:**
-    * Para a **primeira execução** ou se houver **alteração de pacotes** (no `package.json`), utilize o comando `up` com a flag `--build`:
-        ```bash
-        docker compose up --build
-        ```
-    * Para as execuções seguintes, o comando `up` já é suficiente:
-        ```bash
-        docker compose up
-        ```
+- **Banco Remoto:** conecta a um banco externo já existente. Necessário solicitar o DB URL (Prisma `DATABASE_URL`) ao responsável do banco (a equipe do projeto).
+- **Banco Local:** usa MySQL dentro do `docker-compose.local.yml` e aplica automaticamente as migrations (recomendado para desenvolvimento isolado).
 
-3.  **Acesse as aplicações:**
-    * **Front-End:** http://localhost:3000
-    * **Back-End:** http://localhost:3001
+> OBS: Não rode migrations em banco remoto sem autorização. `migrate deploy` altera o schema do banco.
 
-**Hot Reloading:** O ambiente está configurado com volumes para refletir automaticamente as alterações feitas no código-fonte do front-end e do back-end nos containers em execução. Você **não precisa** derrubar e subir os containers a cada modificação
+> Todas as execuções abaixo são **no modo de desenvolvimento (dev)**.
 
-### Parando a Execução
+---
 
-* Para **parar os containers** em execução no terminal, pressione `Ctrl + C`.
-* Para **parar e remover os containers, redes e volumes** criados, utilize o comando `down`:
-    ```bash
-    docker compose down
-    ```
+### Arquivos importantes
 
-## Escopo e Funcionalidades
+- `docker-compose.local.yml` → compose para **local** (MySQL + phpMyAdmin) usando `backend/Dockerfile.local`.
+- `docker-compose.yml` → compose para **remoto**, usando `backend/Dockerfile` sem migrations automáticas.
+- `backend/Dockerfile` → antigo, **não** aplica migrations.
+- `backend/Dockerfile.local` → novo, aplica `npx prisma migrate deploy` antes de iniciar o backend.
+- `.env.example` → exemplo de configuração do backend, contendo placeholders para Banco Local e Remoto.
 
-### Escopo Inicial (MVP)
-* **Quiz Interativo:** O usuário responde a um questionário simples para obter sugestões de aparelhos.
-* **Visualização de Especificações:** Página dedicada para exibir os detalhes técnicos de cada smartphone.
+---
 
-### Escopo Completo
-* Coleta de avaliações de múltiplas fontes.
-* Análise de sentimento e extração de temas.
-* Ferramenta de comparação lado a lado de modelos.
-* Dashboard com rankings e tendências de mercado.
+### 1) Banco Local (MySQL + phpMyAdmin)
+
+1. Configure o `.env` do backend:
+```env
+DATABASE_URL="mysql://appuser:apppass@db:3306/appdb"
+```
+
+Suba os containers:
+```bash
+# primeira execução ou após alteração de dependências
+docker compose -f docker-compose.local.yml up --build
+
+# execuções seguintes
+docker compose -f docker-compose.local.yml up
+```
+
+Acesse:
+- Frontend: http://localhost:3000
+- Backend: http://localhost:3001
+- phpMyAdmin: http://localhost:8080 (usuário: `root`, senha: `rootpass`)
+
+---
+
+### 2) Banco Remoto
+
+1. Solicite o DB URL (Prisma `DATABASE_URL`) ao responsável do banco:
+```env
+DATABASE_URL=
+```
+
+2. Suba o compose:
+```bash
+# primeira execução ou após alteração de dependências
+docker compose -f docker-compose.yml up --build
+
+# execuções seguintes
+docker compose -f docker-compose.local.yml up
+```
+
+---
+
+### Dicas rápidas
+
+- **Local:** `Dockerfile.local` roda migrations automaticamente.
+- **Remoto:** `Dockerfile` não roda migrations automáticas.
+- Use `docker-compose.local.yml` para local e `docker-compose.yml` para remoto.
+- Porta do MySQL local mapeada: `3307:3306` — verifique conflitos no host.
+
+---
+
+### Checklist rápido
+
+| Ambiente | Passos essenciais |
+|----------|-----------------|
+| Local    | 1. Configurar `DATABASE_URL` no `.env` <br> 2. `docker compose -f docker-compose.local.yml up --build` <br> 3. Acessar Frontend/Backend/phpMyAdmin |
+| Remoto   | 1. Solicitar DB URL <br> 2. Configurar `.env` <br> 3. `docker compose up --build` <br>|
+
+---
+
+### Parando a execução
+
+- Para parar os containers em execução no terminal, pressione `Ctrl + C`.
+- Para parar e remover containers, redes e volumes criados:
+```bash
+docker compose down
+```
