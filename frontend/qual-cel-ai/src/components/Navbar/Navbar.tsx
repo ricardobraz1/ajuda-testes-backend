@@ -234,7 +234,7 @@ export default function Navbar() {
                             className="bg-black text-white font-semibold hover:scale-105 active:scale-95"
                             onClick={() => router.push("/login")}
                           >
-                            Login / SignUp
+                            Login
                           </Button>
                         ))}
                     </li>
