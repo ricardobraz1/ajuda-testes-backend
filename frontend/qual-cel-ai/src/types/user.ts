@@ -13,7 +13,10 @@ export interface UserLogin {
 }
 
 export interface UserAuth {
-  idUsuario: number;
+  idUsuario: string;
+  nome: string;
   username: string;
+  email: string;
+  celular: string;
   tipo: string;
 }
