@@ -16,3 +16,21 @@ export type PesquisaDispositivoDTO = {
     descricao: string;
   }[];
 };
+
+export interface CriterioPesquisa {
+  tipo: string;
+  descricao: string;
+}
+
+export interface Part {
+  text: string;
+}
+export interface Candidate {
+  content: { parts: Part[] };
+}
+export interface GenerateContentResponse {
+  candidates?: Candidate[];
+}
+
+
+

@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import {
   CreateDispositivoDTO,
   PesquisaDispositivoDTO,
+  CriterioPesquisa
 } from "./dispositivo.types";
 import {
   createDispositivo,
@@ -10,12 +11,11 @@ import {
   getDispositivoById,
   updateDispositivo,
   findMatchingDispositivos,
+  GeminiService,
 } from "./dispositivo.service";
 import { StatusCodes, ReasonPhrases } from "http-status-codes";
 import createDispositivoError from "./dispositivo.errors";
 import { createManyDispositivos } from "./dispositivo.service";
-import { CriterioPesquisa } from '../gemini/gemini.types';
-import { GeminiService } from "../gemini/gemini.service"; 
 
 /**
  * Pesquisa dispositivos por características.
