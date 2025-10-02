@@ -17,6 +17,7 @@ export function useAuth() {
         headers: { "Cache-Control": "no-cache" },
         withCredentials: true,
       });
+
       setUser(res.data);
     } catch (err: unknown) {
       if (
@@ -34,7 +35,7 @@ export function useAuth() {
   }, []);
 
   useEffect(() => {
-    // não faz fetch se estivermos em login ou cadastro
+    // não faz fetch se estiver em login ou cadastro
     if (pathname !== "/login" && pathname !== "/cadastro") {
       fetchUser();
     } else {

@@ -80,14 +80,12 @@ export const authLoginSchema = Joi.object().keys({
     }),
   celular: Joi.string()
     .trim()
-    .pattern(/^\d{11,15}$/)
+    // .pattern(/^\d{11,15}$/)
     .messages({
       "string.pattern.base": "Celular deve ter entre 11 e 15 números",
       "string.empty": "Celular é obrigatório",
     }),
-  password: Joi.string().trim().pattern(passwordRegex).required().messages({
-    "string.pattern.base":
-      "A senha deve ter pelo menos 8 caracteres, incluindo 1 maiúscula, 1 minúscula, 1 número e 1 caractere especial.",
+  password: Joi.string().trim().required().messages({
     "string.empty": "Senha é obrigatória",
   }),
 });

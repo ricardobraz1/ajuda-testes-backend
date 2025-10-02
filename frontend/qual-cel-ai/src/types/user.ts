@@ -17,3 +17,14 @@ export interface UserAuth {
   username: string;
   tipo: string;
 }
+
+export interface UserCadastroAdm {
+  idUsuario: string;
+  nome: string;
+  nascimento: string; // YYYY-MM-DD
+  username: string;
+  email: string;
+  celular: string;
+  password: string;
+  tipo: string;
+}

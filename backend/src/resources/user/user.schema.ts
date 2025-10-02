@@ -46,12 +46,15 @@ export const usuarioCreateSchema = Joi.object().keys({
       "string.pattern.base": "Celular deve ter entre 11 e 15 números",
       "string.empty": "Celular é obrigatório",
     }),
-  password: Joi.string().trim().pattern(passwordRegex).required().messages({
-    "string.pattern.base":
-      "A senha deve ter pelo menos 8 caracteres, incluindo 1 maiúscula, 1 minúscula, 1 número e 1 caractere especial.",
-    "string.empty": "Senha é obrigatória",
-  }),
-  tipo: Joi.string().trim().valid("0", "1").required(),
+  password: Joi.string()
+    .trim() //.pattern(passwordRegex)
+    .required()
+    .messages({
+      // "string.pattern.base":
+      //   "A senha deve ter pelo menos 8 caracteres, incluindo 1 maiúscula, 1 minúscula, 1 número e 1 caractere especial.",
+      "string.empty": "Senha é obrigatória",
+    }),
+  tipo: Joi.string().trim().valid("0", "1", "2").required(),
 });
 
 export const usuarioUpdateSchema = Joi.object().keys({
@@ -93,19 +96,20 @@ export const usuarioUpdateSchema = Joi.object().keys({
       "string.pattern.base": "Celular deve ter entre 11 e 15 números",
       "string.empty": "Celular é obrigatório",
     }),
-  tipo: Joi.string().valid("0", "1").required(),
+  tipo: Joi.string().valid("0", "1", "2").required(),
 });
 
-export const usuarioChangePWSchema = Joi.object().keys({
+export const usuarioChangePWSchema = Joi.object({
   oldPassword: Joi.string().trim().required(),
   newPassword: Joi.string()
     .trim()
-    .pattern(passwordRegex)
-    .required()
-    .messages({
-      "string.pattern.base":
-        "A senha deve ter pelo menos 8 caracteres, incluindo 1 maiúscula, 1 minúscula, 1 número e 1 caractere especial.",
-      "string.empty": "Senha é obrigatória",
-    })
-    .required(),
+    .when(Joi.ref("$tipo"), {
+      is: Joi.valid("0", "2"), // se admin ou suporte
+      then: Joi.string().required(), // apenas obrigatório, sem pattern
+      otherwise: Joi.string().pattern(passwordRegex).required().messages({
+        "string.pattern.base":
+          "A senha deve ter pelo menos 8 caracteres, incluindo 1 maiúscula, 1 minúscula, 1 número e 1 caractere especial.",
+        "string.empty": "Senha é obrigatória",
+      }),
+    }),
 });

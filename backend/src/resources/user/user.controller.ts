@@ -208,4 +208,11 @@ const changePassword = async (req: Request, res: Response) => {
   }
 };
 
-export default { index, create, read, update, remove, changePassword };
+export default {
+  index,
+  create,
+  read,
+  update,
+  remove,
+  changePassword,
+};

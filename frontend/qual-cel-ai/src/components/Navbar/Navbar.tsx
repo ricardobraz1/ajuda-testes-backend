@@ -71,7 +71,7 @@ export default function Navbar() {
             {/* Links Desktop */}
             <ul className="hidden md:flex gap-6 items-center">
               {/* Gestão - admin only */}
-              {user?.tipo === "0" && (
+              {user && (user?.tipo === "0" || user.tipo === "2") && (
                 <li
                   ref={gestaoMenuRef}
                   className="relative cursor-pointer"
@@ -89,7 +89,7 @@ export default function Navbar() {
                     <ul className="absolute top-full mt-1 left-0 w-40 bg-white border rounded shadow-md">
                       <li>
                         <Link
-                          href="/usuarios"
+                          href="/users"
                           className="block px-4 py-2 hover:bg-gray-100"
                         >
                           Usuários
@@ -109,14 +109,16 @@ export default function Navbar() {
               )}
 
               {/* Favoritos */}
-              <li>
-                <Link
-                  href="/favoritos"
-                  className="text-black hover:underline font-semibold"
-                >
-                  Favoritos
-                </Link>
-              </li>
+              {user && (
+                <li>
+                  <Link
+                    href="/favoritos"
+                    className="text-black hover:underline font-semibold"
+                  >
+                    Favoritos
+                  </Link>
+                </li>
+              )}
             </ul>
 
             {/* Área do usuário + botão sair */}
@@ -176,7 +178,7 @@ export default function Navbar() {
                   </SheetHeader>
                   <ul className="flex flex-col gap-4">
                     {/* Gestão Mobile */}
-                    {user?.tipo === "0" && (
+                    {user && (user?.tipo === "0" || user.tipo === "2") && (
                       <li>
                         <span className="font-semibold">Gestão</span>
                         <ul className="ml-4 mt-2 flex flex-col gap-2">
