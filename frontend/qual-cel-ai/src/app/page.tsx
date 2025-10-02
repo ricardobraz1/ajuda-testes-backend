@@ -39,8 +39,8 @@ export default function HomePage() {
             <div className="flex flex-grow items-center justify-center">
               <svg
                 width="120"
-                height="220"
-                viewBox="0 0 120 220"
+                height="250"
+                viewBox="0 0 120 250"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
                 className="opacity-40 transition-all duration-300 group-hover:opacity-60 rotate-6 group-hover:rotate-12"
@@ -49,7 +49,7 @@ export default function HomePage() {
                   x="2"
                   y="2"
                   width="116"
-                  height="216"
+                  height="246"
                   rx="25"
                   stroke="white"
                   strokeWidth="4"
@@ -75,7 +75,7 @@ export default function HomePage() {
           <div className="flex flex-grow items-center justify-center">
             <svg
               width="120"
-              height="220"
+              height="250"
               viewBox="0 0 120 220"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
@@ -85,7 +85,7 @@ export default function HomePage() {
                 x="2"
                 y="2"
                 width="116"
-                height="216"
+                height="226"
                 rx="25"
                 stroke="white"
                 strokeWidth="4"
