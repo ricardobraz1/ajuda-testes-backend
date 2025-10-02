@@ -124,8 +124,13 @@ docker compose -f docker-compose.local.yml up
 
 ### Parando a execução
 
-- Para parar os containers em execução no terminal, pressione `Ctrl + C`.
-- Para parar e remover containers, redes e volumes criados:
+Para parar os containers em execução no terminal, pressione `Ctrl + C`.
+
+Para parar e remover containers:
+
 ```bash
-docker compose down
-```
+# Banco Local
+docker compose -f docker-compose.local.yml down
+
+# Banco Remoto
+docker compose -f docker-compose.yml down
