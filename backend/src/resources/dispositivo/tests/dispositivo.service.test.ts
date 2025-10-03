@@ -78,6 +78,7 @@ describe("Service de Dispositivo", () => {
       idDispositivo: "d-1",
       fabricante: "Marca",
       modelo: "M1",
+      photos: [],
       CreatedAt: new Date(),
       UpdatedAt: new Date(),
       caracteristicas: [],
@@ -104,6 +105,7 @@ describe("Service de Dispositivo", () => {
         idDispositivo: "disp-1",
         fabricante: "Samsung",
         modelo: "S20",
+        photos: [],
         CreatedAt: new Date(),
         UpdatedAt: new Date(),
         caracteristicas: [
@@ -124,6 +126,7 @@ describe("Service de Dispositivo", () => {
       const payload = {
         fabricante: "Samsung",
         modelo: "S20",
+        photos: [],
         caracteristicas: [{ tipo: "ram", descricao: "8GB" }],
       };
 
@@ -147,6 +150,7 @@ describe("Service de Dispositivo", () => {
         idDispositivo: "disp-2",
         fabricante: "Nokia",
         modelo: "3310",
+        photos: [],
         CreatedAt: new Date(),
         UpdatedAt: new Date(),
         caracteristicas: [],
@@ -169,6 +173,7 @@ describe("Service de Dispositivo", () => {
         idDispositivo: "disp-1",
         fabricante: "Samsung",
         modelo: "S20",
+        photos: [],
         CreatedAt: new Date(),
         UpdatedAt: new Date(),
       });
@@ -177,6 +182,7 @@ describe("Service de Dispositivo", () => {
         createDispositivo({
           fabricante: "Samsung",
           modelo: "S20",
+          photos: [],
           caracteristicas: [],
         })
       ).rejects.toThrow("Dispositivo já existe.");
@@ -189,6 +195,7 @@ describe("Service de Dispositivo", () => {
         idDispositivo: "disp-1",
         fabricante: "Apple",
         modelo: "iPhone 14",
+        photos: [],
         CreatedAt: new Date(),
         UpdatedAt: new Date(),
         caracteristicas: [],
@@ -226,6 +233,7 @@ describe("Service de Dispositivo", () => {
         idDispositivo: "disp-10",
         fabricante: "Xiaomi",
         modelo: "Mi 11",
+        photos: [],
         CreatedAt: new Date(),
         UpdatedAt: new Date(),
         caracteristicas: [
@@ -279,6 +287,7 @@ describe("Service de Dispositivo", () => {
         idDispositivo: "disp-1",
         fabricante: "Samsung",
         modelo: "S20",
+        photos: [],
         CreatedAt: new Date(),
         UpdatedAt: new Date(),
       });
@@ -370,6 +379,7 @@ describe("Service de Dispositivo", () => {
           idDispositivo: "d-1",
           fabricante: "LG",
           modelo: "G8",
+          photos: [],
           CreatedAt: new Date(),
           UpdatedAt: new Date(),
           caracteristicas: [
@@ -388,6 +398,7 @@ describe("Service de Dispositivo", () => {
           idDispositivo: "d-2",
           fabricante: "Sony",
           modelo: "XZ",
+          photos: [],
           CreatedAt: new Date(),
           UpdatedAt: new Date(),
           caracteristicas: [
@@ -424,6 +435,7 @@ describe("Service de Dispositivo", () => {
         idDispositivo: "1",
         fabricante: "Samsung",
         modelo: "S20",
+        photos: [],
         CreatedAt: new Date(),
         UpdatedAt: new Date(),
         caracteristicas: [
@@ -454,6 +466,7 @@ describe("Service de Dispositivo", () => {
         idDispositivo: "b-1",
         fabricante: "X",
         modelo: "BateriaX",
+        photos: [],
         CreatedAt: new Date(),
         UpdatedAt: new Date(),
         caracteristicas: [
@@ -486,6 +499,7 @@ describe("Service de Dispositivo", () => {
           idDispositivo: `x-${i}`,
           fabricante: `F${i}`,
           modelo: `M${i}`,
+          photos: [],
           CreatedAt: new Date(),
           UpdatedAt: new Date(),
           caracteristicas: [
