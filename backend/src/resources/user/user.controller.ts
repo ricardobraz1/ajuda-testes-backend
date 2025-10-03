@@ -208,4 +208,35 @@ const changePassword = async (req: Request, res: Response) => {
   }
 };
 
-export default { index, create, read, update, remove, changePassword };
+const selfRemove = async (req: Request, res: Response) => {
+  /**
+   * #swagger.summary = 'Deletar a própria conta do usuário autenticado'
+   * #swagger.responses[204] = { description: 'NO_CONTENT' }
+   * #swagger.responses[500] = { description: 'Erro ao destruir a sessão' }
+   */
+  const idUsuario = req.session.uid!;
+  try {
+    await deleteUsuario(idUsuario);
+    req.session.destroy((err) => {
+      if (err) {
+        // Não consegue destruir a sessão, mas a conta foi deletada
+        // Apenas loga o erro, mas envia sucesso para o cliente
+        console.error("Erro ao destruir a sessão:", err);
+      }
+      res.clearCookie("connect.sid");
+      return res.status(StatusCodes.NO_CONTENT).send();
+    });
+  } catch (err) {
+    DefaultError(res, err);
+  }
+};
+
+export default {
+  index,
+  create,
+  read,
+  update,
+  remove,
+  changePassword,
+  selfRemove,
+};

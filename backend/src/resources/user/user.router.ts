@@ -30,6 +30,8 @@ router.patch(
   validate(usuarioChangePWSchema),
   userController.changePassword
 );
+// Rota para o próprio usuário deletar sua conta
+router.delete("/me", isAuth, userController.selfRemove);
 router.delete("/:id", isAdmin, userController.remove);
 
 export default router;

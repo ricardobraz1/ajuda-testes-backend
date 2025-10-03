@@ -4,6 +4,7 @@ import "./globals.css";
 import { ReactQueryClientProvider } from "../components/ReactQueryClient/ReactQueryClient";
 import { DispositivosProvider } from "@/components/dispositivosProvider/dispositivosProvider";
 import Navbar from "@/components/Navbar/Navbar";
+import { Toaster } from "sonner";
 
 const roboto = Roboto({
   subsets: ["latin"],
@@ -40,6 +41,7 @@ export default function RootLayout({
         <ReactQueryClientProvider>
           <Navbar />
           <DispositivosProvider>{children}</DispositivosProvider>
+          <Toaster richColors position="top-right" />
         </ReactQueryClientProvider>
       </body>
     </html>
