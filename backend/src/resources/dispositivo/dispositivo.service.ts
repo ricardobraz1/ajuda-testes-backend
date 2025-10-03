@@ -1,6 +1,6 @@
 //importacao de da instancia global do banco
 import { Prisma } from "@prisma/client";
-import prisma from "../../database/prismaSingleton";
+import { prisma}  from "../../database/prismaSingleton";
 import axios, { AxiosResponse } from "axios";
 
 import {
@@ -11,6 +11,7 @@ import {
   Candidate,
   GenerateContentResponse,
 } from "./dispositivo.types";
+import { salvarHistorico } from "../historico/historico.service";
 
 const allowedTypes = [
   "ram",
@@ -325,32 +326,30 @@ const parseValue = (descricao: string): number | null => {
   return null;
 };
 
+// A assinatura da função agora aceita um 'idUsuario' opcional
 export async function findMatchingDispositivos(
-  criterios: PesquisaDispositivoDTO["caracteristicas"]
+  criterios: PesquisaDispositivoDTO['caracteristicas'],
+  idUsuario?: string // 2. ADICIONAR idUsuario COMO PARÂMETRO
 ) {
   if (!criterios || criterios.length === 0) {
-    throw new Error("Critérios de pesquisa são obrigatórios.");
+    throw new Error('Critérios de pesquisa são obrigatórios.');
   }
 
-  // Busca todos os dispositivos
+  // ... (toda a sua lógica de busca e score continua exatamente a mesma) ...
   const allDispositivos = await getAllDispositivos();
   const scoredDispositivos: { dispositivo: any; score: number }[] = [];
-
-  // Tipos que devem ser tratados numericamente
   const numericTypes = new Set([
-    "screen_size",
-    "ram",
-    "rom",
-    "battery",
-    "benchmark",
-    "main_camera",
-    "secondary_camera",
-    "tertiary_camera",
-    "front_camera",
-    "refresh_rate",
+    'screen_size',
+    'ram',
+    'rom',
+    'battery',
+    'benchmark',
+    'main_camera',
+    'secondary_camera',
+    'tertiary_camera',
+    'front_camera',
+    'refresh_rate',
   ]);
-
-  // Normaliza critérios: tipo, descrição, valor numérico
   const criteriosNormalizados = criterios.map((c) => ({
     tipo: c.tipo.toLowerCase(),
     descricao: c.descricao.toLowerCase(),
@@ -364,13 +363,10 @@ export async function findMatchingDispositivos(
         c.caracteristica.descricao,
       ])
     );
-
     let score = 0;
-
     for (const criterio of criteriosNormalizados) {
       const caracteristicaDesc = caracteristicasMap.get(criterio.tipo);
       if (!caracteristicaDesc) continue;
-
       if (numericTypes.has(criterio.tipo)) {
         const valorDispositivo = parseValue(caracteristicaDesc);
         if (
@@ -381,111 +377,37 @@ export async function findMatchingDispositivos(
           score++;
         }
       } else {
-        // Comparação textual exata
         if (caracteristicaDesc.toLowerCase() === criterio.descricao) {
           score++;
         }
       }
     }
-
-    // Guarda dispositivo e score
     scoredDispositivos.push({ dispositivo, score });
   }
 
-  // Ordena pelo score decrescente
   scoredDispositivos.sort((a, b) => b.score - a.score);
+  // ... (fim da lógica de busca e score) ...
 
-  // Retorna top 3, adicionando matchScore percentual
-  return scoredDispositivos.slice(0, 3).map((s) => ({
+
+  // 3. PREPARAR O RESULTADO FINAL
+  const recomendacoesFinais = scoredDispositivos.slice(0, 3).map((s) => ({
     ...s.dispositivo,
-    matchScore: (s.score / criteriosNormalizados.length) * 100, // percentual
+    matchScore: (s.score / criteriosNormalizados.length) * 100,
   }));
+
+
+  // 4. CHAMAR A FUNÇÃO PARA SALVAR O HISTÓRICO (ANTES DO RETURN)
+  //    Verificamos se um idUsuario foi passado e se encontramos resultados.
+  if (idUsuario && recomendacoesFinais.length > 0) {
+    console.log(`Iniciando salvamento de histórico para o usuário: ${idUsuario}`);
+    // Não usamos 'await' aqui para não bloquear a resposta ao usuário.
+    // A função de salvar rodará em segundo plano.
+    salvarHistorico(idUsuario, criterios, recomendacoesFinais);
+  }
+
+  // 5. RETORNAR O RESULTADO PARA O CONTROLLER
+  return recomendacoesFinais;
 }
-
-
-
-
-// ANTIGA
-// // Funcao auxiliar para extrair numeros de strings
-// const parseValue = (descricao: string): number | null => {
-//   const numericPart = descricao.replace(/[^0-9.,]/g, "").replace(",", ".");
-//   if (numericPart) {
-//     return parseFloat(numericPart);
-//   }
-//   return null;
-// };
-
-// export async function findMatchingDispositivos(
-//   criterios: PesquisaDispositivoDTO["caracteristicas"]
-// ) {
-//   if (!criterios || criterios.length === 0) {
-//     throw new Error("Critérios de pesquisa são obrigatórios.");
-//   }
-
-//   // Busca todos os dispositivos
-//   const allDispositivos = await getAllDispositivos();
-//   const scoredDispositivos = [];
-
-//   const numericTypes = new Set([
-//     "ram",
-//     "rom",
-//     "camera",
-//     "benchmark",
-//     "tela",
-//     "bateria",
-//   ]);
-
-//   // Normaliza criterios/ filtros
-//   const criteriosNormalizados = criterios.map((criterio) => ({
-//     tipo: criterio.tipo.toLowerCase(),
-//     descricao: criterio.descricao.toLowerCase(),
-//     valor: parseValue(criterio.descricao),
-//   }));
-
-//   for (const dispositivo of allDispositivos) {
-//     // Converte caracteristicas em um Map para busca
-//     const caracteristicasMap = new Map(
-//       dispositivo.caracteristicas.map((c) => [
-//         c.caracteristica.tipo.toLowerCase(),
-//         c.caracteristica.descricao,
-//       ])
-//     );
-
-//     let score = 0;
-
-//     for (const criterio of criteriosNormalizados) {
-//       const caracteristicaDesc = caracteristicasMap.get(criterio.tipo);
-
-//       if (!caracteristicaDesc) continue;
-
-//       if (numericTypes.has(criterio.tipo)) {
-//         const valorDispositivo = parseValue(caracteristicaDesc);
-//         if (
-//           criterio.valor !== null &&
-//           valorDispositivo !== null &&
-//           valorDispositivo >= criterio.valor
-//         ) {
-//           score++;
-//         }
-//       } else {
-//         // Comparacao textual exata
-//         if (caracteristicaDesc.toLowerCase() === criterio.descricao) {
-//           score++;
-//         }
-//       }
-//     }
-
-//     // so entra se bateu todos os criterios
-//     if (score === criteriosNormalizados.length) {
-//       scoredDispositivos.push(dispositivo);
-//     }
-//   }
-
-//   return scoredDispositivos.slice(0, 3);
-// }
-
-
-
 
 export class GeminiService {
   static async extract(text: string): Promise<CriterioPesquisa[]> {

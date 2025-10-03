@@ -2,7 +2,7 @@ import { Request, Response } from "express";
 import {
   CreateDispositivoDTO,
   PesquisaDispositivoDTO,
-  CriterioPesquisa
+  CriterioPesquisa,
 } from "./dispositivo.types";
 import {
   createDispositivo,
@@ -20,15 +20,12 @@ import { createManyDispositivos } from "./dispositivo.service";
 /**
  * Pesquisa dispositivos por características.
  * POST /dispositivos/pesquisa
- * Exemplo de body para usar na requisicao post
- * 
-  {
-  "caracteristicas": [
-    { "tipo": "RAM", "descricao": "12GB" },
-    { "tipo": "ROM", "descricao": "256GB" }
-  ]
-}
- * Retorna dispositivos que correspondem aos critérios fornecidos.
+ * Espera no body: { caracteristicas: [ { tipo, descricao }, ... ] }
+ * Exemplo: { caracteristicas: [ { tipo: "ram", descricao: "4GB" }, { tipo: "camera", descricao: "12MP" } ] }
+ * Ou com texto livre: { caracteristicas: [ { tipo: "texto_livre", descricao: "quero um celular com 4GB de RAM e câmera de 12MP" } ] }
+ *
+ * Se o usuário estiver logado, o ID do usuário será capturado da sessão e passado para o serviço de matching.
+ * Isso permite que o histórico de pesquisas seja salvo corretamente.
  */
 
 const pesquisa = async (req: Request, res: Response) => {
@@ -36,6 +33,8 @@ const pesquisa = async (req: Request, res: Response) => {
     #swagger.summary = 'Pesquisa dispositivos por características (ex: RAM = 4GB, Camera = 12MP).'
   */
   try {
+    const idUsuario = req.session.uid;
+
     const { caracteristicas } = req.body as PesquisaDispositivoDTO;
 
     if (!caracteristicas || caracteristicas.length === 0) {
@@ -45,16 +44,18 @@ const pesquisa = async (req: Request, res: Response) => {
       });
     }
 
-    // separa texto_livre
-    const textoLivre = caracteristicas.find(c => c.tipo === "texto_livre")?.descricao;
-    const criteriosSemTextoLivre = caracteristicas.filter(c => c.tipo !== "texto_livre");
+    const textoLivre = caracteristicas.find(
+      (c) => c.tipo === "texto_livre"
+    )?.descricao;
+    const criteriosSemTextoLivre = caracteristicas.filter(
+      (c) => c.tipo !== "texto_livre"
+    );
 
     let criteriosDoGemini: CriterioPesquisa[] = [];
     if (textoLivre) {
       criteriosDoGemini = await GeminiService.extract(textoLivre);
     }
 
-    // junta e dá prioridade para os critérios manuais
     const criteriosMap = new Map<string, CriterioPesquisa>();
     for (const c of criteriosSemTextoLivre) {
       criteriosMap.set(c.tipo, c);
@@ -66,9 +67,8 @@ const pesquisa = async (req: Request, res: Response) => {
     }
     const unicos = Array.from(criteriosMap.values());
 
-    console.log(unicos)
-    // agora chama o serviço de matching
-    const dispositivos = await findMatchingDispositivos(unicos);
+    console.log(unicos);
+    const dispositivos = await findMatchingDispositivos(unicos, idUsuario);
 
     if (dispositivos.length === 0) {
       return res.status(StatusCodes.OK).json({

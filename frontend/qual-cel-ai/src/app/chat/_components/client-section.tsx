@@ -1,16 +1,6 @@
-/**
- * @component ClientSection
- * @description Componente principal e orquestrador da interface de recomendação de celulares.
- * É um componente stateful que gerencia todo o fluxo da conversa:
- * - Mantém o estado do histórico de mensagens (`messages`) e de erros (`error`).
- * - Lida com a submissão de filtros do usuário através da função `handleRecommend`.
- * - Renderiza condicionalmente os diferentes tipos de mensagem (usuário, carregamento, resultados, erro).
- * @returns {JSX.Element} A interface de chat completa, com a área de mensagens rolável e o console de busca fixo na parte inferior.
- */
-
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import type { CriterioPesquisa } from "@/types/phones";
 import { MessageBubble } from "./message-bubble";
 import { PhoneCardSkeleton } from "./phone-card-skeleton";
@@ -19,15 +9,22 @@ import { MessageResults } from "./message-results";
 import { ChatMsg } from "../_types/chat.types";
 import { useDispositivosContext } from "@/components/dispositivosProvider/dispositivosProvider";
 import { useIdGenerator } from "../_hooks/useIdGenerator";
+import { getHistorico } from "@/services/historico.service";
+import { mapDispositivoToPhoneItem } from "@/services/mappers/phone.mapper";
 
 export function ClientSection() {
   const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [error, setError] = useState<string | null>(null);
+  const [historicoCarregado, setHistoricoCarregado] = useState(false);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const { dispositivos, isLoading, isError, setCriterios } =
     useDispositivosContext();
-
   const generateId = useIdGenerator("msg");
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
 
   function summarizeFilters(criterios: CriterioPesquisa[]) {
     if (!criterios.length) return "Nenhum filtro selecionado";
@@ -48,15 +45,69 @@ export function ClientSection() {
       role: "user",
       criterios: newCriterios,
     };
-
-    setMessages((prev) => [
-      ...prev,
-      userMsg,
-      { id: generateId(), role: "assistant", type: "loading" },
-    ]);
+    setMessages((prev) => {
+      const newMsgs: ChatMsg[] = [
+        ...prev,
+        userMsg,
+        { id: generateId(), role: "assistant", type: "loading" },
+      ];
+      const historicoToSave = newMsgs.slice(-6);
+      sessionStorage.setItem("chatHistorico", JSON.stringify(historicoToSave));
+      return newMsgs;
+    });
   }
 
-  // Atualiza mensagens quando dispositivos ou erros mudam
+  useEffect(() => {
+    async function carregarHistorico() {
+      try {
+        const saved = sessionStorage.getItem("chatHistorico");
+        if (saved) {
+          setMessages(JSON.parse(saved));
+          return;
+        }
+
+        const response = await getHistorico();
+        if (response.data?.length) {
+          const historicoMsgs: ChatMsg[] = response.data
+            .slice(-3)
+            .map((item) => {
+              const userMsg: ChatMsg = {
+                id: generateId(),
+                role: "user",
+                criterios: item.criterios,
+              };
+
+              const assistantMsg: ChatMsg = {
+                id: generateId(),
+                role: "assistant",
+                type: "cards",
+                items: item.resultados.map((r) =>
+                  mapDispositivoToPhoneItem(r.dispositivo)
+                ),
+              };
+
+              return [userMsg, assistantMsg];
+            })
+            .flat();
+
+          setMessages(historicoMsgs);
+          sessionStorage.setItem(
+            "chatHistorico",
+            JSON.stringify(historicoMsgs)
+          );
+        }
+      } catch (err) {
+        console.error("Erro ao carregar histórico", err);
+      } finally {
+        setHistoricoCarregado(true);
+      }
+    }
+
+    if (!historicoCarregado) {
+      carregarHistorico();
+    }
+  }, [historicoCarregado, generateId]);
+
   useEffect(() => {
     if (isLoading) return;
 
@@ -87,10 +138,8 @@ export function ClientSection() {
 
   return (
     <div className="relative flex flex-col h-screen">
-      {/* Area de Mensagens Rolavel */}
-      <div className="flex-1 space-y-4 overflow-y-auto pb-28 pt-6">
-        <div className="max-w-4xl w-full mx-auto px-4 space-y-4">
-          {/* Mensagem inicial */}
+      <div className="flex-1 overflow-y-auto">
+        <div className="max-w-4xl w-full mx-auto px-4 py-6 space-y-4">
           {messages.length === 0 && (
             <MessageBubble align="left" title="Moto Match AI">
               <p>
@@ -100,7 +149,6 @@ export function ClientSection() {
             </MessageBubble>
           )}
 
-          {/* Historico de conversa */}
           {messages.map((m) => {
             if (m.role === "user") {
               return (
@@ -143,11 +191,11 @@ export function ClientSection() {
               <p className="text-sm text-destructive">{error}</p>
             </MessageBubble>
           )}
+          <div ref={messagesEndRef} />
         </div>
       </div>
 
-      {/* Console fixo na parte inferior */}
-      <div className="fixed bottom-0 left-0 right-0 ">
+      <div className="w-full">
         <div className="max-w-4xl mx-auto px-4 py-8 flex justify-center">
           <Console onSubmit={handleRecommend} />
         </div>
