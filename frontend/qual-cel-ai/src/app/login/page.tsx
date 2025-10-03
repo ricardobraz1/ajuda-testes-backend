@@ -63,13 +63,13 @@ export default function Login() {
 
         {error && (
           <div className="mb-4 w-full rounded-md bg-red-50 border border-red-300 p-3 text-sm text-red-700">
-            Username e/ou senha incorreta
+            Nome de usuário e/ou senha incorreta
           </div>
         )}
 
         <form className="flex flex-col gap-4" onSubmit={handleSubmit}>
           <div className="flex flex-col">
-            <Label htmlFor="username">Username</Label>
+            <Label htmlFor="username">Nome de usuário</Label>
             <Input
               id="username"
               value={credentials.username}
