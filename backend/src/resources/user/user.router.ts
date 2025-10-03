@@ -17,7 +17,7 @@ router.get("/", isAuth, hasRole(["0", "2"]), userController.index);
 router.post(
   "/",
   isAuth,
-  hasRole(["0"]),
+  hasRole(["0", "2"]),
   validate(usuarioCreateSchema),
   userController.create
 );

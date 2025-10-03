@@ -20,7 +20,7 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
-import { UserCadastroAdm } from "../../types/user";
+import { UserAuth, UserCadastroAdm } from "../../types/user";
 import { Input } from "@/components/ui/input";
 import { formatCelular } from "../../utils/masks";
 import { useRouter } from "next/navigation";
@@ -113,6 +113,21 @@ export default function UsersPage() {
     }
   };
 
+  // Funções de permissão
+  const canEdit = (currentUser: UserAuth | null, target: UserCadastroAdm) => {
+    if (!currentUser) return false;
+
+    if (currentUser.tipo === "0") return true; // Admin pode editar todos
+    if (currentUser.tipo === "2" && target.tipo === "1") return true; // Suporte só edita usuário comum
+
+    return false;
+  };
+
+  const canDelete = (currentUser: UserAuth | null) => {
+    if (!currentUser) return false;
+    return currentUser.tipo === "0"; // Só admin pode excluir
+  };
+
   // Loading global: espera o hook auth carregar
   if (authLoading) return <p>Carregando...</p>;
 
@@ -198,12 +213,17 @@ export default function UsersPage() {
                         : "Suporte"}
                     </TableCell>
                     <TableCell className="flex gap-2">
-                      <Button asChild variant="outline" size="icon">
-                        <Link href={`/users/editUser/${item.idUsuario}`}>
-                          <Pencil className="h-4 w-4" />
-                        </Link>
-                      </Button>
-                      {user?.tipo === "0" && (
+                      {/* Editar */}
+                      {canEdit(user, item) && (
+                        <Button asChild variant="outline" size="icon">
+                          <Link href={`/users/editUser/${item.idUsuario}`}>
+                            <Pencil className="h-4 w-4" />
+                          </Link>
+                        </Button>
+                      )}
+
+                      {/* Excluir */}
+                      {canDelete(user) && (
                         <Button
                           variant="destructive"
                           size="icon"
@@ -235,12 +255,14 @@ export default function UsersPage() {
                     : "Suporte"}
                 </span>
                 <div className="flex gap-2 mt-2">
-                  <Button asChild variant="outline" size="icon">
-                    <Link href={`/users/editUser/${item.idUsuario}`}>
-                      <Pencil className="h-4 w-4" />
-                    </Link>
-                  </Button>
-                  {user?.tipo === "0" && (
+                  {canEdit(user, item) && (
+                    <Button asChild variant="outline" size="icon">
+                      <Link href={`/users/editUser/${item.idUsuario}`}>
+                        <Pencil className="h-4 w-4" />
+                      </Link>
+                    </Button>
+                  )}
+                  {canDelete(user) && (
                     <Button
                       variant="destructive"
                       size="icon"

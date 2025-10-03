@@ -1,8 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { backApi } from "../../../services/api";
+import { backApi } from "@/services/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -26,7 +26,17 @@ export default function AddUserPage() {
   const [generalError, setGeneralError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
-  useProtectedRoute(["0", "2"]); // apenas admin e suporte podem acessar
+  // Regras de acesso
+  useProtectedRoute(["0", "2"]); // usuários "1" não podem acessar
+
+  useEffect(() => {
+    if (user) {
+      // Se for suporte, força tipo inicial = 1 e remove opções admin/suporte
+      if (user.tipo === "2") {
+        setTipo("1");
+      }
+    }
+  }, [user]);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -59,9 +69,8 @@ export default function AddUserPage() {
         setEmail("");
         setCelular("");
         setPassword("");
-        setTipo("1");
+        setTipo(user?.tipo === "2" ? "1" : "1"); // suporte só cria tipo 1
       }
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       const data = err.response?.data;
 
@@ -79,18 +88,11 @@ export default function AddUserPage() {
     }
   };
 
-  // Enquanto o auth está carregando, podemos mostrar "loading"
-  if (authLoading) {
-    return <div className="text-center py-6">Carregando...</div>;
-  }
+  if (authLoading) return <div className="text-center py-6">Carregando...</div>;
 
   return (
     <div className="container mx-auto px-4 py-6 max-w-5xl">
-      <h1
-        className="text-3xl font-bold mb-8 text-center
-                   bg-gradient-to-r from-orange-500 via-pink-500 to-blue-500
-                   bg-clip-text text-transparent"
-      >
+      <h1 className="text-3xl font-bold mb-8 text-center bg-gradient-to-r from-orange-500 via-pink-500 to-blue-500 bg-clip-text text-transparent">
         Cadastro de Usuário
       </h1>
 
@@ -110,7 +112,7 @@ export default function AddUserPage() {
         className="grid grid-cols-1 md:grid-cols-2 gap-6"
         onSubmit={handleSubmit}
       >
-        {/* Campos de input */}
+        {/* Nome */}
         <div className="flex flex-col">
           <Label htmlFor="nome" className="mb-2">
             Nome
@@ -126,6 +128,7 @@ export default function AddUserPage() {
           )}
         </div>
 
+        {/* Nascimento */}
         <div className="flex flex-col">
           <Label htmlFor="nascimento" className="mb-2">
             Data de Nascimento
@@ -142,6 +145,7 @@ export default function AddUserPage() {
           )}
         </div>
 
+        {/* Username */}
         <div className="flex flex-col">
           <Label htmlFor="username" className="mb-2">
             Username
@@ -157,6 +161,7 @@ export default function AddUserPage() {
           )}
         </div>
 
+        {/* Email */}
         <div className="flex flex-col">
           <Label htmlFor="email" className="mb-2">
             E-mail
@@ -173,6 +178,7 @@ export default function AddUserPage() {
           )}
         </div>
 
+        {/* Celular */}
         <div className="flex flex-col">
           <Label htmlFor="celular" className="mb-2">
             Celular
@@ -182,7 +188,6 @@ export default function AddUserPage() {
             type="tel"
             value={formatCelular(celular)}
             onChange={(e) => setCelular(e.target.value)}
-            placeholder="(99) 99999-9999"
             required
           />
           {errors.celular && (
@@ -190,6 +195,7 @@ export default function AddUserPage() {
           )}
         </div>
 
+        {/* Senha */}
         <div className="flex flex-col">
           <Label htmlFor="password" className="mb-2">
             Senha
@@ -206,10 +212,11 @@ export default function AddUserPage() {
           )}
         </div>
 
-        {/* Tipo do usuário */}
+        {/* Tipo */}
         <div className="flex flex-col mb-4">
           <Label className="mb-2">Tipo</Label>
           <div className="flex gap-6">
+            {/* Usuário sempre aparece */}
             <label className="flex items-center gap-2">
               <input
                 type="radio"
@@ -222,19 +229,22 @@ export default function AddUserPage() {
               Usuário
             </label>
 
-            <label className="flex items-center gap-2">
-              <input
-                type="radio"
-                name="tipo"
-                value="2"
-                checked={tipo === "2"}
-                onChange={() => setTipo("2")}
-                className="accent-blue-500"
-              />
-              Suporte
-            </label>
+            {/* Suporte só aparece para admin */}
+            {user?.tipo === "0" && (
+              <label className="flex items-center gap-2">
+                <input
+                  type="radio"
+                  name="tipo"
+                  value="2"
+                  checked={tipo === "2"}
+                  onChange={() => setTipo("2")}
+                  className="accent-blue-500"
+                />
+                Suporte
+              </label>
+            )}
 
-            {/* Só mostra se o usuário logado for admin */}
+            {/* Admin só aparece para admin */}
             {user?.tipo === "0" && (
               <label className="flex items-center gap-2">
                 <input
@@ -253,21 +263,13 @@ export default function AddUserPage() {
 
         {/* Botões */}
         <div className="md:col-span-2 flex justify-center gap-4 mt-4">
-          <Button
-            type="submit"
-            className="text-white font-semibold bg-gradient-to-r from-orange-500 via-pink-500 to-blue-500
-                       hover:scale-105 active:scale-95 transition-transform duration-200"
-            disabled={loading}
-          >
+          <Button type="submit" disabled={loading}>
             {loading ? "Cadastrando..." : "Confirmar cadastro"}
           </Button>
-
           <Button
             type="button"
             variant="outline"
             onClick={() => router.push("/users")}
-            className="text-gray-700 font-semibold border-gray-300 hover:bg-gray-100
-               transition-colors duration-200"
           >
             Voltar
           </Button>

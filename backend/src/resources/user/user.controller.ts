@@ -14,6 +14,7 @@ import {
   getUsuarioByEmail,
   getUsuarioByCelular,
   changePasswordUsuario,
+  getUsuarioById,
 } from "./user.service";
 import { StatusCodes, ReasonPhrases } from "http-status-codes";
 import { DefaultError } from "../error/erros";

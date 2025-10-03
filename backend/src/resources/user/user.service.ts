@@ -22,6 +22,12 @@ export const getUsuarioByCelular = async (
   return await prisma.usuario.findFirst({ where: { celular } });
 };
 
+export const getUsuarioById = async (
+  idUsuario: string
+): Promise<Usuario | null> => {
+  return await prisma.usuario.findFirst({ where: { idUsuario } });
+};
+
 export const getUsuarios = async (): Promise<Usuario[]> => {
   return await prisma.usuario.findMany();
 };
@@ -46,7 +52,19 @@ export const updateUsuario = async (
   idUsuario: string,
   user: UpdateUsuarioDTO
 ): Promise<Usuario | null> => {
-  return await prisma.usuario.update({ where: { idUsuario }, data: user });
+  const dataToUpdate: any = { ...user };
+
+  if (!user.password || user.password.trim() === "") {
+    delete dataToUpdate.password; // não altera senha
+  } else {
+    const salt = await genSalt(parseInt(process.env.ROUNDS_BCRYPT!));
+    dataToUpdate.password = await hash(user.password, salt);
+  }
+
+  return await prisma.usuario.update({
+    where: { idUsuario },
+    data: dataToUpdate,
+  });
 };
 
 export const deleteUsuario = async (idUsuario: string): Promise<boolean> => {

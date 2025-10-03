@@ -183,7 +183,7 @@ export default function Navbar() {
                         <span className="font-semibold">Gestão</span>
                         <ul className="ml-4 mt-2 flex flex-col gap-2">
                           <li>
-                            <Link href="/usuarios" className="text-black">
+                            <Link href="/users" className="text-black">
                               Usuários
                             </Link>
                           </li>
