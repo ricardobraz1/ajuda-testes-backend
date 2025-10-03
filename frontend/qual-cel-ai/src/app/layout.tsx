@@ -3,7 +3,7 @@ import { Roboto, Montserrat, Roboto_Mono } from "next/font/google";
 import "./globals.css";
 import { ReactQueryClientProvider } from "../components/ReactQueryClient/ReactQueryClient";
 import { DispositivosProvider } from "@/components/dispositivosProvider/dispositivosProvider";
-import Navbar from "@/components/Navbar/Navbar";
+import Navbar from "@/components/layout/Navbar";
 import { Toaster } from "sonner";
 
 const roboto = Roboto({

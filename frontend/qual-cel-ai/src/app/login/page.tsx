@@ -5,14 +5,16 @@ import { useRouter } from "next/navigation";
 import axios from "axios";
 import { backApi } from "../../services/api";
 import { UserLogin } from "../../types/user";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { useAuth } from "../../hooks/useAuth";
+import { PasswordInput } from "@/components/layout/passwords-input";
+import { Input } from "@/components/ui/input";
+
 export default function Login() {
   const router = useRouter();
-  const { refreshUser } = useAuth(); // hook para atualizar o estado do usuário
+  const { refreshUser } = useAuth();
 
   const [credentials, setCredentials] = useState<UserLogin>({
     username: "",
@@ -32,7 +34,7 @@ export default function Login() {
 
     try {
       const res = await backApi.post("/auth/login", credentials, {
-        withCredentials: true, // importante para cookies de sessão
+        withCredentials: true,
       });
 
       if (res.status === 200) {
@@ -53,11 +55,7 @@ export default function Login() {
   return (
     <div className="flex items-center justify-center min-h-[calc(100vh-64px)] bg-gray-50 p-4">
       <div className="w-full max-w-md rounded-lg bg-white p-6 shadow-md">
-        <h2
-          className="mb-6 text-center text-2xl font-bold 
-                     bg-gradient-to-r from-orange-500 via-pink-500 to-blue-500 
-                     bg-clip-text text-transparent"
-        >
+        <h2 className="mb-6 text-center text-2xl font-bold bg-gradient-to-r from-orange-500 via-pink-500 to-blue-500 bg-clip-text text-transparent">
           Login
         </h2>
 
@@ -81,21 +79,17 @@ export default function Login() {
 
           <div className="flex flex-col">
             <Label htmlFor="password">Senha</Label>
-            <Input
+            <PasswordInput
               id="password"
               value={credentials.password}
               onChange={handleChange}
-              type="password"
               required
             />
           </div>
 
           <Button
             type="submit"
-            className="mt-2 relative overflow-hidden rounded-lg text-white font-semibold
-                       bg-gradient-to-r from-orange-500 via-pink-500 to-blue-500
-                       bg-[length:200%_200%] animate-gradient-move
-                       transition-transform duration-200 hover:scale-105 active:scale-95"
+            className="mt-2 relative overflow-hidden rounded-lg text-white font-semibold bg-gradient-to-r from-orange-500 via-pink-500 to-blue-500 bg-[length:200%_200%] animate-gradient-move transition-transform duration-200 hover:scale-105 active:scale-95"
             disabled={loading}
           >
             {loading ? "Entrando..." : "Entrar"}

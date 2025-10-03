@@ -1,8 +1,8 @@
 "use client";
 
 import { PageStatusWrapper } from "@/components/dispositivo/pageStatus/PageStatusWrapper";
-import { DispositivoDetalhesView } from "./components/DispositivoDetalhesView";
-import { useDispositivoDetalhes } from "./hooks/useDispositivoDetalhes";
+import { DispositivoDetalhesView } from "./_components/DispositivoDetalhesView";
+import { useDispositivoDetalhes } from "./_hooks/useDispositivoDetalhes";
 
 /**
  * Componente principal da página de detalhes de um dispositivo (`/dispositivo/[id]`).

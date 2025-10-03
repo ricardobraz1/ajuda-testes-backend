@@ -16,9 +16,9 @@ import { MessageBubble } from "./message-bubble";
 import { PhoneCardSkeleton } from "./phone-card-skeleton";
 import { Console } from "./message-console";
 import { MessageResults } from "./message-results";
-import { ChatMsg } from "../types/chat.types";
+import { ChatMsg } from "../_types/chat.types";
 import { useDispositivosContext } from "@/components/dispositivosProvider/dispositivosProvider";
-import { useIdGenerator } from "../hooks/useIdGenerator";
+import { useIdGenerator } from "../_hooks/useIdGenerator";
 
 export function ClientSection() {
   const [messages, setMessages] = useState<ChatMsg[]>([]);
