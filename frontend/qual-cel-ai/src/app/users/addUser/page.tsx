@@ -71,6 +71,7 @@ export default function AddUserPage() {
         setPassword("");
         setTipo(user?.tipo === "2" ? "1" : "1"); // suporte só cria tipo 1
       }
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       const data = err.response?.data;
 

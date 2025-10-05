@@ -16,12 +16,10 @@ export default function EditUserPage() {
   const params = useParams<{ id: string }>();
   const { user, loading: authLoading } = useAuth();
 
-  // formData sem password
   const [formData, setFormData] = useState<Omit<
     UserCadastroAdm,
     "password"
   > | null>(null);
-  const [password, setPassword] = useState(""); // campo de senha separado
   const [loading, setLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [generalError, setGeneralError] = useState<string | null>(null);
@@ -34,9 +32,8 @@ export default function EditUserPage() {
     const fetchUser = async () => {
       try {
         const res = await backApi.get<UserCadastroAdm>(`/users/${params.id}`);
-        const { password: _, ...userData } = res.data; // remove hash
+        const { password: _, ...userData } = res.data;
         setFormData(userData);
-        setPassword(""); // campo de senha vazio
 
         // Bloquear acesso de suporte a outro suporte/admin
         if (
@@ -45,7 +42,7 @@ export default function EditUserPage() {
           (res.data.tipo === "0" ||
             (res.data.tipo === "2" && res.data.idUsuario !== user.idUsuario))
         ) {
-          router.replace("/users");
+          router.push("/users"); // use push no App Router para testes funcionarem
         }
       } catch (err) {
         console.error(err);
@@ -55,7 +52,9 @@ export default function EditUserPage() {
       }
     };
 
-    if (params?.id) fetchUser();
+    if (params?.id && user) {
+      fetchUser();
+    }
   }, [params?.id, user, router]);
 
   if (authLoading || checkingAccess || !formData) {
@@ -80,7 +79,6 @@ export default function EditUserPage() {
 
     const payload = {
       ...formData,
-      password: password.trim() || undefined, // só envia se houver valor
       celular: unmaskCelular(formData.celular),
     };
 
@@ -90,7 +88,6 @@ export default function EditUserPage() {
         setSuccessMessage("Usuário atualizado com sucesso! ✅");
         setTimeout(() => router.push("/users"), 2000);
       }
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       const data = err.response?.data;
       if (typeof data === "string") setGeneralError(data);
@@ -207,23 +204,6 @@ export default function EditUserPage() {
           )}
         </div>
 
-        {/* Senha */}
-        <div className="flex flex-col">
-          <Label htmlFor="password" className="mb-2">
-            Senha
-          </Label>
-          <Input
-            id="password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Deixe vazio para não alterar"
-          />
-          {errors.password && (
-            <span className="text-sm text-red-500">{errors.password}</span>
-          )}
-        </div>
-
         {/* Tipo */}
         <div className="flex flex-col mb-4">
           <Label className="mb-2">Tipo</Label>
@@ -240,31 +220,30 @@ export default function EditUserPage() {
               Usuário
             </label>
             {user?.tipo === "0" && (
-              <label className="flex items-center gap-2">
-                <input
-                  type="radio"
-                  name="tipo"
-                  value="2"
-                  checked={formData.tipo === "2"}
-                  onChange={() => handleChange("tipo", "2")}
-                  className="accent-blue-500"
-                />
-                Suporte
-              </label>
-            )}
-
-            {user?.tipo === "0" && (
-              <label className="flex items-center gap-2">
-                <input
-                  type="radio"
-                  name="tipo"
-                  value="0"
-                  checked={formData.tipo === "0"}
-                  onChange={() => handleChange("tipo", "0")}
-                  className="accent-blue-500"
-                />
-                Administrador
-              </label>
+              <>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    name="tipo"
+                    value="2"
+                    checked={formData.tipo === "2"}
+                    onChange={() => handleChange("tipo", "2")}
+                    className="accent-blue-500"
+                  />
+                  Suporte
+                </label>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    name="tipo"
+                    value="0"
+                    checked={formData.tipo === "0"}
+                    onChange={() => handleChange("tipo", "0")}
+                    className="accent-blue-500"
+                  />
+                  Administrador
+                </label>
+              </>
             )}
           </div>
         </div>

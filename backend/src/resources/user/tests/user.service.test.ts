@@ -103,6 +103,7 @@ describe("User Service", () => {
       email: mockUsers[0].email,
       celular: mockUsers[0].celular,
       tipo: mockUsers[0].tipo,
+      nascimento: mockUsers[0].nascimento,
     });
     expect(updated).not.toBeNull();
     expect(updated!.nome).toBe("Nome Alterado");

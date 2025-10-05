@@ -2,17 +2,24 @@
 export const formatCelular = (value: string) => {
   let cleaned = value.replace(/\D/g, "");
   if (cleaned.length > 11) cleaned = cleaned.slice(0, 11);
-  let masked = cleaned;
-  if (cleaned.length > 6) {
-    masked = `(${cleaned.slice(0, 2)}) ${cleaned.slice(2, 7)}-${cleaned.slice(
-      7
-    )}`;
-  } else if (cleaned.length > 2) {
-    masked = `(${cleaned.slice(0, 2)}) ${cleaned.slice(2)}`;
-  } else if (cleaned.length > 0) {
-    masked = `(${cleaned}`;
+
+  if (cleaned.length === 0) return "";
+
+  if (cleaned.length <= 2) {
+    return `(${cleaned}`;
   }
-  return masked;
+
+  if (cleaned.length <= 6) {
+    return `(${cleaned.slice(0, 2)}) ${cleaned.slice(2)}`;
+  }
+
+  if (cleaned.length <= 10) {
+    return `(${cleaned.slice(0, 2)}) ${cleaned.slice(2, 6)}-${cleaned.slice(
+      6
+    )}`;
+  }
+
+  return `(${cleaned.slice(0, 2)}) ${cleaned.slice(2, 7)}-${cleaned.slice(7)}`;
 };
 
 export const unmaskCelular = (value: string): string => {

@@ -1,10 +1,12 @@
 import { NextFunction, Request, Response } from "express";
-import { ReasonPhrases, StatusCodes } from "http-status-codes";
+import { StatusCodes } from "http-status-codes";
 
 export const isAuth = (req: Request, res: Response, next: NextFunction) => {
-  if (req.session.uid) {
-    next();
-  } else {
-    res.status(StatusCodes.UNAUTHORIZED).send(ReasonPhrases.UNAUTHORIZED);
+  if (req.session && req.session.uid) {
+    return next();
   }
+
+  return res.status(StatusCodes.UNAUTHORIZED).json({
+    message: "Unauthorized",
+  });
 };

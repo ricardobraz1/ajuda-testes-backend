@@ -48,11 +48,13 @@ export const usuarioCreateSchema = Joi.object().keys({
     }),
   password: Joi.string()
     .trim() //.pattern(passwordRegex)
+    .min(5)
     .required()
     .messages({
       // "string.pattern.base":
       //   "A senha deve ter pelo menos 8 caracteres, incluindo 1 maiúscula, 1 minúscula, 1 número e 1 caractere especial.",
       "string.empty": "Senha é obrigatória",
+      "string.min": "Senha no mínimo 5 caracteres",
     }),
   tipo: Joi.string().trim().valid("0", "1", "2").required(),
 });
@@ -99,14 +101,6 @@ export const usuarioUpdateSchema = Joi.object().keys({
     .messages({
       "string.pattern.base": "Celular deve ter entre 11 e 15 números",
       "string.empty": "Celular é obrigatório",
-    }),
-  password: Joi.string()
-    .trim() //.pattern(passwordRegex)
-    .allow("")
-    .messages({
-      // "string.pattern.base":
-      //   "A senha deve ter pelo menos 8 caracteres, incluindo 1 maiúscula, 1 minúscula, 1 número e 1 caractere especial.",
-      "string.empty": "Senha é obrigatória",
     }),
   tipo: Joi.string().valid("0", "1", "2").required(),
 });

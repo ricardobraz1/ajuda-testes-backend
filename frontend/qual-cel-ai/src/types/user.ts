@@ -25,6 +25,6 @@ export interface UserCadastroAdm {
   username: string;
   email: string;
   celular: string;
-  password?: string;
+  password: string;
   tipo: string;
 }

@@ -54,12 +54,8 @@ export const updateUsuario = async (
 ): Promise<Usuario | null> => {
   const dataToUpdate: any = { ...user };
 
-  if (!user.password || user.password.trim() === "") {
-    delete dataToUpdate.password; // não altera senha
-  } else {
-    const salt = await genSalt(parseInt(process.env.ROUNDS_BCRYPT!));
-    dataToUpdate.password = await hash(user.password, salt);
-  }
+  // garante que password nunca seja atualizado
+  delete dataToUpdate.password;
 
   return await prisma.usuario.update({
     where: { idUsuario },
