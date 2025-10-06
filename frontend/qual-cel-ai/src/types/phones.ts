@@ -52,3 +52,24 @@ export interface CriterioPesquisa {
   tipo: string;
   descricao: string;
 }
+
+
+
+// tipos para o hook dispositivo
+export interface DevicePhoto {
+  title: string;
+  src: string;
+}
+
+export interface DeviceCaracteristica {
+  tipo: string;
+  descricao: string;
+}
+
+export interface Device {
+  id: string;
+  fabricante: string;
+  modelo: string;
+  photos: DevicePhoto[];
+  caracteristicas: DeviceCaracteristica[];
+}

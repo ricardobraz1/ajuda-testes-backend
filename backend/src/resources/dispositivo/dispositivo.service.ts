@@ -508,7 +508,7 @@ export class GeminiService {
       - Se o valor não estiver nos mapeamentos, normalize para o mais parecido. Exemplo: “tela gigante” → “6.8”.
       - Se o usuário citar nomes técnicos (ex.: processador Snapdragon), retorne exatamente o texto citado.
       - Só use os tipos da lista; se não encontrar correspondência, ignore a informação.  
-      - Se nada for encontrado, retorne [].
+      - Se nada for encontrado, retorne pelo menos uma caracteristica mais proxima do que o usuario pedir.
 
       Conversão de descrições vagas para valores (usar exatamente como abaixo):
 
