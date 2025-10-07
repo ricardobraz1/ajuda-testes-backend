@@ -1,129 +1,98 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
-import { Device } from '../types/phones';
-import {
-  listarDispositivos,
-  criarDispositivo,
-  atualizarDispositivo,
-  excluirDispositivo,
-  obterDispositivo,
-} from "@/services/phone.service";
+import { useCallback } from "react";
+import { useDispositivosContext } from "@/components/dispositivosProvider/dispositivosProvider";
+import type { PhoneItem } from "@/types/phones";
 
-interface UseDeviceResult {
-  devices: Device[];
-  selected?: Device | null;
-  loading: boolean;
-  error?: string | null;
-  refresh: () => Promise<void>;
-  select: (device: Device | null) => void;
-  create: (data: Omit<Device, "id">) => Promise<void>;
-  update: (id: string, data: Omit<Device, "id">) => Promise<void>;
-  remove: (id: string) => Promise<void>;
-  getById: (id: string) => Promise<void>;
-}
+export function useDevice() {
+  const {
+    dispositivos,
+    dispositivosPesquisa,
+    isLoading,
+    isLoadingPesquisa,
+    isError,
+    criterios,
+    dispositivoDetalhado,
+    setCriterios,
+    refetchLista,
+    refetchPesquisa,
+    criar,
+    atualizar,
+    excluir,
+    obterDispositivoDetalhado,
+  } = useDispositivosContext();
 
-/**
- * Hook centralizado para gerenciar o CRUD de dispositivos.
- */
-export function useDevice(): UseDeviceResult {
-  const [devices, setDevices] = useState<Device[]>([]);
-  const [selected, setSelected] = useState<Device | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const loading = isLoading || isLoadingPesquisa;
 
-  const refresh = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await listarDispositivos();
-      setDevices(data);
-    } catch (err) {
-      console.error("Erro ao listar dispositivos:", err);
-      setError("Erro ao carregar dispositivos.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  // Busca um dispositivo pelo ID (verifica ambas as listas)
+  const getById = useCallback(
+    (id: string): PhoneItem | undefined =>
+      dispositivosPesquisa.find((d) => d.id === id) ||
+      dispositivos.find((d) => d.id === id),
+    [dispositivos, dispositivosPesquisa]
+  );
 
-  const getById = useCallback(async (id: string) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const data = await obterDispositivo(id);
-      setSelected(data);
-    } catch (err) {
-      console.error("Erro ao obter dispositivo:", err);
-      setError("Erro ao buscar dispositivo.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  // Atualizações de lista/pesquisa com proteção contra chamadas simultâneas
+  const refreshLista = useCallback(() => {
+    if (!loading) refetchLista();
+  }, [refetchLista, loading]);
 
-  const create = useCallback(async (data: Omit<Device, "id">) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const novo = await criarDispositivo(data);
-      setDevices(prev => [...prev, novo]);
-    } catch (err) {
-      console.error("Erro ao criar dispositivo:", err);
-      setError("Erro ao criar dispositivo.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  const refreshPesquisa = useCallback(() => {
+    if (!loading) refetchPesquisa();
+  }, [refetchPesquisa, loading]);
 
-  const update = useCallback(async (id: string, data: Omit<Device, "id">) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const atualizado = await atualizarDispositivo(id, data);
-      setDevices(prev =>
-        prev.map(d => (d.id === id ? atualizado : d))
-      );
-      setSelected(atualizado);
-    } catch (err) {
-      console.error("Erro ao atualizar dispositivo:", err);
-      setError("Erro ao atualizar dispositivo.");
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  // Helpers de CRUD (mantém semântica uniforme)
+  const create = useCallback(
+    async (payload: Omit<PhoneItem, "id">) => {
+      return await criar(payload);
+    },
+    [criar]
+  );
 
-  const remove = useCallback(async (id: string) => {
-    setLoading(true);
-    setError(null);
-    try {
-      await excluirDispositivo(id);
-      setDevices(prev => prev.filter(d => d.id !== id));
-      if (selected?.id === id) setSelected(null);
-    } catch (err) {
-      console.error("Erro ao excluir dispositivo:", err);
-      setError("Erro ao excluir dispositivo.");
-    } finally {
-      setLoading(false);
-    }
-  }, [selected]);
+  const update = useCallback(
+    async (id: string, payload: Omit<PhoneItem, "id">) => {
+      return await atualizar(id, payload);
+    },
+    [atualizar]
+  );
 
-  const select = useCallback((device: Device | null) => {
-    setSelected(device);
-  }, []);
+  const remove = useCallback(
+    async (id: string) => {
+      await excluir(id);
+    },
+    [excluir]
+  );
 
-  useEffect(() => {
-    refresh();
-  }, [refresh]);
+  const fetchDetail = useCallback(
+    async (id: string) => {
+      await obterDispositivoDetalhado(id);
+    },
+    [obterDispositivoDetalhado]
+  );
 
   return {
-    devices,
-    selected,
+    // Dados
+    dispositivos,
+    dispositivosPesquisa,
+    criterios,
+    dispositivoDetalhado,
+
+    // Status
     loading,
-    error,
-    refresh,
-    select,
+    error: isError ? "Erro ao carregar dispositivos." : null,
+
+    // Ações
+    refreshLista,
+    refreshPesquisa,
+    getById,
+
+    // CRUD
     create,
     update,
     remove,
-    getById,
+
+    // Pesquisa e detalhe
+    setCriterios,
+    fetchDetail,
   };
 }

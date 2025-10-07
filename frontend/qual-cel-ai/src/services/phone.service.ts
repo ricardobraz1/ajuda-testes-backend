@@ -3,7 +3,6 @@ import type {
   BackendDispositivo,
   PhoneItem,
   CriterioPesquisa,
-  Device
 } from "@/types/phones";
 import { mapDispositivoToPhoneItem } from "./mappers/phone.mapper";
 
@@ -13,9 +12,7 @@ import { mapDispositivoToPhoneItem } from "./mappers/phone.mapper";
 export async function pesquisarDispositivos(
   criterios: CriterioPesquisa[]
 ): Promise<PhoneItem[]> {
-  const payload = {
-    caracteristicas: criterios,
-  };
+  const payload = { caracteristicas: criterios };
 
   try {
     console.log("Enviando para o backend:", JSON.stringify(payload, null, 2));
@@ -24,9 +21,7 @@ export async function pesquisarDispositivos(
       payload
     );
 
-    if (!response.data) {
-      return [];
-    }
+    if (!response.data) return [];
 
     return response.data.map(mapDispositivoToPhoneItem);
   } catch (error) {
@@ -38,27 +33,30 @@ export async function pesquisarDispositivos(
 /**
  * Lista todos os dispositivos.
  */
-export async function listarDispositivos(): Promise<Device[]> {
-  const { data } = await backApi.get<Device[]>("/dispositivos");
-  return data;
+export async function listarDispositivos(): Promise<PhoneItem[]> {
+  const { data } = await backApi.get<BackendDispositivo[]>("/dispositivos");
+  return data.map(mapDispositivoToPhoneItem);
 }
 
 /**
  * Busca um dispositivo específico por ID.
  */
-export async function obterDispositivo(id: string): Promise<Device> {
-  const { data } = await backApi.get<Device>(`/dispositivos/${id}`);
-  return data;
+export async function obterDispositivo(id: string): Promise<PhoneItem> {
+  const { data } = await backApi.get<BackendDispositivo>(`/dispositivos/${id}`);
+  return mapDispositivoToPhoneItem(data);
 }
 
 /**
  * Cria um novo dispositivo.
  */
 export async function criarDispositivo(
-  payload: Omit<Device, "id">
-): Promise<Device> {
-  const { data } = await backApi.post<Device>("/dispositivos", payload);
-  return data;
+  payload: Omit<PhoneItem, "id">
+): Promise<PhoneItem> {
+  const { data } = await backApi.post<BackendDispositivo>(
+    "/dispositivos",
+    payload
+  );
+  return mapDispositivoToPhoneItem(data);
 }
 
 /**
@@ -66,10 +64,13 @@ export async function criarDispositivo(
  */
 export async function atualizarDispositivo(
   id: string,
-  payload: Omit<Device, "id">
-): Promise<Device> {
-  const { data } = await backApi.put<Device>(`/dispositivos/${id}`, payload);
-  return data;
+  payload: Omit<PhoneItem, "id">
+): Promise<PhoneItem> {
+  const { data } = await backApi.put<BackendDispositivo>(
+    `/dispositivos/${id}`,
+    payload
+  );
+  return mapDispositivoToPhoneItem(data);
 }
 
 /**

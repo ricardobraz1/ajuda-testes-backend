@@ -1,36 +1,32 @@
-/**
- * @component ClientSection
- * @description Componente principal e orquestrador da interface de recomendação de celulares.
- * É um componente stateful que gerencia todo o fluxo da conversa:
- * - Mantém o estado do histórico de mensagens (`messages`) e de erros (`error`).
- * - Lida com a submissão de filtros do usuário através da função `handleRecommend`.
- * - Renderiza condicionalmente os diferentes tipos de mensagem (usuário, carregamento, resultados, erro).
- * @returns {JSX.Element} A interface de chat completa, com a área de mensagens rolável e o console de busca fixo na parte inferior.
- */
-
 "use client";
 
+/**
+ * @component ClientSection
+ * @description
+ * Orquestra a interface de recomendação de celulares.
+ * Gerencia o histórico da conversa e consome o contexto `useDevice`,
+ * enquanto o componente `Console` cuida do input e do disparo da busca.
+ */
+
 import { useState, useEffect } from "react";
-import type { CriterioPesquisa } from "@/types/phones";
 import { MessageBubble } from "./message-bubble";
 import { PhoneCardSkeleton } from "./phone-card-skeleton";
 import { Console } from "./message-console";
 import { MessageResults } from "./message-results";
 import { ChatMsg } from "../_types/chat.types";
-import { useDispositivosContext } from "@/components/dispositivosProvider/dispositivosProvider";
+import { useDevice } from "@/hooks/useDevice";
 import { useIdGenerator } from "../_hooks/useIdGenerator";
 
 export function ClientSection() {
   const [messages, setMessages] = useState<ChatMsg[]>([]);
   const [error, setError] = useState<string | null>(null);
-
-  const { dispositivos, isLoading, isError, setCriterios } =
-    useDispositivosContext();
-
   const generateId = useIdGenerator("msg");
 
-  function summarizeFilters(criterios: CriterioPesquisa[]) {
-    if (!criterios.length) return "Nenhum filtro selecionado";
+  const { dispositivosPesquisa, loading, error: deviceError, criterios } = useDevice();
+
+  // Monta o resumo dos filtros
+  function summarizeFilters() {
+    if (!criterios?.length) return "Nenhum filtro selecionado";
     return criterios
       .map(
         (c) =>
@@ -39,26 +35,28 @@ export function ClientSection() {
       .join(" • ");
   }
 
-  function handleRecommend(newCriterios: CriterioPesquisa[]) {
-    setError(null);
-    setCriterios(newCriterios);
-
-    const userMsg: ChatMsg = {
-      id: generateId(),
-      role: "user",
-      criterios: newCriterios,
-    };
+  // Observa mudanças nos critérios → adiciona mensagem de usuário
+  useEffect(() => {
+    if (!criterios?.length) return;
 
     setMessages((prev) => [
       ...prev,
-      userMsg,
-      { id: generateId(), role: "assistant", type: "loading" },
+      {
+        id: generateId(),
+        role: "user",
+        criterios,
+      },
+      {
+        id: generateId(),
+        role: "assistant",
+        type: "loading",
+      },
     ]);
-  }
+  }, [criterios, generateId]);
 
-  // Atualiza mensagens quando dispositivos ou erros mudam
+  // Atualiza mensagens quando dispositivos ou erro mudam
   useEffect(() => {
-    if (isLoading) return;
+    if (loading) return;
 
     setMessages((prev) => {
       const newMsgs = [...prev];
@@ -66,28 +64,28 @@ export function ClientSection() {
         (m) => m.role === "assistant" && m.type === "loading"
       );
 
-      if (isError) {
-        setError("Ocorreu um erro ao buscar dispositivos.");
+      if (deviceError) {
+        setError(deviceError);
         return newMsgs.filter(
           (m) => !(m.role === "assistant" && m.type === "loading")
         );
       }
 
-      if (dispositivos.length && idx !== -1) {
+      if (dispositivosPesquisa.length && idx !== -1) {
         newMsgs[idx] = {
           id: generateId(),
           role: "assistant",
           type: "cards",
-          items: dispositivos,
+          items: dispositivosPesquisa,
         };
       }
+
       return newMsgs;
     });
-  }, [dispositivos, isLoading, isError, generateId]);
+  }, [dispositivosPesquisa, loading, deviceError, generateId]);
 
   return (
     <div className="relative flex flex-col h-screen">
-      {/* Area de Mensagens Rolavel */}
       <div className="flex-1 space-y-4 overflow-y-auto pb-28 pt-6">
         <div className="max-w-4xl w-full mx-auto px-4 space-y-4">
           {/* Mensagem inicial */}
@@ -100,17 +98,18 @@ export function ClientSection() {
             </MessageBubble>
           )}
 
-          {/* Historico de conversa */}
+          {/* Histórico */}
           {messages.map((m) => {
             if (m.role === "user") {
               return (
                 <MessageBubble key={m.id} align="right" title="Seus critérios">
                   <p className="text-sm font-semibold opacity-90">
-                    {summarizeFilters(m.criterios)}
+                    {summarizeFilters()}
                   </p>
                 </MessageBubble>
               );
             }
+
             if (m.type === "loading") {
               return (
                 <MessageBubble
@@ -126,6 +125,7 @@ export function ClientSection() {
                 </MessageBubble>
               );
             }
+
             if (m.type === "cards") {
               return (
                 <MessageBubble
@@ -137,7 +137,10 @@ export function ClientSection() {
                 </MessageBubble>
               );
             }
+
+            return null;
           })}
+
           {error && (
             <MessageBubble align="left" title="Ocorreu um erro">
               <p className="text-sm text-destructive">{error}</p>
@@ -146,10 +149,10 @@ export function ClientSection() {
         </div>
       </div>
 
-      {/* Console fixo na parte inferior */}
-      <div className="fixed bottom-0 left-0 right-0 ">
+      {/* Console fixo inferior */}
+      <div className="fixed bottom-0 left-0 right-0">
         <div className="max-w-4xl mx-auto px-4 py-8 flex justify-center">
-          <Console onSubmit={handleRecommend} />
+          <Console />
         </div>
       </div>
     </div>

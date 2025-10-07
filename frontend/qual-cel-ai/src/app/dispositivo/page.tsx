@@ -4,51 +4,59 @@ import { useState } from "react";
 import { useDevice } from "@/hooks/useDevice";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { DeviceList } from "../../components/dispositivo/management/DeviceList";
-import { DeleteConfirmModal } from "../../components/dispositivo/management/DeleteConfirmModal";
-import { DeviceFormData } from "../../components/dispositivo/management/DeviceForm";
-import { DeviceModal } from "../../components/dispositivo/management/DeviceModal";
+import { DeviceList } from "@/components/dispositivo/management/DeviceList";
+import { DeleteConfirmModal } from "@/components/dispositivo/management/DeleteConfirmModal";
+import { DeviceModal } from "@/components/dispositivo/management/DeviceModal";
+import type { PhoneItem } from "@/types/phones";
 
 export default function DevicesPage() {
-  const { devices, selected, loading, error, create, update, remove, select } = useDevice();
+  const { devices, loading, error, create, update, remove, getById, refresh } =
+    useDevice();
 
   const [modalOpen, setModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
+  const [selected, setSelected] = useState<PhoneItem | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const closeModals = () => {
+    setModalOpen(false);
+    setDeleteModalOpen(false);
+    setSelected(null);
+  };
+
   const handleCreate = () => {
-    select(null);
+    setSelected(null);
     setModalOpen(true);
   };
 
-  // Ao clicar em editar, pegamos o device completo pelo ID
   const handleEdit = (id: string) => {
-    const device = devices.find((d) => d.id === id);
-    if (!device) return;
-    select(device);
-    setModalOpen(true);
+    const device = getById(id);
+    if (device) {
+      setSelected(device);
+      setModalOpen(true);
+    }
   };
 
-  // Mesmo raciocínio para exclusão
   const handleDeleteRequest = (id: string) => {
-    const device = devices.find((d) => d.id === id);
-    if (!device) return;
-    select(device);
-    setDeleteModalOpen(true);
+    const device = getById(id);
+    if (device) {
+      setSelected(device);
+      setDeleteModalOpen(true);
+    }
   };
 
-  const handleSubmit = async (data: DeviceFormData) => {
+  const handleSubmit = async (data: Omit<PhoneItem, "id">) => {
     setIsSubmitting(true);
     try {
-      if (selected && selected.id) {
+      if (selected?.id) {
         await update(selected.id, data);
         toast.success("Dispositivo atualizado com sucesso!");
       } else {
         await create(data);
         toast.success("Dispositivo criado com sucesso!");
       }
-      setModalOpen(false);
-      select(null);
+      closeModals();
+      await refresh();
     } catch {
       toast.error("Erro ao salvar dispositivo.");
     } finally {
@@ -66,8 +74,8 @@ export default function DevicesPage() {
       toast.error("Erro ao excluir dispositivo.");
     } finally {
       setIsSubmitting(false);
-      setDeleteModalOpen(false);
-      select(null);
+      closeModals();
+      await refresh();
     }
   };
 
@@ -83,21 +91,15 @@ export default function DevicesPage() {
     return (
       <div className="flex flex-col items-center justify-center h-[80vh] space-y-4">
         <p className="text-destructive">{error}</p>
-        <Button onClick={() => location.reload()}>Recarregar</Button>
+        <Button onClick={refresh}>Recarregar</Button>
       </div>
     );
   }
 
   return (
-    <div className="container mx-auto py-10 space-y-8">
+    <div className="container mx-auto px-6 md:px-10 lg:px-16 py-10 space-y-8">
       <DeviceList
-        devices={devices.map((d) => ({
-          id: d.id ?? "",
-          fabricante: d.fabricante,
-          modelo: d.modelo,
-          photosCount: d.photos.length,
-          caracteristicasCount: d.caracteristicas.length,
-        }))}
+        devices={devices}
         onEdit={handleEdit}
         onDelete={handleDeleteRequest}
         onCreate={handleCreate}
@@ -105,15 +107,15 @@ export default function DevicesPage() {
 
       <DeviceModal
         open={modalOpen}
-        onClose={() => setModalOpen(false)}
+        onClose={closeModals}
         onSubmit={handleSubmit}
-        initialData={selected || undefined}
+        initialData={selected ?? undefined}
         isSubmitting={isSubmitting}
       />
 
       <DeleteConfirmModal
         open={deleteModalOpen}
-        onCancel={() => setDeleteModalOpen(false)}
+        onCancel={closeModals}
         onConfirm={handleConfirmDelete}
         isLoading={isSubmitting}
       />

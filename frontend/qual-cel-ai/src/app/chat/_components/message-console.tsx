@@ -1,13 +1,3 @@
-/**
- * @component QualCelConsole
- * @description Um formulário interativo que funciona como o console de entrada do usuário.
- * Renderiza uma série de seletores (dropdowns) e um campo de texto para que o usuário possa escolher
- * e descrever critérios de filtragem para a busca de smartphones.
- * @param {object} props - As propriedades do componente.
- * @param {(criterios: CriterioPesquisa[]) => void} props.onSubmit - Função de callback executada quando o formulário é enviado.
- * @returns {JSX.Element} Um elemento de formulário estilizado como uma barra de input.
- */
-
 "use client";
 
 import { useState, useEffect, useRef } from "react";
@@ -20,13 +10,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { CriterioPesquisa } from "@/types/phones";
 import { SendHorizonal, AlertCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-
-type Props = {
-  onSubmit: (criterios: CriterioPesquisa[]) => void;
-};
+import type { CriterioPesquisa } from "@/types/phones";
+import { useDevice } from "@/hooks/useDevice"; // integração com contexto
 
 const filterMappings = {
   ram: [
@@ -90,14 +77,15 @@ const tooltips: Record<string, Record<string, string>> = {
   },
 };
 
-export function Console({ onSubmit }: Props) {
+export function Console() {
+  const { setCriterios, refreshPesquisa } = useDevice(); // usa o contexto
   const [expanded, setExpanded] = useState(false);
   const [showExplosion, setShowExplosion] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const [textAreaValue, setTextAreaValue] = useState("");
   const MAX_CHARS = 300;
 
-  const [criterios, setCriterios] = useState<Record<string, string>>({
+  const [criterios, setCriteriosLocal] = useState<Record<string, string>>({
     ram: "",
     rom: "",
     battery: "",
@@ -117,19 +105,18 @@ export function Console({ onSubmit }: Props) {
     tipo: keyof typeof filterMappings,
     valor: string
   ) {
-    setCriterios((prev) => ({ ...prev, [tipo]: valor }));
+    setCriteriosLocal((prev) => ({ ...prev, [tipo]: valor }));
   }
 
   async function handleSend(e: React.FormEvent) {
-    e.stopPropagation();
     e.preventDefault();
+    e.stopPropagation();
 
     const criteriosParaApi: CriterioPesquisa[] = Object.entries(criterios)
       .filter(([, valor]) => valor)
       .map(([tipo, valor]) => ({ tipo, descricao: valor }));
 
     const textoLivre = textAreaValue.trim();
-    
     if (textoLivre) {
       criteriosParaApi.push({
         tipo: "texto_livre",
@@ -142,12 +129,9 @@ export function Console({ onSubmit }: Props) {
       return;
     }
 
-    try {
-      onSubmit(criteriosParaApi);
-    } catch (err) {
-      console.error("Erro ao enviar critérios:", err);
-      alert("Erro ao enviar critérios. Tente novamente.");
-    }
+    // Atualiza o contexto global e dispara a pesquisa
+    setCriterios(criteriosParaApi);
+    await refreshPesquisa();
   }
 
   useEffect(() => {
@@ -188,7 +172,6 @@ export function Console({ onSubmit }: Props) {
         </div>
       )}
 
-      {/* Gradiente explosivo da animacao de transicao */}
       <AnimatePresence>
         {showExplosion && (
           <motion.div
@@ -198,12 +181,10 @@ export function Console({ onSubmit }: Props) {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.6, ease: "easeOut" }}
             onAnimationComplete={() => setShowExplosion(false)}
-            style={{ transformOrigin: "center" }}
           />
         )}
       </AnimatePresence>
 
-      {/* Conteúdo quando expandido */}
       <AnimatePresence>
         {isOpen && (
           <motion.div
@@ -215,35 +196,29 @@ export function Console({ onSubmit }: Props) {
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.4 }}
           >
-            {/* Container superior Textarea com contador */}
+            {/* Textarea */}
             <div className="w-full relative">
               <Textarea
                 placeholder="Descreva seu celular ideal..."
-                className="resize-none border-0 focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none h-[40px] py-2 pr-14 break-all whitespace-pre-wrap"
+                className="resize-none border-0 focus-visible:ring-0 focus-visible:ring-offset-0 shadow-none h-[40px] py-2 pr-14"
                 value={textAreaValue}
                 onChange={(e) => setTextAreaValue(e.target.value)}
                 maxLength={MAX_CHARS}
               />
-              {/* Contador de caracteres */}
               <div className="absolute bottom-2 right-2 text-xs text-gray-400">
                 {textAreaValue.length}/{MAX_CHARS}
               </div>
             </div>
 
-            {/* Container inferior Selects e Botao */}
+            {/* Filtros */}
             <div className="flex items-center gap-2 rounded-xl">
-              {/* Selects */}
               <div className="flex flex-1 gap-2">
-                {(
-                  Object.keys(filterMappings) as (keyof typeof filterMappings)[]
-                ).map((tipo) => (
+                {(Object.keys(filterMappings) as (keyof typeof filterMappings)[]).map((tipo) => (
                   <div key={tipo} className="relative flex-1 min-w-[100px]">
                     <Select
                       value={criterios[tipo] || ""}
                       onValueChange={(v) => handleSelectChange(tipo, v)}
-                      onOpenChange={(isOpen) =>
-                        setOpenSelect(isOpen ? tipo : null)
-                      }
+                      onOpenChange={(isOpen) => setOpenSelect(isOpen ? tipo : null)}
                     >
                       <SelectTrigger className="w-full px-2">
                         <SelectValue placeholder={placeholderMap[tipo]} />
@@ -254,14 +229,8 @@ export function Console({ onSubmit }: Props) {
                             key={option.value}
                             value={option.value}
                             onMouseEnter={(e) => {
-                              const rect = (
-                                e.currentTarget as HTMLElement
-                              ).getBoundingClientRect();
-                              setHoveredOption({
-                                tipo,
-                                value: option.value,
-                                rect,
-                              });
+                              const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
+                              setHoveredOption({ tipo, value: option.value, rect });
                             }}
                             onMouseLeave={() => setHoveredOption(null)}
                           >
@@ -274,7 +243,6 @@ export function Console({ onSubmit }: Props) {
                 ))}
               </div>
 
-              {/* Botão de envio */}
               <Button
                 type="submit"
                 size="icon"
@@ -290,7 +258,6 @@ export function Console({ onSubmit }: Props) {
         )}
       </AnimatePresence>
 
-      {/* Tooltip */}
       <AnimatePresence>
         {hoveredOption && openSelect === hoveredOption.tipo && (
           <motion.div
