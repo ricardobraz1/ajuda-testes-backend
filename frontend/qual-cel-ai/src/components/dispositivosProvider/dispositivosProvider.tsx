@@ -1,6 +1,7 @@
+// file: components/dispositivosProvider/dispositivosProvider.tsx
 "use client";
 
-import { createContext, useContext, ReactNode, useState, useEffect } from "react";
+import { createContext, useContext, ReactNode, useState, useEffect, useRef, useCallback } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   listarDispositivos,
@@ -17,6 +18,7 @@ type DispositivosContextType = {
   dispositivosPesquisa: PhoneItem[];
   isLoading: boolean;
   isLoadingPesquisa: boolean;
+  isLoadingDetalhe: boolean;
   isError: boolean;
   criterios: CriterioPesquisa[];
   dispositivoDetalhado: PhoneItem | null;
@@ -26,7 +28,7 @@ type DispositivosContextType = {
   criar: (payload: Omit<PhoneItem, "id">) => Promise<PhoneItem>;
   atualizar: (id: string, payload: Omit<PhoneItem, "id">) => Promise<PhoneItem>;
   excluir: (id: string) => Promise<void>;
-  obterDispositivoDetalhado: (id: string) => Promise<void>;
+  obterDispositivoDetalhado: (id: string) => Promise<PhoneItem | null>;
 };
 
 const STORAGE_KEY = "criteriosDispositivos";
@@ -34,17 +36,30 @@ const DispositivosContext = createContext<DispositivosContextType>({} as Disposi
 
 export function DispositivosProvider({ children }: { children: ReactNode }) {
   const [criterios, setCriterios] = useState<CriterioPesquisa[]>([]);
-  const [dispositivoDetalhado, setDispositivoDetalhado] = useState<PhoneItem | null>(null); 
+  const [dispositivoDetalhado, setDispositivoDetalhado] = useState<PhoneItem | null>(null);
+  const [isLoadingDetalhe, setIsLoadingDetalhe] = useState(false);
   const queryClient = useQueryClient();
 
-  // Carrega e salva critérios no sessionStorage
+  // referencia para evitar race conditions
+  const lastRequestedIdRef = useRef<string | null>(null);
+
+  // Carrega e salva critérios no sessionStorage (com try/catch)
   useEffect(() => {
-    const saved = sessionStorage.getItem(STORAGE_KEY);
-    if (saved) setCriterios(JSON.parse(saved));
+    try {
+      const saved = sessionStorage.getItem(STORAGE_KEY);
+      if (saved) setCriterios(JSON.parse(saved));
+    } catch (err) {
+      console.error("Falha ao recuperar critérios do sessionStorage:", err);
+      setCriterios([]);
+    }
   }, []);
 
   useEffect(() => {
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(criterios));
+    try {
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(criterios));
+    } catch (err) {
+      console.error("Falha ao persistir critérios no sessionStorage:", err);
+    }
   }, [criterios]);
 
   // Query base - Lista todos os dispositivos
@@ -60,29 +75,55 @@ export function DispositivosProvider({ children }: { children: ReactNode }) {
     enabled: criterios.length > 0,
   });
 
-  // Função para obter um dispositivo específico
-  const obterDispositivoDetalhado = async (id: string) => {
-    const dispositivo = await obterDispositivo(id);
-    setDispositivoDetalhado(dispositivo);
-  };
+  // Função para obter um dispositivo específico com proteção contra respostas antigas
+  const obterDispositivoDetalhado = useCallback(async (id: string) => {
+    lastRequestedIdRef.current = id;
+    // limpa o detalhe atual para evitar mostrar item antigo enquanto carrega
+    setDispositivoDetalhado(null);
+    setIsLoadingDetalhe(true);
+
+    try {
+      const dispositivo = await obterDispositivo(id);
+      // só aplica se for a última requisição solicitada
+      if (lastRequestedIdRef.current === id) {
+        setDispositivoDetalhado(dispositivo);
+        return dispositivo;
+      }
+      // resposta desatualizada: ignora
+      return null;
+    } catch (err) {
+      // se esta ainda for a última requisição, limpa o detalhe
+      if (lastRequestedIdRef.current === id) {
+        setDispositivoDetalhado(null);
+      }
+      throw err;
+    } finally {
+      if (lastRequestedIdRef.current === id) {
+        setIsLoadingDetalhe(false);
+      }
+    }
+  }, []);
 
   // Funções CRUD
-  const criar = async (payload: Omit<PhoneItem, "id">) => {
+  const criar = useCallback(async (payload: Omit<PhoneItem, "id">) => {
     const novo = await criarDispositivo(payload);
     queryClient.invalidateQueries({ queryKey: ["dispositivos"] });
     return novo;
-  };
+  }, [queryClient]);
 
-  const atualizar = async (id: string, payload: Omit<PhoneItem, "id">) => {
+  const atualizar = useCallback(async (id: string, payload: Omit<PhoneItem, "id">) => {
     const atualizado = await atualizarDispositivo(id, payload);
     queryClient.invalidateQueries({ queryKey: ["dispositivos"] });
+    // se atualmente estivermos mostrando esse detalhe, atualiza também
+    setDispositivoDetalhado((current) => (current?.id === id ? atualizado : current));
     return atualizado;
-  };
+  }, [queryClient]);
 
-  const excluir = async (id: string) => {
+  const excluir = useCallback(async (id: string) => {
     await excluirDispositivo(id);
     queryClient.invalidateQueries({ queryKey: ["dispositivos"] });
-  };
+    setDispositivoDetalhado((current) => (current?.id === id ? null : current));
+  }, [queryClient]);
 
   return (
     <DispositivosContext.Provider
@@ -91,6 +132,7 @@ export function DispositivosProvider({ children }: { children: ReactNode }) {
         dispositivosPesquisa,
         isLoading,
         isLoadingPesquisa,
+        isLoadingDetalhe,
         isError,
         criterios,
         dispositivoDetalhado,

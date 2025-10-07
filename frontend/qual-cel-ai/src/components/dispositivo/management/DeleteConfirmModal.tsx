@@ -31,18 +31,13 @@ export function DeleteConfirmModal({
         <AlertDialogHeader>
           <AlertDialogTitle>Confirmar exclusão</AlertDialogTitle>
           <AlertDialogDescription>
-            Esta ação é irreversível. Tem certeza que deseja excluir este
-            dispositivo?
+            Esta ação é irreversível. Tem certeza que deseja excluir este dispositivo?
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel onClick={onCancel}>Cancelar</AlertDialogCancel>
           <AlertDialogAction asChild>
-            <Button
-              variant="destructive"
-              onClick={onConfirm}
-              disabled={isLoading}
-            >
+            <Button variant="destructive" onClick={onConfirm} disabled={isLoading}>
               {isLoading ? "Excluindo..." : "Excluir"}
             </Button>
           </AlertDialogAction>

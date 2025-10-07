@@ -8,13 +8,18 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { DeviceForm } from "./DeviceForm";
-import type { PhoneItem } from "@/types/phones";
+import type { BackendDispositivo } from "@/types/phones";
 
 interface DeviceModalProps {
   open: boolean;
   onClose: () => void;
-  onSubmit: (data: Omit<PhoneItem, "id">) => void;
-  initialData?: PhoneItem;
+  onSubmit: (data: {
+    fabricante: string;
+    modelo: string;
+    photos: { title: string; src: string }[];
+    caracteristicas: { tipo: string; descricao: string }[];
+  }) => void | Promise<void>;
+  initialData?: BackendDispositivo;
   isSubmitting?: boolean;
 }
 
@@ -25,27 +30,27 @@ export function DeviceModal({
   initialData,
   isSubmitting,
 }: DeviceModalProps) {
+  const isEdit = !!initialData;
+
   return (
     <Dialog open={open} onOpenChange={onClose}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
+      <DialogContent className="max-w-4xl w-full max-h-[90vh] overflow-y-auto px-6 py-6">
+        <DialogHeader className="pb-2">
           <DialogTitle>
-            {initialData ? "Editar dispositivo" : "Novo dispositivo"}
+            {isEdit ? "Editar dispositivo" : "Novo dispositivo"}
           </DialogTitle>
           <DialogDescription>
-            {initialData
-              ? "Atualize as informações do dispositivo."
-              : "Preencha os dados para adicionar um novo dispositivo."}
+            {isEdit
+              ? "Atualize as informações do dispositivo e clique em Salvar."
+              : "Preencha os dados abaixo para cadastrar um novo dispositivo."}
           </DialogDescription>
         </DialogHeader>
 
-        <div className="p-4">
-          <DeviceForm
-            initialData={initialData}
-            onSubmit={onSubmit}
-            isSubmitting={isSubmitting}
-          />
-        </div>
+        <DeviceForm
+          initialData={initialData}
+          onSubmit={onSubmit}
+          isSubmitting={isSubmitting}
+        />
       </DialogContent>
     </Dialog>
   );

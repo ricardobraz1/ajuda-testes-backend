@@ -1,34 +1,41 @@
 "use client";
 
+import { useEffect } from "react";
+import { useParams } from "next/navigation";
 import { PageStatusWrapper } from "@/components/dispositivo/pageStatus/PageStatusWrapper";
 import { DispositivoDetalhesView } from "./_components/DispositivoDetalhesView";
-import { useParams } from "next/navigation";
 import { useDevice } from "@/hooks/useDevice";
 
-/**
- * Componente principal da página de detalhes de um dispositivo (`/dispositivo/[id]`).
- *
- * Este componente utiliza o hook `useDevice` para acessar a lista de dispositivos
- * do chat e também os dispositivos filtrados pela pesquisa.
- */
 export default function DispositivoDetalhes() {
-  const { id } = useParams();
-  const { devices, loading, error } = useDevice();
+  // O nome da pasta é [dispositivo], então o param é 'dispositivo'
+  const params = useParams<{ dispositivo: string }>();
+  const id = Array.isArray(params?.dispositivo)
+    ? params.dispositivo[0]
+    : params?.dispositivo;
 
-  // Busca o dispositivo pelo ID na lista de dispositivos (já unificada no hook)
-  const dispositivo = id ? devices.find((d) => d.id === id) : undefined;
-  console.log(dispositivo)
+  const { loading, error, getById, fetchDetail, dispositivoDetalhado } = useDevice();
+
+  // Evita conflito de nome com o param
+  const item = (id ? getById(id) : null) || dispositivoDetalhado;
+
+  useEffect(() => {
+    if (id && !getById(id)) {
+      fetchDetail(id).catch(() => {});
+    }
+  }, [id, getById, fetchDetail]);
+
+  const aindaCarregando = loading && !item;
 
   return (
     <PageStatusWrapper
-      isLoading={loading}
+      isLoading={aindaCarregando}
       isError={!!error}
-      dispositivo={dispositivo}
+      dispositivo={item ?? undefined}
     >
-      {dispositivo ? (
-        <DispositivoDetalhesView dispositivo={dispositivo} />
+      {item ? (
+        <DispositivoDetalhesView dispositivo={item} />
       ) : (
-        !loading && <p>Dispositivo não encontrado.</p>
+        !aindaCarregando && <p>Dispositivo não encontrado.</p>
       )}
     </PageStatusWrapper>
   );

@@ -1,3 +1,4 @@
+// file: hooks/useDevice.ts
 "use client";
 
 import { useCallback } from "react";
@@ -10,6 +11,7 @@ export function useDevice() {
     dispositivosPesquisa,
     isLoading,
     isLoadingPesquisa,
+    isLoadingDetalhe,
     isError,
     criterios,
     dispositivoDetalhado,
@@ -22,13 +24,14 @@ export function useDevice() {
     obterDispositivoDetalhado,
   } = useDispositivosContext();
 
-  const loading = isLoading || isLoadingPesquisa;
+  // agora inclui loading do detalhe
+  const loading = isLoading || isLoadingPesquisa || isLoadingDetalhe;
 
   // Busca um dispositivo pelo ID (verifica ambas as listas)
   const getById = useCallback(
     (id: string): PhoneItem | undefined =>
-      dispositivosPesquisa.find((d) => d.id === id) ||
-      dispositivos.find((d) => d.id === id),
+      dispositivosPesquisa.find((d) => String(d.id) === String(id)) ||
+      dispositivos.find((d) => String(d.id) === String(id)),
     [dispositivos, dispositivosPesquisa]
   );
 
@@ -65,7 +68,7 @@ export function useDevice() {
 
   const fetchDetail = useCallback(
     async (id: string) => {
-      await obterDispositivoDetalhado(id);
+      return await obterDispositivoDetalhado(id);
     },
     [obterDispositivoDetalhado]
   );

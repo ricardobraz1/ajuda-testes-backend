@@ -10,19 +10,21 @@ import { DeviceModal } from "@/components/dispositivo/management/DeviceModal";
 import type { PhoneItem } from "@/types/phones";
 
 export default function DevicesPage() {
-  const { devices, loading, error, create, update, remove, getById, refresh } =
-    useDevice();
+  const {
+    dispositivos,
+    loading,
+    error,
+    create,
+    update,
+    remove,
+    getById,
+    refreshLista,
+  } = useDevice();
 
   const [modalOpen, setModalOpen] = useState(false);
   const [deleteModalOpen, setDeleteModalOpen] = useState(false);
   const [selected, setSelected] = useState<PhoneItem | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const closeModals = () => {
-    setModalOpen(false);
-    setDeleteModalOpen(false);
-    setSelected(null);
-  };
 
   const handleCreate = () => {
     setSelected(null);
@@ -34,6 +36,8 @@ export default function DevicesPage() {
     if (device) {
       setSelected(device);
       setModalOpen(true);
+    } else {
+      toast.error("Dispositivo não encontrado para edição.");
     }
   };
 
@@ -42,6 +46,8 @@ export default function DevicesPage() {
     if (device) {
       setSelected(device);
       setDeleteModalOpen(true);
+    } else {
+      toast.error("Dispositivo não encontrado para exclusão.");
     }
   };
 
@@ -55,9 +61,11 @@ export default function DevicesPage() {
         await create(data);
         toast.success("Dispositivo criado com sucesso!");
       }
-      closeModals();
-      await refresh();
-    } catch {
+      setModalOpen(false);
+      setSelected(null);
+      await refreshLista();
+    } catch (err) {
+      console.error(err);
       toast.error("Erro ao salvar dispositivo.");
     } finally {
       setIsSubmitting(false);
@@ -70,16 +78,18 @@ export default function DevicesPage() {
     try {
       await remove(selected.id);
       toast.success("Dispositivo excluído com sucesso!");
-    } catch {
+    } catch (err) {
+      console.error(err);
       toast.error("Erro ao excluir dispositivo.");
     } finally {
       setIsSubmitting(false);
-      closeModals();
-      await refresh();
+      setDeleteModalOpen(false);
+      setSelected(null);
+      await refreshLista();
     }
   };
 
-  if (loading && devices.length === 0) {
+  if (loading && (!dispositivos || dispositivos.length === 0)) {
     return (
       <div className="flex items-center justify-center h-[80vh] text-muted-foreground">
         Carregando dispositivos...
@@ -91,7 +101,7 @@ export default function DevicesPage() {
     return (
       <div className="flex flex-col items-center justify-center h-[80vh] space-y-4">
         <p className="text-destructive">{error}</p>
-        <Button onClick={refresh}>Recarregar</Button>
+        <Button onClick={refreshLista}>Recarregar</Button>
       </div>
     );
   }
@@ -99,7 +109,7 @@ export default function DevicesPage() {
   return (
     <div className="container mx-auto px-6 md:px-10 lg:px-16 py-10 space-y-8">
       <DeviceList
-        devices={devices}
+        devices={dispositivos}
         onEdit={handleEdit}
         onDelete={handleDeleteRequest}
         onCreate={handleCreate}
@@ -107,7 +117,10 @@ export default function DevicesPage() {
 
       <DeviceModal
         open={modalOpen}
-        onClose={closeModals}
+        onClose={() => {
+          setModalOpen(false);
+          setSelected(null);
+        }}
         onSubmit={handleSubmit}
         initialData={selected ?? undefined}
         isSubmitting={isSubmitting}
@@ -115,7 +128,10 @@ export default function DevicesPage() {
 
       <DeleteConfirmModal
         open={deleteModalOpen}
-        onCancel={closeModals}
+        onCancel={() => {
+          setDeleteModalOpen(false);
+          setSelected(null);
+        }}
         onConfirm={handleConfirmDelete}
         isLoading={isSubmitting}
       />
