@@ -19,21 +19,19 @@ const specMapping: Record<string, keyof PhoneSpecs> = {
   refresh_rate: "refreshRate",
 };
 
-
 function mapCaracteristicasToSpecs(
   caracteristicas: BackendCaracteristica[]
 ): PhoneSpecs {
   const specs: Partial<PhoneSpecs> = {};
 
   caracteristicas.forEach((item) => {
-    const tipo = item.caracteristica.tipo.toLowerCase();
+    const tipo = item.caracteristica.tipo?.toLowerCase().trim();
     const descricao = item.caracteristica.descricao;
 
     const specKey = specMapping[tipo];
-    if (specKey) {
-      specs[specKey] = descricao;
-    }
+    if (specKey) specs[specKey] = descricao;
   });
+
   return specs as PhoneSpecs;
 }
 
@@ -41,9 +39,9 @@ export function mapDispositivoToPhoneItem(
   dispositivo: BackendDispositivo
 ): PhoneItem {
   return {
-    id: dispositivo.idDispositivo,
-    title: `${dispositivo.fabricante} ${dispositivo.modelo}`,
-    imageUrl: dispositivo.photos?.[0]?.src,
-    specs: mapCaracteristicasToSpecs(dispositivo.caracteristicas),
+    id: String(dispositivo.idDispositivo ?? ""),
+    title: `${dispositivo.fabricante ?? ""} ${dispositivo.modelo ?? ""}`.trim(),
+    imageUrl: dispositivo.photos?.[0]?.src ?? "/placeholder-phone.png",
+    specs: mapCaracteristicasToSpecs(dispositivo.caracteristicas ?? []),
   };
 }

@@ -8,7 +8,7 @@ import type { PhoneItem } from "@/types/phones";
 type PageStatusWrapperProps = {
   isLoading: boolean;
   isError: boolean;
-  dispositivo: PhoneItem | undefined;
+  dispositivo: PhoneItem | null | undefined;
   children: React.ReactNode;
 };
 

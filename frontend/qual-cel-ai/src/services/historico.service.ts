@@ -1,31 +1,32 @@
-// src/services/historico.service.ts
-
 import { backApi } from "./api";
-import type { GetHistoricoResponse } from "@/types/historico"; // Criaremos este tipo a seguir
+import type { GetHistoricoResponse } from "@/types/historico";
 
 /**
  * Busca o histórico paginado do usuário logado.
- * Por enquanto, busca a primeira página com 10 itens.
+ * @param page - O número da página a ser buscada.
+ * @param pageSize - O número de itens por página.
  */
-export async function getHistorico(): Promise<GetHistoricoResponse> {
+export async function getHistorico(
+  page: number = 1,
+  pageSize: number = 10
+): Promise<GetHistoricoResponse> {
   try {
     const response = await backApi.get<GetHistoricoResponse>("/historico", {
       params: {
-        page: 1,
-        pageSize: 10, // Pega os 10 históricos mais recentes
+        page,
+        pageSize,
       },
-      withCredentials: true, // Essencial para enviar o cookie de sessão
+      withCredentials: true,
     });
     return response.data;
   } catch (error) {
-    console.error("Erro em historico.service ao buscar histórico:", error);
-    // Retorna um objeto vazio em caso de erro para não quebrar a UI
+    console.error("Erro em historico service ao buscar histórico:", error);
     return {
       data: [],
       meta: {
         totalItems: 0,
         currentPage: 1,
-        pageSize: 10,
+        pageSize: pageSize,
         totalPages: 0,
       },
     };

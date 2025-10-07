@@ -1,13 +1,6 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-/* tem que corrigir isso definitivamente depois, porque algumas outras paginas ficaram sem rolagem */
-html,
-body {
-  height: 100%;
-  overflow: hidden;
-}
-
 body {
   font-family: var(--font-roboto), sans-serif;
 }

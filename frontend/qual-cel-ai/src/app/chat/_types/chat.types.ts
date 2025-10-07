@@ -21,4 +21,10 @@ export type ChatMsg =
       role: "assistant";
       type: "cards";
       items: PhoneItem[];
+    }
+  | {
+      id: string;
+      role: "assistant";
+      type: "text";
+      content: string;
     };

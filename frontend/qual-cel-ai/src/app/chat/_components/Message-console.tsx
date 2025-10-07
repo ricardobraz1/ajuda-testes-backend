@@ -129,7 +129,7 @@ export function Console({ onSubmit }: Props) {
       .map(([tipo, valor]) => ({ tipo, descricao: valor }));
 
     const textoLivre = textAreaValue.trim();
-    
+
     if (textoLivre) {
       criteriosParaApi.push({
         tipo: "texto_livre",
@@ -249,6 +249,17 @@ export function Console({ onSubmit }: Props) {
                         <SelectValue placeholder={placeholderMap[tipo]} />
                       </SelectTrigger>
                       <SelectContent>
+                        <div className="px-2 py-1">
+                          <button
+                            type="button"
+                            onClick={() => handleSelectChange(tipo, "")}
+                            className="w-full text-left text-sm text-gray-500 hover:text-gray-700"
+                          >
+                            Limpar seleção
+                          </button>
+                        </div>
+                        <div className="border-t border-gray-200 my-1" />
+
                         {filterMappings[tipo].map((option) => (
                           <SelectItem
                             key={option.value}

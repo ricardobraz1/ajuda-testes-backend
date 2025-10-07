@@ -1,16 +1,13 @@
-//importacao de da instancia global do banco
 import { Prisma } from "@prisma/client";
-import { prisma}  from "../../database/prismaSingleton";
+import { prisma } from "../../database/prismaSingleton";
 import axios, { AxiosResponse } from "axios";
 
 import {
   CreateDispositivoDTO,
   PesquisaDispositivoDTO,
   CriterioPesquisa,
-  Part,
-  Candidate,
   GenerateContentResponse,
-} from "./dispositivo.types";
+} from "../dispositivo/dispositivo.types";
 import { salvarHistorico } from "../historico/historico.service";
 
 const allowedTypes = [
@@ -26,7 +23,6 @@ const allowedTypes = [
   "refresh_rate",
   "processor",
 ];
-
 
 /**
  * Retorna todos os dispositivos cadastrados,
@@ -50,7 +46,7 @@ export async function createDispositivo(dispositivo: CreateDispositivoDTO) {
   const existente = await prisma.dispositivo.findFirst({
     where: {
       fabricante: dispositivo.fabricante,
-      modelo: dispositivo.modelo
+      modelo: dispositivo.modelo,
     },
   });
   if (existente) {
@@ -294,7 +290,7 @@ export async function createManyDispositivos(
 
   // 8. Insere ligações em lote
   if (linkRows.length > 0) {
-    await prisma.caracteristica_dispositivo.createMany({
+    await prisma.caracteristicaDispositivo.createMany({
       data: linkRows,
       skipDuplicates: true,
     });
@@ -328,27 +324,27 @@ const parseValue = (descricao: string): number | null => {
 
 // A assinatura da função agora aceita um 'idUsuario' opcional
 export async function findMatchingDispositivos(
-  criterios: PesquisaDispositivoDTO['caracteristicas'],
+  criterios: PesquisaDispositivoDTO["caracteristicas"],
   idUsuario?: string // 2. ADICIONAR idUsuario COMO PARÂMETRO
 ) {
   if (!criterios || criterios.length === 0) {
-    throw new Error('Critérios de pesquisa são obrigatórios.');
+    throw new Error("Critérios de pesquisa são obrigatórios.");
   }
 
   // ... (toda a sua lógica de busca e score continua exatamente a mesma) ...
   const allDispositivos = await getAllDispositivos();
   const scoredDispositivos: { dispositivo: any; score: number }[] = [];
   const numericTypes = new Set([
-    'screen_size',
-    'ram',
-    'rom',
-    'battery',
-    'benchmark',
-    'main_camera',
-    'secondary_camera',
-    'tertiary_camera',
-    'front_camera',
-    'refresh_rate',
+    "screen_size",
+    "ram",
+    "rom",
+    "battery",
+    "benchmark",
+    "main_camera",
+    "secondary_camera",
+    "tertiary_camera",
+    "front_camera",
+    "refresh_rate",
   ]);
   const criteriosNormalizados = criterios.map((c) => ({
     tipo: c.tipo.toLowerCase(),
@@ -386,26 +382,23 @@ export async function findMatchingDispositivos(
   }
 
   scoredDispositivos.sort((a, b) => b.score - a.score);
-  // ... (fim da lógica de busca e score) ...
+  // fim da lógica de busca e score
 
-
-  // 3. PREPARAR O RESULTADO FINAL
+  // final results hohoho
   const recomendacoesFinais = scoredDispositivos.slice(0, 3).map((s) => ({
     ...s.dispositivo,
     matchScore: (s.score / criteriosNormalizados.length) * 100,
   }));
 
-
   // 4. CHAMAR A FUNÇÃO PARA SALVAR O HISTÓRICO (ANTES DO RETURN)
   //    Verificamos se um idUsuario foi passado e se encontramos resultados.
   if (idUsuario && recomendacoesFinais.length > 0) {
-    console.log(`Iniciando salvamento de histórico para o usuário: ${idUsuario}`);
-    // Não usamos 'await' aqui para não bloquear a resposta ao usuário.
-    // A função de salvar rodará em segundo plano.
+    console.log(
+      `Iniciando salvamento de histórico para o usuário: ${idUsuario}`
+    );
+    // A função de salvar roda em paralelo
     salvarHistorico(idUsuario, criterios, recomendacoesFinais);
   }
-
-  // 5. RETORNAR O RESULTADO PARA O CONTROLLER
   return recomendacoesFinais;
 }
 

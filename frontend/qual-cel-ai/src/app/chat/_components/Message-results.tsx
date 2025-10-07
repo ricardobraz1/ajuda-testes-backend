@@ -9,8 +9,8 @@
  */
 "use-client";
 
-import { PhoneCard } from "./phone-card";
-import { PhoneCardSkeleton } from "./phone-card-skeleton";
+import { PhoneCard } from "./Phone-card";
+import { PhoneCardSkeleton } from "./Phone-card-skeleton";
 import type { PhoneItem } from "@/types/phones";
 
 type Props = {

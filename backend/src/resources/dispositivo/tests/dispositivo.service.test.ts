@@ -79,8 +79,8 @@ describe("Service de Dispositivo", () => {
       fabricante: "Marca",
       modelo: "M1",
       photos: [],
-      CreatedAt: new Date(),
-      UpdatedAt: new Date(),
+      createdAt: new Date(),
+      updatedAt: new Date(),
       caracteristicas: [],
     };
     prismaMock.dispositivo.findMany.mockResolvedValue([dispositivoMock]);
@@ -106,8 +106,8 @@ describe("Service de Dispositivo", () => {
         fabricante: "Samsung",
         modelo: "S20",
         photos: [],
-        CreatedAt: new Date(),
-        UpdatedAt: new Date(),
+        createdAt: new Date(),
+        updatedAt: new Date(),
         caracteristicas: [
           {
             idDispositivo: "disp-1",
@@ -151,8 +151,8 @@ describe("Service de Dispositivo", () => {
         fabricante: "Nokia",
         modelo: "3310",
         photos: [],
-        CreatedAt: new Date(),
-        UpdatedAt: new Date(),
+        createdAt: new Date(),
+        updatedAt: new Date(),
         caracteristicas: [],
       };
       prismaMock.dispositivo.create.mockResolvedValue(dispositivoMock);
@@ -174,8 +174,8 @@ describe("Service de Dispositivo", () => {
         fabricante: "Samsung",
         modelo: "S20",
         photos: [],
-        CreatedAt: new Date(),
-        UpdatedAt: new Date(),
+        createdAt: new Date(),
+        updatedAt: new Date(),
       });
 
       await expect(
@@ -196,8 +196,8 @@ describe("Service de Dispositivo", () => {
         fabricante: "Apple",
         modelo: "iPhone 14",
         photos: [],
-        CreatedAt: new Date(),
-        UpdatedAt: new Date(),
+        createdAt: new Date(),
+        updatedAt: new Date(),
         caracteristicas: [],
       };
 
@@ -234,8 +234,8 @@ describe("Service de Dispositivo", () => {
         fabricante: "Xiaomi",
         modelo: "Mi 11",
         photos: [],
-        CreatedAt: new Date(),
-        UpdatedAt: new Date(),
+        createdAt: new Date(),
+        updatedAt: new Date(),
         caracteristicas: [
           {
             idDispositivo: "disp-10",
@@ -288,8 +288,8 @@ describe("Service de Dispositivo", () => {
         fabricante: "Samsung",
         modelo: "S20",
         photos: [],
-        CreatedAt: new Date(),
-        UpdatedAt: new Date(),
+        createdAt: new Date(),
+        updatedAt: new Date(),
       });
 
       const result = await deleteDispositivo("disp-1");
@@ -369,7 +369,7 @@ describe("Service de Dispositivo", () => {
       ] as any);
 
       // 8) criar links pivot
-      prismaMock.caracteristica_dispositivo.createMany.mockResolvedValue({
+      prismaMock.caracteristicaDispositivo.createMany.mockResolvedValue({
         count: 2,
       } as any);
 
@@ -380,8 +380,8 @@ describe("Service de Dispositivo", () => {
           fabricante: "LG",
           modelo: "G8",
           photos: [],
-          CreatedAt: new Date(),
-          UpdatedAt: new Date(),
+          createdAt: new Date(),
+          updatedAt: new Date(),
           caracteristicas: [
             {
               idDispositivo: "d-1",
@@ -399,8 +399,8 @@ describe("Service de Dispositivo", () => {
           fabricante: "Sony",
           modelo: "XZ",
           photos: [],
-          CreatedAt: new Date(),
-          UpdatedAt: new Date(),
+          createdAt: new Date(),
+          updatedAt: new Date(),
           caracteristicas: [
             {
               idDispositivo: "d-2",
@@ -423,7 +423,7 @@ describe("Service de Dispositivo", () => {
       expect(prismaMock.caracteristica.createMany).toHaveBeenCalled();
       expect(prismaMock.dispositivo.createMany).toHaveBeenCalled();
       expect(
-        prismaMock.caracteristica_dispositivo.createMany
+        prismaMock.caracteristicaDispositivo.createMany
       ).toHaveBeenCalled();
       expect(result).toEqual(finalDevices);
     });
@@ -436,8 +436,8 @@ describe("Service de Dispositivo", () => {
         fabricante: "Samsung",
         modelo: "S20",
         photos: [],
-        CreatedAt: new Date(),
-        UpdatedAt: new Date(),
+        createdAt: new Date(),
+        updatedAt: new Date(),
         caracteristicas: [
           {
             idDispositivo: "1",
@@ -467,8 +467,8 @@ describe("Service de Dispositivo", () => {
         fabricante: "X",
         modelo: "BateriaX",
         photos: [],
-        CreatedAt: new Date(),
-        UpdatedAt: new Date(),
+        createdAt: new Date(),
+        updatedAt: new Date(),
         caracteristicas: [
           {
             idDispositivo: "b-1",
@@ -500,8 +500,8 @@ describe("Service de Dispositivo", () => {
           fabricante: `F${i}`,
           modelo: `M${i}`,
           photos: [],
-          CreatedAt: new Date(),
-          UpdatedAt: new Date(),
+          createdAt: new Date(),
+          updatedAt: new Date(),
           caracteristicas: [
             {
               idDispositivo: `x-${i}`,

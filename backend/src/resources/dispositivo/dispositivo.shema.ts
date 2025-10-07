@@ -8,12 +8,15 @@ const caracteristicaSchema = Joi.object({
 const schema = Joi.object({
   fabricante: Joi.string().min(2).max(100).required(),
   modelo: Joi.string().min(1).max(100).required(),
-  photos: Joi.array().items(
-    Joi.object({
-      title: Joi.string().min(1).required(),
-      src: Joi.string().uri().required()
-    })
-  ).min(1).required(),
+  photos: Joi.array()
+    .items(
+      Joi.object({
+        title: Joi.string().min(1).required(),
+        src: Joi.string().uri().required(),
+      })
+    )
+    .min(1)
+    .required(),
   caracteristicas: Joi.array().items(caracteristicaSchema).required(),
 });
 

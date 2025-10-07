@@ -31,6 +31,3 @@ export interface Candidate {
 export interface GenerateContentResponse {
   candidates?: Candidate[];
 }
-
-
-
