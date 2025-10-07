@@ -4,7 +4,7 @@ import type {
   PhoneItem,
   CriterioPesquisa,
 } from "@/types/phones";
-import { mapDispositivoToPhoneItem } from "./mappers/phone.mapper";
+import { mapDispositivoToPhoneItem, mapPhoneItemToBackend } from "./mappers/phone.mapper";
 
 /**
  * Envia os critérios de pesquisa para o backend e retorna os resultados formatados.
@@ -46,32 +46,29 @@ export async function obterDispositivo(id: string): Promise<PhoneItem> {
   return mapDispositivoToPhoneItem(data);
 }
 
-/**
- * Cria um novo dispositivo.
- */
 export async function criarDispositivo(
   payload: Omit<PhoneItem, "id">
 ): Promise<PhoneItem> {
+  const backendPayload = mapPhoneItemToBackend(payload);
   const { data } = await backApi.post<BackendDispositivo>(
     "/dispositivos",
-    payload
+    backendPayload
   );
   return mapDispositivoToPhoneItem(data);
 }
 
-/**
- * Atualiza um dispositivo existente.
- */
 export async function atualizarDispositivo(
   id: string,
   payload: Omit<PhoneItem, "id">
 ): Promise<PhoneItem> {
+  const backendPayload = mapPhoneItemToBackend(payload);
   const { data } = await backApi.put<BackendDispositivo>(
     `/dispositivos/${id}`,
-    payload
+    backendPayload
   );
   return mapDispositivoToPhoneItem(data);
 }
+
 
 /**
  * Remove um dispositivo.

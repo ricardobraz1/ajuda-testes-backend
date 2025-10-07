@@ -1,301 +1,133 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import Image from "next/image";
+import { useEffect } from "react";
+import { useForm, useFieldArray } from "react-hook-form";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { PlusCircle, Trash2 } from "lucide-react";
-import type { BackendDispositivo } from "@/types/phones";
+import { Label } from "@/components/ui/label";
+import { Card } from "@/components/ui/card";
+import type { BackendDispositivo, PhoneItem } from "@/types/phones";
 
-type CreateDevicePayload = {
+export interface DeviceFormData {
   fabricante: string;
   modelo: string;
   photos: { title: string; src: string }[];
   caracteristicas: { tipo: string; descricao: string }[];
-};
+}
 
 interface DeviceFormProps {
-  initialData?: BackendDispositivo;
-  onSubmit: (payload: CreateDevicePayload) => void | Promise<void>;
+  initialData?: BackendDispositivo | PhoneItem;
+  onSubmit: (data: DeviceFormData) => void;
   isSubmitting?: boolean;
 }
 
-export function DeviceForm({
-  initialData,
-  onSubmit,
-  isSubmitting,
-}: DeviceFormProps) {
-  const [fabricante, setFabricante] = useState(initialData?.fabricante ?? "");
-  const [modelo, setModelo] = useState(initialData?.modelo ?? "");
-  const [photos, setPhotos] = useState<{ title: string; src: string }[]>(
-    initialData?.photos?.length
-      ? initialData.photos.map((p) => ({ title: p.titulo, src: p.src }))
-      : [{ title: "", src: "" }]
-  );
-  const [caracteristicas, setCaracteristicas] = useState<
-    { tipo: string; descricao: string }[]
-  >(
-    initialData?.caracteristicas?.length
-      ? initialData.caracteristicas.map((c) => ({
-          tipo: c.caracteristica.tipo,
-          descricao: c.caracteristica.descricao,
-        }))
-      : [{ tipo: "", descricao: "" }]
-  );
+export function DeviceForm({ initialData, onSubmit, isSubmitting }: DeviceFormProps) {
+  const { register, handleSubmit, reset, control } = useForm<DeviceFormData>({
+    defaultValues: {
+      fabricante: "",
+      modelo: "",
+      photos: [{ title: "", src: "" }],
+      caracteristicas: [{ tipo: "", descricao: "" }],
+    },
+    shouldUnregister: false,
+  });
 
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const { fields: photoFields, append: addPhoto, remove: removePhoto } = useFieldArray({
+    control,
+    name: "photos",
+  });
+
+  const { fields: caracteristicaFields, append: addCarac, remove: removeCarac } = useFieldArray({
+    control,
+    name: "caracteristicas",
+  });
 
   useEffect(() => {
     if (!initialData) return;
-    setFabricante(initialData.fabricante);
-    setModelo(initialData.modelo);
-  }, [initialData]);
 
-  const validate = () => {
-    const e: Record<string, string> = {};
-    if (fabricante.trim().length < 2)
-      e.fabricante = "Fabricante deve ter pelo menos 2 caracteres.";
-    if (!modelo.trim()) e.modelo = "Modelo é obrigatório.";
-
-    photos.forEach((p, i) => {
-      if (!p.title.trim()) e[`photo_title_${i}`] = "Título obrigatório.";
-      try {
-        new URL(p.src);
-      } catch {
-        e[`photo_src_${i}`] = "URL inválida.";
-      }
-    });
-
-    caracteristicas.forEach((c, i) => {
-      if (!c.tipo.trim()) e[`car_tipo_${i}`] = "Tipo obrigatório.";
-      if (!c.descricao.trim())
-        e[`car_desc_${i}`] = "Descrição obrigatória.";
-    });
-
-    setErrors(e);
-    return Object.keys(e).length === 0;
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!validate()) return;
-    onSubmit({
-      fabricante: fabricante.trim(),
-      modelo: modelo.trim(),
-      photos: photos.map((p) => ({
-        title: p.title.trim(),
-        src: p.src.trim(),
-      })),
-      caracteristicas: caracteristicas.map((c) => ({
-        tipo: c.tipo.trim(),
-        descricao: c.descricao.trim(),
-      })),
-    });
-  };
-
-  const addPhoto = () => setPhotos([...photos, { title: "", src: "" }]);
-  const removePhoto = (index: number) =>
-    setPhotos(photos.filter((_, i) => i !== index));
-
-  const addCaracteristica = () =>
-    setCaracteristicas([...caracteristicas, { tipo: "", descricao: "" }]);
-  const removeCaracteristica = (index: number) =>
-    setCaracteristicas(caracteristicas.filter((_, i) => i !== index));
+    if ("fabricante" in initialData) {
+      // BackendDispositivo → DeviceFormData
+      const backend = initialData as BackendDispositivo;
+      reset({
+        fabricante: backend.fabricante ?? "",
+        modelo: backend.modelo ?? "",
+        photos:
+          backend.photos?.map((p) => ({
+            title: p.title || "",
+            src: p.src || "",
+          })) ?? [{ title: "", src: "" }],
+        caracteristicas:
+          backend.caracteristicas?.map((c) => ({
+            tipo: c.caracteristica.tipo,
+            descricao: c.caracteristica.descricao ?? "",
+          })) ?? [{ tipo: "", descricao: "" }],
+      });
+    } else {
+      // PhoneItem → DeviceFormData (garante string para descricao e usa imageUrls[])
+      const phone = initialData as PhoneItem;
+      reset({
+        fabricante: phone.title.split(" ")[0] || "",
+        modelo: phone.title.split(" ").slice(1).join(" ") || "",
+        photos: phone.imageUrls?.length
+          ? phone.imageUrls.map((src, i) => ({ title: `${phone.title} - ${i + 1}`, src }))
+          : [{ title: "", src: "" }],
+        caracteristicas:
+          Object.entries(phone.specs || {}).map(([tipo, descricao]) => ({
+            tipo,
+            descricao: descricao ?? "",
+          })) ?? [{ tipo: "", descricao: "" }],
+      });
+    }
+  }, [initialData, reset]);
 
   return (
-    <form
-      onSubmit={handleSubmit}
-      className="space-y-8 mt-2 pb-2 text-sm leading-relaxed"
-    >
-      {/* Campo: Fabricante / Modelo */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Informações básicas</CardTitle>
-        </CardHeader>
-        <CardContent className="grid md:grid-cols-2 gap-6">
-          <div>
-            <Label>Fabricante</Label>
-            <Input
-              value={fabricante}
-              onChange={(e) => setFabricante(e.target.value)}
-            />
-            {errors.fabricante && (
-              <p className="text-destructive text-xs mt-1">{errors.fabricante}</p>
-            )}
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <Label>Fabricante</Label>
+          <Input {...register("fabricante", { required: true })} placeholder="Ex: Motorola" />
+        </div>
+        <div>
+          <Label>Modelo</Label>
+          <Input {...register("modelo", { required: true })} placeholder="Ex: Moto G" />
+        </div>
+      </div>
+
+      <Card className="p-4 space-y-3">
+        <Label>Fotos</Label>
+        {photoFields.map((field, index) => (
+          <div key={field.id} className="flex gap-2">
+            <Input {...register(`photos.${index}.title` as const)} placeholder="Título" className="flex-1" />
+            <Input {...register(`photos.${index}.src` as const)} placeholder="URL da imagem" className="flex-1" />
+            <Button type="button" variant="destructive" onClick={() => removePhoto(index)} size="sm">
+              Remover
+            </Button>
           </div>
+        ))}
+        <Button type="button" onClick={() => addPhoto({ title: "", src: "" })} variant="outline">
+          + Adicionar foto
+        </Button>
+      </Card>
 
-          <div>
-            <Label>Modelo</Label>
-            <Input
-              value={modelo}
-              onChange={(e) => setModelo(e.target.value)}
-            />
-            {errors.modelo && (
-              <p className="text-destructive text-xs mt-1">{errors.modelo}</p>
-            )}
+      <Card className="p-4 space-y-3">
+        <Label>Características</Label>
+        {caracteristicaFields.map((field, index) => (
+          <div key={field.id} className="flex gap-2">
+            <Input {...register(`caracteristicas.${index}.tipo` as const)} placeholder="Tipo (ex: Memória)" className="flex-1" />
+            <Input {...register(`caracteristicas.${index}.descricao` as const)} placeholder="Descrição (ex: 128GB)" className="flex-1" />
+            <Button type="button" variant="destructive" onClick={() => removeCarac(index)} size="sm">
+              Remover
+            </Button>
           </div>
-        </CardContent>
+        ))}
+        <Button type="button" onClick={() => addCarac({ tipo: "", descricao: "" })} variant="outline">
+          + Adicionar característica
+        </Button>
       </Card>
 
-      {/* Campo: Fotos */}
-      <Card>
-        <CardHeader className="flex justify-between items-center">
-          <CardTitle>Fotos</CardTitle>
-          <Button type="button" size="sm" onClick={addPhoto} variant="secondary">
-            <PlusCircle className="w-4 h-4 mr-1" /> Adicionar foto
-          </Button>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          {photos.map((p, i) => (
-            <div
-              key={i}
-              className="grid md:grid-cols-3 gap-4 p-4 border rounded-md"
-            >
-              <div className="md:col-span-2 space-y-3">
-                <div>
-                  <Label>Título</Label>
-                  <Input
-                    value={p.title}
-                    onChange={(e) =>
-                      setPhotos((prev) => {
-                        const next = [...prev];
-                        next[i].title = e.target.value;
-                        return next;
-                      })
-                    }
-                  />
-                  {errors[`photo_title_${i}`] && (
-                    <p className="text-destructive text-xs mt-1">
-                      {errors[`photo_title_${i}`]}
-                    </p>
-                  )}
-                </div>
-
-                <div>
-                  <Label>URL</Label>
-                  <Input
-                    value={p.src}
-                    onChange={(e) =>
-                      setPhotos((prev) => {
-                        const next = [...prev];
-                        next[i].src = e.target.value;
-                        return next;
-                      })
-                    }
-                  />
-                  {errors[`photo_src_${i}`] && (
-                    <p className="text-destructive text-xs mt-1">
-                      {errors[`photo_src_${i}`]}
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              <div className="flex flex-col items-center gap-3">
-                <div className="w-full aspect-video bg-muted rounded overflow-hidden relative">
-                  {p.src && /^https?:\/\//.test(p.src) ? (
-                    <Image
-                      src={p.src}
-                      alt={p.title || "preview"}
-                      fill
-                      className="object-cover"
-                    />
-                  ) : (
-                    <div className="flex items-center justify-center h-full text-muted-foreground text-xs">
-                      Preview indisponível
-                    </div>
-                  )}
-                </div>
-                <Button
-                  type="button"
-                  variant="destructive"
-                  size="sm"
-                  onClick={() => removePhoto(i)}
-                >
-                  <Trash2 className="w-4 h-4 mr-1" /> Remover
-                </Button>
-              </div>
-            </div>
-          ))}
-        </CardContent>
-      </Card>
-
-      {/* Campo: Características */}
-      <Card>
-        <CardHeader className="flex justify-between items-center">
-          <CardTitle>Características</CardTitle>
-          <Button
-            type="button"
-            size="sm"
-            onClick={addCaracteristica}
-            variant="secondary"
-          >
-            <PlusCircle className="w-4 h-4 mr-1" /> Adicionar
-          </Button>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          {caracteristicas.map((c, i) => (
-            <div
-              key={i}
-              className="grid md:grid-cols-2 gap-4 p-4 border rounded-md relative"
-            >
-              <div>
-                <Label>Tipo</Label>
-                <Input
-                  value={c.tipo}
-                  onChange={(e) =>
-                    setCaracteristicas((prev) => {
-                      const next = [...prev];
-                      next[i].tipo = e.target.value;
-                      return next;
-                    })
-                  }
-                />
-                {errors[`car_tipo_${i}`] && (
-                  <p className="text-destructive text-xs mt-1">
-                    {errors[`car_tipo_${i}`]}
-                  </p>
-                )}
-              </div>
-
-              <div>
-                <Label>Descrição</Label>
-                <Input
-                  value={c.descricao}
-                  onChange={(e) =>
-                    setCaracteristicas((prev) => {
-                      const next = [...prev];
-                      next[i].descricao = e.target.value;
-                      return next;
-                    })
-                  }
-                />
-                {errors[`car_desc_${i}`] && (
-                  <p className="text-destructive text-xs mt-1">
-                    {errors[`car_desc_${i}`]}
-                  </p>
-                )}
-              </div>
-
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon"
-                onClick={() => removeCaracteristica(i)}
-                className="absolute top-2 right-2 text-destructive hover:bg-destructive/10"
-              >
-                <Trash2 className="w-4 h-4" />
-              </Button>
-            </div>
-          ))}
-        </CardContent>
-      </Card>
-
-      <div className="flex justify-end pt-4">
+      <div className="flex justify-end gap-3 pt-2">
         <Button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? "Salvando..." : "Salvar dispositivo"}
+          {isSubmitting ? "Salvando..." : "Salvar"}
         </Button>
       </div>
     </form>

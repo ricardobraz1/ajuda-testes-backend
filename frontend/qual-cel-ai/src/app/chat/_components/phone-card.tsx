@@ -39,9 +39,9 @@ export function PhoneCard({ item }: Props) {
           className="relative h-36 w-full bg-white/60 rounded-md cursor-pointer"
           onClick={() => verDetalhesDispositivo(item.id)}
         >
-          {item.imageUrl ? (
+          {item.imageUrls[0] ? (
             <Image
-              src={item.imageUrl}
+              src={item.imageUrls[0]}
               alt={item.title}
               fill
               className="object-contain p-2"
