@@ -22,6 +22,10 @@ export function PhoneCard({ item }: Props) {
   const router = useRouter();
 
   const verDetalhesDispositivo = (id: string) => {
+    if (!id || id === "undefined" || id === "null") {
+      console.warn("ID inválido, não foi possível abrir detalhes:", id);
+      return;
+    }
     router.push(`/dispositivo/${id}`);
   };
 
@@ -36,7 +40,7 @@ export function PhoneCard({ item }: Props) {
       <CardContent className="flex flex-col items-center gap-2 p-2 flex-1">
         {/* Imagem com clique para ver detalhes */}
         <div
-          className="relative h-36 w-full bg-white/60 rounded-md cursor-pointer"
+          className="relative h-36 w-full bg-white/100 rounded-md cursor-pointer"
           onClick={() => verDetalhesDispositivo(item.id)}
         >
           {item.imageUrls[0] ? (

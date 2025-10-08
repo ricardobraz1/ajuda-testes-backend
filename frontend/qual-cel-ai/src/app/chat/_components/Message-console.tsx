@@ -78,7 +78,7 @@ const tooltips: Record<string, Record<string, string>> = {
 };
 
 export function Console() {
-  const { setCriterios, refreshPesquisa } = useDevice(); // usa o contexto
+  const { setCriterios } = useDevice(); // usa o contexto
   const [expanded, setExpanded] = useState(false);
   const [showExplosion, setShowExplosion] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
@@ -117,6 +117,7 @@ export function Console() {
       .map(([tipo, valor]) => ({ tipo, descricao: valor }));
 
     const textoLivre = textAreaValue.trim();
+
     if (textoLivre) {
       criteriosParaApi.push({
         tipo: "texto_livre",
@@ -131,7 +132,7 @@ export function Console() {
 
     // Atualiza o contexto global e dispara a pesquisa
     setCriterios(criteriosParaApi);
-    await refreshPesquisa();
+    //refreshPesquisa(); meio que nao precisava
   }
 
   useEffect(() => {
@@ -224,6 +225,17 @@ export function Console() {
                         <SelectValue placeholder={placeholderMap[tipo]} />
                       </SelectTrigger>
                       <SelectContent>
+                        <div className="px-2 py-1">
+                          <button
+                            type="button"
+                            onClick={() => handleSelectChange(tipo, "")}
+                            className="w-full text-left text-sm text-gray-500 hover:text-gray-700"
+                          >
+                            Limpar seleção
+                          </button>
+                        </div>
+                        <div className="border-t border-gray-200 my-1" />
+
                         {filterMappings[tipo].map((option) => (
                           <SelectItem
                             key={option.value}

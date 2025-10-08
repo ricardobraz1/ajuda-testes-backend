@@ -13,7 +13,8 @@ export default function DispositivoDetalhes() {
     ? params.dispositivo[0]
     : params?.dispositivo;
 
-  const { loading, error, getById, fetchDetail, dispositivoDetalhado } = useDevice();
+  const { loading, error, getById, fetchDetail, dispositivoDetalhado } =
+    useDevice();
 
   // Evita conflito de nome com o param
   const item = (id ? getById(id) : null) || dispositivoDetalhado;

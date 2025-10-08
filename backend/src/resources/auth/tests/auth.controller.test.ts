@@ -2,6 +2,8 @@ import request from "supertest";
 import express from "express";
 import session from "express-session";
 import authRouter from "../auth.router";
+import { mockUsers, newUserMockAuth } from "../../../tests/mocks/usuarios";
+import { compare } from "bcryptjs";
 import {
   mockUsers,
   newUserMockAuth,

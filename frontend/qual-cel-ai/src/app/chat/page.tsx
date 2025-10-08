@@ -1,4 +1,4 @@
-import { ClientSection } from "./_components/client-section";
+import { ClientSection } from "./_components/Client-section";
 
 export default function ChatPage() {
   return <ClientSection />;

@@ -20,6 +20,7 @@ const specMapping: Record<string, keyof PhoneSpecs> = {
   refresh_rate: "refreshRate",
 };
 
+
 // Mapeia as características do backend para o modelo PhoneSpecs
 function mapCaracteristicasToSpecs(
   caracteristicas: BackendCaracteristica[]
@@ -27,7 +28,7 @@ function mapCaracteristicasToSpecs(
   const specs: Partial<PhoneSpecs> = {};
 
   caracteristicas.forEach((item) => {
-    const tipo = item.caracteristica.tipo.toLowerCase();
+    const tipo = item.caracteristica.tipo?.toLowerCase().trim();
     const descricao = item.caracteristica.descricao;
 
     const specKey = specMapping[tipo];

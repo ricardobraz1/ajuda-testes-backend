@@ -1,6 +1,6 @@
 import { Response } from "express";
 import { Prisma } from "@prisma/client";
-import { StatusCodes, ReasonPhrases } from "http-status-codes";
+import { StatusCodes } from "http-status-codes";
 
 export const DefaultError = (res: Response, err: any) => {
   if (err instanceof Prisma.PrismaClientValidationError) {

@@ -1,11 +1,11 @@
 import { PrismaClient } from "@prisma/client";
 import { mockDeep, mockReset, DeepMockProxy } from "jest-mock-extended";
 
-import prisma from "../../database/prismaSingleton";
+import { prisma } from "../../database/prismaSingleton";
 
 jest.mock("../../database/prismaSingleton", () => ({
   __esModule: true,
-  default: mockDeep<PrismaClient>(),
+  prisma: mockDeep<PrismaClient>(),
 }));
 
 beforeEach(() => {
