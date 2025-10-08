@@ -20,12 +20,11 @@ model Dispositivo {
   createdAt     DateTime @default(now()) @map("dt_created_at")
   updatedAt     DateTime @updatedAt @map("dt_updated_at")
 
-  caracteristicas     CaracteristicaDispositivo[]
-  favoritos           Favorito[]
-  resultadosPesquisa  ResultadoPesquisa[]
-
+  caracteristicas Caracteristica_dispositivo[]
+  favoritos       Favorito[]
   @@index([modelo])
   @@unique([fabricante, modelo], name: "fabricante_modelo")
+  @@index([modelo])
   @@map("dispositivo")
 }
 
@@ -37,11 +36,12 @@ model Usuario {
   email      String   @unique @map("tx_email") @db.VarChar(100)
   celular    String   @unique @map("tx_celular") @db.VarChar(15)
   password   String   @map("tx_password") @db.VarChar(255)
-  tipo       String   @map("tx_tipo") @db.Char(1) @default("1") // 0 - Administrador | 1 - Usuário
+  tipo       String   @map("tx_tipo") @db.Char(1) @default("1") //0- Administrador 1- Usuário 2- Suporte
 
-  favoritos          Favorito[]
-  historicoPesquisas HistoricoPesquisa[]
-
+  
+  favoritos Favorito[]
+  pesquisas Pesquisa[]
+  
   @@index([username])
   @@map("usuario")
 }

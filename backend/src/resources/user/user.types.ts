@@ -7,7 +7,7 @@ export type CreateUsuarioDTO = Pick<
 
 export type UpdateUsuarioDTO = Pick<
   Usuario,
-  "username" | "nome" | "email" | "celular" | "tipo"
+  "username" | "nome" | "nascimento" | "email" | "celular" | "tipo"
 >;
 
 export type ChangePasswordDTO = {

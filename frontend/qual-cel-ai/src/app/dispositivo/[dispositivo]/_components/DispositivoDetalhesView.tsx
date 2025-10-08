@@ -26,7 +26,7 @@ export function DispositivoDetalhesView({
       <div className="mx-auto max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-12">
         <RenderDeviceImage
           title={dispositivo.title}
-          imageUrl={dispositivo.imageUrl}
+          imageUrl={dispositivo.imageUrls[0]}
         />
         <DeviceSpecs specs={dispositivo.specs} />
       </div>

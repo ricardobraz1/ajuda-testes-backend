@@ -12,7 +12,7 @@ router.use(
   dispositivoRouter
 );
 router.use(
-  "/usuarios",
+  "/users",
   // #swagger.tags = ['usuario']
   usuarioRouter
 );

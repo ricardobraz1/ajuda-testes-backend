@@ -22,8 +22,9 @@ jest.mock("../../../middlewares/isAuth.ts", () => ({
 jest.mock("../../../middlewares/canUpdateUser.ts", () => ({
   canUpdateUser: (req: any, res: any, next: any) => next(),
 }));
-jest.mock("../../../middlewares/isAdmin.ts", () => ({
-  isAdmin: (req: any, res: any, next: any) => next(),
+
+jest.mock("../../../middlewares/hasRole.ts", () => ({
+  hasRole: (roles: string[]) => (req: any, res: any, next: any) => next(),
 }));
 
 // ------------------------
