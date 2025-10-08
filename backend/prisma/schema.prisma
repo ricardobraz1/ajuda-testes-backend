@@ -20,9 +20,10 @@ model Dispositivo {
   createdAt     DateTime @default(now()) @map("dt_created_at")
   updatedAt     DateTime @updatedAt @map("dt_updated_at")
 
-  caracteristicas Caracteristica_dispositivo[]
-  favoritos       Favorito[]
-  @@index([modelo])
+  caracteristicas   CaracteristicaDispositivo[]
+  favoritos         Favorito[]
+  ResultadoPesquisa ResultadoPesquisa[]
+
   @@unique([fabricante, modelo], name: "fabricante_modelo")
   @@index([modelo])
   @@map("dispositivo")
@@ -36,12 +37,11 @@ model Usuario {
   email      String   @unique @map("tx_email") @db.VarChar(100)
   celular    String   @unique @map("tx_celular") @db.VarChar(15)
   password   String   @map("tx_password") @db.VarChar(255)
-  tipo       String   @map("tx_tipo") @db.Char(1) @default("1") //0- Administrador 1- Usuário 2- Suporte
+  tipo       String   @default("1") @map("tx_tipo") @db.Char(1) //0- Administrador 1- Usuário 2- Suporte
 
-  
   favoritos Favorito[]
-  pesquisas Pesquisa[]
-  
+  pesquisas HistoricoPesquisa[]
+
   @@index([username])
   @@map("usuario")
 }
@@ -58,8 +58,8 @@ model Caracteristica {
 }
 
 model CaracteristicaDispositivo {
-  idDispositivo    String @map("id_dispositivo")
-  idCaracteristica String @map("id_caracteristica")
+  idDispositivo    String @map("id_dispositivo") @db.Char(36)
+  idCaracteristica String @map("id_caracteristica") @db.Char(36)
 
   caracteristica Caracteristica @relation(fields: [idCaracteristica], references: [idCaracteristica], onDelete: Cascade)
   dispositivo    Dispositivo    @relation(fields: [idDispositivo], references: [idDispositivo], onDelete: Cascade)
@@ -71,9 +71,9 @@ model CaracteristicaDispositivo {
 
 model Favorito {
   idFavorito       String @id @default(uuid()) @map("id_favorito") @db.Char(36)
-  idUsuario        String @map("id_usuario")
-  idDispositivo    String @map("id_dispositivo")
-  idCaracteristica String @map("id_caracteristica")
+  idUsuario        String @map("id_usuario") @db.Char(36)
+  idDispositivo    String @map("id_dispositivo") @db.Char(36)
+  idCaracteristica String @map("id_caracteristica") @db.Char(36)
 
   usuario        Usuario                   @relation(fields: [idUsuario], references: [idUsuario], onDelete: Cascade)
   dispositivo    Dispositivo               @relation(fields: [idDispositivo], references: [idDispositivo], onDelete: Cascade)

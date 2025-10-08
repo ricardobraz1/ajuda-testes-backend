@@ -1,45 +1,28 @@
+"use client";
+
 import { useState, useEffect, useRef, UIEvent, useCallback } from "react";
 import type { ChatMsg } from "../_types/chat.types";
-import type { CriterioPesquisa } from "@/types/phones";
-import { useDispositivosContext } from "@/components/dispositivosProvider/dispositivosProvider";
+import { useDevice } from "@/hooks/useDevice";
 import { useIdGenerator } from "../_hooks/useIdGenerator";
 import { getHistorico } from "@/services/historico.service";
 import { mapDispositivoToPhoneItem } from "@/services/mappers/phone.mapper";
 
-/**
- * Hook customizado para gerenciar toda a lógica e estado do chat.
- *
- * Este hook é responsável por:
- * - Gerenciar o estado das mensagens (`messages`).
- * - Carregar o histórico inicial de mensagens.
- * - Implementar a paginação ao rolar para o topo.
- * - Lidar com o envio de novas pesquisas (`handleRecommend`).
- * - Processar as respostas da busca de dispositivos, atualizando as mensagens.
- * - Gerenciar estados de erro e carregamento.
- */
 export function useChatManager() {
   const [messages, setMessages] = useState<ChatMsg[]>([]);
-  const [error, setError] = useState<string | null>(null);
-
-  // Estado para controle da paginação do histórico
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
-
-  // Referências para o controle do scroll
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-
-  // Contexto para busca de novos dispositivos
-  const {
-    dispositivos,
-    isLoading: isSearching,
-    isError,
-    setCriterios,
-  } = useDispositivosContext();
   const generateId = useIdGenerator("msg");
 
-  // Efeito para carregar o histórico inicial de mensagens
+  const {
+    dispositivosPesquisa,
+    loading: isSearching,
+    error: deviceError,
+    criterios,
+  } = useDevice();
+
   useEffect(() => {
     async function carregarHistoricoInicial() {
       setIsLoadingHistory(true);
@@ -64,80 +47,82 @@ export function useChatManager() {
               return [userMsg, assistantMsg];
             })
             .flat();
-
           setMessages(historicoMsgs);
           setCurrentPage(response.meta.currentPage);
           setTotalPages(response.meta.totalPages);
         }
       } catch (err) {
         console.error("Erro ao carregar histórico inicial:", err);
-        setError("Não foi possível carregar o histórico.");
       } finally {
         setIsLoadingHistory(false);
       }
     }
     carregarHistoricoInicial();
-  }, []); // Dependência vazia para rodar apenas uma vez
+  }, []);
 
-  // Efeito para rolar para o final quando novas mensagens chegam
   useEffect(() => {
-    if (!isLoadingHistory) {
-      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    }
-  }, [messages, isLoadingHistory]);
+    if (!criterios?.length || isLoadingHistory) return;
 
-  // Efeito para lidar com o resultado da busca de dispositivos
+    const userMsg: ChatMsg = {
+      id: generateId(),
+      role: "user",
+      criterios: criterios,
+    };
+    const loadingMsg: ChatMsg = {
+      id: generateId(),
+      role: "assistant",
+      type: "loading",
+    };
+    setMessages((prev) => [...prev, userMsg, loadingMsg]);
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [criterios, generateId]); // isLoadingHistory e desconsiderado por enquanto
+
   useEffect(() => {
-    // Retorna cedo se não houve uma busca ativa
-    if (!isSearching && !isError && dispositivos.length === 0) {
-      return;
-    }
+    if (isSearching || isLoadingHistory) return;
 
-    // Procede apenas quando a busca termina (isSearching se torna false)
-    if (!isSearching) {
-      setMessages((prevMessages) => {
-        const newMsgs = [...prevMessages];
-        const loadingIndex = newMsgs.findIndex(
-          (m) => m.role === "assistant" && m.type === "loading"
-        );
+    setMessages((prev) => {
+      const loadingIndex = prev.findIndex(
+        (m) => m.role === "assistant" && m.type === "loading"
+      );
+      if (loadingIndex === -1) return prev;
 
-        if (loadingIndex === -1) return prevMessages; // Nenhuma mensagem de loading para substituir
+      const newMsgs = [...prev];
+      if (deviceError) {
+        newMsgs[loadingIndex] = {
+          id: generateId(),
+          role: "assistant",
+          type: "text",
+          content: "Ocorreu um erro ao buscar os dispositivos.",
+        };
+      } else if (dispositivosPesquisa.length > 0) {
+        newMsgs[loadingIndex] = {
+          id: generateId(),
+          role: "assistant",
+          type: "cards",
+          items: dispositivosPesquisa,
+        };
+      } else {
+        newMsgs[loadingIndex] = {
+          id: generateId(),
+          role: "assistant",
+          type: "text",
+          content: "Não encontrei nenhum dispositivo com esses critérios.",
+        };
+      }
+      return newMsgs;
+    });
 
-        if (isError) {
-          setError("Ocorreu um erro ao buscar dispositivos.");
-          return newMsgs.filter((_, index) => index !== loadingIndex);
-        }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isSearching, dispositivosPesquisa, deviceError, generateId]); // Ignoramos isLoadingHistory intencionalmente
 
-        if (dispositivos.length > 0) {
-          newMsgs[loadingIndex] = {
-            id: generateId(),
-            role: "assistant",
-            type: "cards",
-            items: dispositivos,
-          };
-        } else {
-          newMsgs[loadingIndex] = {
-            id: generateId(),
-            role: "assistant",
-            type: "text",
-            content: "Não encontrei nenhum dispositivo com esses critérios.",
-          };
-        }
-        return newMsgs;
-      });
-    }
-  }, [isSearching, isError, dispositivos, generateId]);
-
-  // Carrega mais mensagens ao rolar para o topo
+  // Paginação do histórico
   const handleScrollToTop = useCallback(
     async (target: HTMLDivElement) => {
-      // Previne múltiplas chamadas enquanto uma já está em andamento
       if (isLoadingHistory || currentPage >= totalPages) return;
-
       setIsLoadingHistory(true);
       const nextPage = currentPage + 1;
       const { scrollHeight: oldScrollHeight } = target;
-
       try {
         const response = await getHistorico(nextPage, 10);
         if (response.data?.length) {
@@ -159,21 +144,15 @@ export function useChatManager() {
               return [userMsg, assistantMsg];
             })
             .flat();
-          //refinar isso aqui depois,  ta meio gambiarrado kkk
+
           setMessages((prev) => {
-            //Combina as mensagens antigas com as novas
             const combined = [...newHistoryMsgs.reverse(), ...prev];
             const uniqueIds = new Set<string>();
-
-            //Filtra o array combinado, mantendo apenas mensagens com ID único
             const uniqueMessages = combined.filter((msg) => {
-              if (uniqueIds.has(msg.id)) {
-                return false;
-              }
+              if (uniqueIds.has(msg.id)) return false;
               uniqueIds.add(msg.id);
               return true;
             });
-
             return uniqueMessages;
           });
 
@@ -197,34 +176,17 @@ export function useChatManager() {
     }
   };
 
-  // Função para adicionar uma nova pesquisa ao chat
-  const handleRecommend = useCallback(
-    (newCriterios: CriterioPesquisa[]) => {
-      setError(null);
-      setCriterios(newCriterios); // Dispara a busca no DispositivosContext
-
-      const userMsg: ChatMsg = {
-        id: generateId(),
-        role: "user",
-        criterios: newCriterios,
-      };
-      const loadingMsg: ChatMsg = {
-        id: generateId(),
-        role: "assistant",
-        type: "loading",
-      };
-
-      setMessages((prev) => [...prev, userMsg, loadingMsg]);
-    },
-    [generateId, setCriterios]
-  );
+  useEffect(() => {
+    if (!isLoadingHistory) {
+      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    }
+  }, [messages, isLoadingHistory]);
 
   return {
     messages,
-    error,
+    error: deviceError,
     isLoadingHistory,
     isSearching,
-    handleRecommend,
     handleScroll,
     scrollContainerRef,
     messagesEndRef,

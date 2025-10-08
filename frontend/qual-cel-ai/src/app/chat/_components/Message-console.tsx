@@ -78,7 +78,7 @@ const tooltips: Record<string, Record<string, string>> = {
 };
 
 export function Console() {
-  const { setCriterios, refreshPesquisa } = useDevice(); // usa o contexto
+  const { setCriterios } = useDevice(); // usa o contexto
   const [expanded, setExpanded] = useState(false);
   const [showExplosion, setShowExplosion] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
@@ -132,7 +132,7 @@ export function Console() {
 
     // Atualiza o contexto global e dispara a pesquisa
     setCriterios(criteriosParaApi);
-    await refreshPesquisa();
+    //refreshPesquisa(); meio que nao precisava
   }
 
   useEffect(() => {
