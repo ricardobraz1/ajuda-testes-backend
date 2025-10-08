@@ -13,7 +13,7 @@ import crypto from "crypto";
 declare module "express-session" {
   interface SessionData {
     uid: string; // id do usuário logado
-    userTypeId: string; // tipo do usuário (ex: "0" admin, "1" usuário)
+    userTypeId: string; // tipo do usuário (ex: "0" admin, "1" usuário, "2" suporte)
   }
 }
 

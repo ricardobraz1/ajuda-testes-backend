@@ -3,28 +3,28 @@ import { Usuario } from "@prisma/client";
 export const mockUsers: Usuario[] = [
   {
     idUsuario: "0d5b3397-8697-42fa-8b5f-c65efb6b653e",
-    username: "Luciano.Stamm",
+    username: "luciano.ltamm",
     nome: "Eddie Borer",
     nascimento: new Date("2000-03-02"),
-    email: "Bethany.Bosco14@gmail.com",
+    email: "bethany.bosco14@gmail.com",
     celular: "5592977777777",
-    password: "$2b$10$.a8UVZKlrwvjkyd3g43eoegVwyJlDnfhYav8ZcBId/vrKJUzTqb/a",
+    password: "12345Ab@",
     tipo: "0",
   },
   {
     idUsuario: "422496bb-b726-4351-bb8b-5b5faadb425d",
-    username: "Brielle_Bergnaum",
+    username: "brielle_bergnaum",
     nome: "Olive Rohan",
     nascimento: new Date("2001-01-23"),
-    email: "Graciela_Kunde@yahoo.com",
+    email: "graciela_kunde@yahoo.com",
     celular: "5592977777779",
-    password: "$2b$10$.F5SqUnFq3mXyQQIU5GRReITW55lmDerg7x7wt4NnChNa5lLskHgu",
+    password: "12345Ab@",
     tipo: "1",
   },
 ];
 
 export const newUserMock = {
-  username: "novoUser",
+  username: "novouser",
   nome: "Novo Usuário",
   nascimento: new Date("2000-01-01"),
   email: "novo@teste.com",
@@ -35,7 +35,7 @@ export const newUserMock = {
 
 // Novo usuário para testes de fluxo de erro ou criação única
 export const anotherUserMock = {
-  username: "usuarioUnicoErro",
+  username: "usuario.unico.erro",
   nome: "Usuário Teste Erro",
   nascimento: new Date("1999-05-05"),
   email: "erro@teste.com",
@@ -45,7 +45,7 @@ export const anotherUserMock = {
 };
 
 export const newUserMockAuth = {
-  username: "novoUser",
+  username: "novouser",
   nome: "Novo Usuário",
   nascimento: new Date("2000-01-01"),
   email: "novo@teste.com",
@@ -55,7 +55,7 @@ export const newUserMockAuth = {
 
 // Novo usuário para testes de fluxo de erro ou criação única
 export const anotherUserMockAuth = {
-  username: "usuarioUnicoErro",
+  username: "usuario_unico_erro",
   nome: "Usuário Teste Erro",
   nascimento: new Date("1999-05-05"),
   email: "erro@teste.com",
