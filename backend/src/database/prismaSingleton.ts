@@ -1,6 +1,5 @@
 import { PrismaClient } from "@prisma/client";
 
-// Cria um "cache" global para evitar multiplas instancias no modo dev
 const globalForPrisma = globalThis as unknown as {
   prisma: PrismaClient | undefined;
 };

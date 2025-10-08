@@ -1,28 +1,36 @@
 import swaggerAutogen from "swagger-autogen";
 import dotenv from "dotenv";
+import { Usuario } from "@prisma/client";
 
 dotenv.config();
 
 const doc = {
-    info: {title: "API da Loja virtual",description: "Documentação da API",},
-    host: `${process.env.HOST}:${process.env.PORT}`,
-    definitions: {
-        CreateProductDto: {
-            name: "Modern Soft Sausages",
-            price: 2699.0,
-            stockQuantity: 9,
-        },
-        Product: {
-            id: "8a2053de-5d92-4c43-97c0-c9b2b0d56703",
-            name: "Modern Soft Sausages",
-            price: 2699.0,
-            stockQuantity: 9,
-            createdAt: "2023-11-07T19:27:15.645Z",
-            updatedAt: "2023-11-07T19:27:15.645Z",
-        },
+  info: { title: "Moto Match", description: "Documentação da API" },
+  host: `${process.env.HOST}:${process.env.PORT}`,
+  definitions: {
+    CreateUsuarioDTO: {
+      username: "usuario001",
+      nome: "Joao da Silva Pereira",
+      nascimento: "2000-01-10",
+      email: "joao@motomatch.com",
+      celular: "5592988888888",
     },
+    UpdateUsuarioDTO: {
+      username: "usuario001",
+      nome: "Joao da Silva Pereira",
+      email: "joao@motomatch.com",
+      celular: "5592988888888",
+    },
+    Usuario: {
+      id: "8a2053de-5d92-4c43-97c0-c9b2b0d56703",
+      username: "usuario001",
+      nome: "Joao da Silva Pereira",
+      nascimento: "2000-01-10",
+      email: "joao@motomatch.com",
+      celular: "5592988888888",
+    },
+  },
 };
-
 
 const outputFile = "./swagger-output.json";
 const routes = ["./src/router/index.ts"];

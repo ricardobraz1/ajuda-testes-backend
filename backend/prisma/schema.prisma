@@ -13,79 +13,83 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-
 model Dispositivo {
-  idDispositivo     String      @id @default(uuid()) @db.Char(36) @map("id_dispositivo")
-  fabricante        String      @db.VarChar(40) @map("tx_fabricante")
-  modelo            String      @db.VarChar(100) @map("tx_modelo")
-  CreatedAt         DateTime    @default(now()) @map("dt_created_at")
-  UpdatedAt         DateTime   @updatedAt @map("dt_updated_at")
+  idDispositivo String   @id @default(uuid()) @map("id_dispositivo") @db.Char(36)
+  fabricante    String   @map("tx_fabricante") @db.VarChar(40)
+  modelo        String   @map("tx_modelo") @db.VarChar(100)
+  photos        Json?
+  CreatedAt     DateTime @default(now()) @map("dt_created_at")
+  UpdatedAt     DateTime @updatedAt @map("dt_updated_at")
 
-  caracteristicas   Caracteristica_dispositivo[]
-  favoritos         Favorito[]
-
+  caracteristicas Caracteristica_dispositivo[]
+  favoritos       Favorito[]
+  @@index([modelo])
   @@unique([fabricante, modelo], name: "fabricante_modelo")
   @@map("dispositivo")
 }
 
 model Usuario {
-  idUsuario     String       @id @default(uuid()) @db.Char(36) @map("id_usuario")
-  username      String       @unique @db.VarChar(30) @map("tx_username")
-  nome          String       @db.VarChar(45) @map("tx_nome")
-  nascimento    DateTime     @db.Date @map("dt_nascimento") 
-  tipo          String       @db.Char(1) @map("tx_tipo") //0 - Administrador 1- Usuário
+  idUsuario  String   @id @default(uuid()) @map("id_usuario") @db.Char(36)
+  username   String   @unique @map("tx_username") @db.VarChar(30)
+  nome       String   @map("tx_nome") @db.VarChar(100)
+  nascimento DateTime @map("dt_nascimento") @db.Date
+  email      String   @unique @map("tx_email") @db.VarChar(100)
+  celular    String   @unique @map("tx_celular") @db.VarChar(15)
+  password   String   @map("tx_password") @db.VarChar(255)
+  tipo       String   @map("tx_tipo") @db.Char(1) @default("1") //0 - Administrador 1- Usuário
 
-  favoritos     Favorito[]
-  pesquisas     Pesquisa[]
-
+  
+  favoritos Favorito[]
+  pesquisas Pesquisa[]
+  
+  @@index([username])
   @@map("usuario")
 }
 
 model Caracteristica {
-  idCaracteristica    String      @id @default(uuid()) @db.Char(36) @map("id_caracteristica")
-  tipo                String      @db.VarChar(45) @map("tx_tipo")  
-  descricao           String      @db.VarChar(45) @map("tx_descricao") 
+  idCaracteristica String @id @default(uuid()) @map("id_caracteristica") @db.Char(36)
+  tipo             String @map("tx_tipo") @db.VarChar(45)
+  descricao        String @map("tx_descricao") @db.VarChar(45)
 
-  dispositivos     Caracteristica_dispositivo[]
-  pesquisas        Pesquisa[]
+  dispositivos Caracteristica_dispositivo[]
+  pesquisas    Pesquisa[]
 
   @@unique([tipo, descricao], name: "tipo_descricao")
   @@map("caracteristica")
 }
 
 model Caracteristica_dispositivo {
-  idDispositivo     String    @map("id_dispositivo")
-  idCaracteristica  String    @map("id_caracteristica")
+  idDispositivo    String @map("id_dispositivo")
+  idCaracteristica String @map("id_caracteristica")
 
-  caracteristica    Caracteristica @relation(fields: [idCaracteristica], references: [idCaracteristica])
-  dispositivo       Dispositivo    @relation(fields: [idDispositivo], references: [idDispositivo], onDelete: Cascade)
-  favoritos         Favorito[]
+  caracteristica Caracteristica @relation(fields: [idCaracteristica], references: [idCaracteristica])
+  dispositivo    Dispositivo    @relation(fields: [idDispositivo], references: [idDispositivo], onDelete: Cascade)
+  favoritos      Favorito[]
 
   @@id([idDispositivo, idCaracteristica])
   @@map("caracteristica_dispositivo")
 }
 
 model Favorito {
-  idFavorito        String   @id @default(uuid()) @db.Char(36) @map("id_favorito")
-  idUsuario         String   @map("id_usuario")
-  idDispositivo     String   @map("id_dispositivo")
-  idCaracteristica  String   @map("id_caracteristica")
+  idFavorito       String @id @default(uuid()) @map("id_favorito") @db.Char(36)
+  idUsuario        String @map("id_usuario")
+  idDispositivo    String @map("id_dispositivo")
+  idCaracteristica String @map("id_caracteristica")
 
-  usuario           Usuario        @relation(fields: [idUsuario], references: [idUsuario])
-  dispositivo       Dispositivo    @relation(fields: [idDispositivo], references: [idDispositivo], onDelete: Cascade)
-  catDispositivo    Caracteristica_dispositivo @relation(fields: [idDispositivo, idCaracteristica], references: [idDispositivo, idCaracteristica], onDelete: Cascade)
+  usuario        Usuario                    @relation(fields: [idUsuario], references: [idUsuario])
+  dispositivo    Dispositivo                @relation(fields: [idDispositivo], references: [idDispositivo], onDelete: Cascade)
+  catDispositivo Caracteristica_dispositivo @relation(fields: [idDispositivo, idCaracteristica], references: [idDispositivo, idCaracteristica], onDelete: Cascade)
 
   @@map("favorito")
 }
 
 model Pesquisa {
-  idPesquisa       String   @id @default(uuid()) @db.Char(36) @map("id_pesquisa")
-  idUsuario        String   @map("id_usuario")
-  idCaracteristica String   @map("id_caracteristica")
+  idPesquisa       String @id @default(uuid()) @map("id_pesquisa") @db.Char(36)
+  idUsuario        String @map("id_usuario")
+  idCaracteristica String @map("id_caracteristica")
 
-  usuario          Usuario        @relation(fields: [idUsuario], references: [idUsuario])
-  caracteristica   Caracteristica @relation(fields: [idCaracteristica], references: [idCaracteristica])
+  usuario        Usuario        @relation(fields: [idUsuario], references: [idUsuario])
+  caracteristica Caracteristica @relation(fields: [idCaracteristica], references: [idCaracteristica])
 
   @@map("pesquisa")
 }
-

@@ -1,5 +1,10 @@
-export type Hex = `#${string}`;
+// Tipos para fotos
+export interface Foto {
+  title: string;
+  src: string;
+}
 
+// Tipos das características, com chave dinâmica
 export interface PhoneSpecs {
   storage?: string; // ROM
   ram?: string;
@@ -9,16 +14,21 @@ export interface PhoneSpecs {
   benchmark?: string;
   processor?: string;
   refreshRate?: string;
+  secondary_camera?: string;
+  tertiary_camera?: string;
+  front_camera?: string;
+  [key: string]: string | undefined; // Aceita qualquer outra característica adicional
 }
 
+// Tipo para um item de telefone (PhoneItem)
 export interface PhoneItem {
   id: string;
   title: string;
-  imageUrl?: string;
+  imageUrls: string[];  // Agora é um array para suportar todas as imagens
   specs: PhoneSpecs;
 }
 
-// Como os dados chegam da API
+// Tipos para as características recebidas do backend
 export interface BackendCaracteristicaAninhada {
   idCaracteristica: string;
   tipo: string;
@@ -31,14 +41,16 @@ export interface BackendCaracteristica {
   caracteristica: BackendCaracteristicaAninhada;
 }
 
+// Tipo para dispositivo do backend
 export interface BackendDispositivo {
   idDispositivo: string;
   fabricante: string;
   modelo: string;
+  photos: Foto[];
   caracteristicas: BackendCaracteristica[];
 }
 
-// Tipo para o corpo da requisicao da API
+// Tipo para o corpo da requisição da API
 export interface CriterioPesquisa {
   tipo: string;
   descricao: string;

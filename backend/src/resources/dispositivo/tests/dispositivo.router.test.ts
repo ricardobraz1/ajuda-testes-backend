@@ -13,10 +13,14 @@ jest.mock("../dispositivo.controller", () => ({
   __esModule: true,
   default: {
     index: jest.fn((req, res) => res.status(200).json([{ id: "1" }])),
-    create: jest.fn((req, res) => res.status(201).json({ id: "1", ...req.body })),
+    create: jest.fn((req, res) =>
+      res.status(201).json({ id: "1", ...req.body })
+    ),
     createMany: jest.fn((req, res) => res.status(201).json(req.body)),
     read: jest.fn((req, res) => res.status(200).json({ id: req.params.id })),
-    update: jest.fn((req, res) => res.status(200).json({ id: req.params.id, ...req.body })),
+    update: jest.fn((req, res) =>
+      res.status(200).json({ id: req.params.id, ...req.body })
+    ),
     remove: jest.fn((req, res) => res.status(204).send()),
     pesquisa: jest.fn((req, res) => res.status(200).json([{ id: "99" }])),
   },
@@ -27,9 +31,9 @@ app.use(express.json());
 app.use("/dispositivos", router);
 
 describe("Dispositivo Router", () => {
-  it("POST /dispositivos/pesquisa chama controller.pesquisa", async () => {
+  it("POST /dispositivos/pesquisar chama controller.pesquisa", async () => {
     const response = await request(app)
-      .post("/dispositivos/pesquisa")
+      .post("/dispositivos/pesquisar")
       .send({ caracteristicas: [{ tipo: "RAM", descricao: "8GB" }] });
 
     expect(response.status).toBe(200);

@@ -1,83 +1,31 @@
 //importacao de da instancia global do banco
+import { Prisma } from "@prisma/client";
 import prisma from "../../database/prismaSingleton";
+import axios, { AxiosResponse } from "axios";
 
 import {
   CreateDispositivoDTO,
   PesquisaDispositivoDTO,
+  CriterioPesquisa,
+  Part,
+  Candidate,
+  GenerateContentResponse,
 } from "./dispositivo.types";
 
-// Funcao auxiliar para extrair numeros de strings
-const parseValue = (descricao: string): number | null => {
-  const numericPart = descricao.replace(/[^0-9.,]/g, "").replace(",", ".");
-  if (numericPart) {
-    return parseFloat(numericPart);
-  }
-  return null;
-};
+const allowedTypes = [
+  "ram",
+  "rom",
+  "battery",
+  "benchmark",
+  "screen_size",
+  "main_camera",
+  "secondary_camera",
+  "tertiary_camera",
+  "front_camera",
+  "refresh_rate",
+  "processor",
+];
 
-export async function findMatchingDispositivos(
-  criterios: PesquisaDispositivoDTO["caracteristicas"]
-) {
-  const allDispositivos = await getAllDispositivos();
-  const scoredDispositivos = [];
-
-  const numericTypes = new Set([
-    "ram",
-    "rom",
-    "camera",
-    "benchmark",
-    "tela",
-    "bateria",
-  ]);
-
-  // Normaliza criterios/ filtros
-  const criteriosNormalizados = criterios.map((criterio) => ({
-    tipo: criterio.tipo.toLowerCase(),
-    descricao: criterio.descricao.toLowerCase(),
-    valor: parseValue(criterio.descricao),
-  }));
-
-  for (const dispositivo of allDispositivos) {
-    // Converte caracteristicas em um Map para busca
-    const caracteristicasMap = new Map(
-      dispositivo.caracteristicas.map((c) => [
-        c.caracteristica.tipo.toLowerCase(),
-        c.caracteristica.descricao,
-      ])
-    );
-
-    let score = 0;
-
-    for (const criterio of criteriosNormalizados) {
-      const caracteristicaDesc = caracteristicasMap.get(criterio.tipo);
-
-      if (!caracteristicaDesc) continue;
-
-      if (numericTypes.has(criterio.tipo)) {
-        const valorDispositivo = parseValue(caracteristicaDesc);
-        if (
-          criterio.valor !== null &&
-          valorDispositivo !== null &&
-          valorDispositivo >= criterio.valor
-        ) {
-          score++;
-        }
-      } else {
-        // Comparacao textual exata
-        if (caracteristicaDesc.toLowerCase() === criterio.descricao) {
-          score++;
-        }
-      }
-    }
-
-    // so entra se bateu todos os criterios
-    if (score === criteriosNormalizados.length) {
-      scoredDispositivos.push(dispositivo);
-    }
-  }
-
-  return scoredDispositivos.slice(0, 3);
-}
 
 /**
  * Retorna todos os dispositivos cadastrados,
@@ -101,7 +49,7 @@ export async function createDispositivo(dispositivo: CreateDispositivoDTO) {
   const existente = await prisma.dispositivo.findFirst({
     where: {
       fabricante: dispositivo.fabricante,
-      modelo: dispositivo.modelo,
+      modelo: dispositivo.modelo
     },
   });
   if (existente) {
@@ -132,6 +80,7 @@ export async function createDispositivo(dispositivo: CreateDispositivoDTO) {
     data: {
       fabricante: dispositivo.fabricante,
       modelo: dispositivo.modelo,
+      photos: dispositivo.photos as Prisma.InputJsonValue,
       caracteristicas: {
         create: caracteristicas,
       },
@@ -179,6 +128,7 @@ export async function updateDispositivo(
       data: {
         fabricante: data.fabricante,
         modelo: data.modelo,
+        photos: data.photos as Prisma.InputJsonValue,
         caracteristicas: data.caracteristicas
           ? {
               deleteMany: {},
@@ -307,6 +257,7 @@ export async function createManyDispositivos(
     data: dispositivos.map((d) => ({
       fabricante: d.fabricante,
       modelo: d.modelo,
+      photos: d.photos as Prisma.InputJsonValue,
     })),
   });
 
@@ -362,4 +313,293 @@ export async function createManyDispositivos(
       },
     },
   });
+}
+
+// NOVA
+// Função auxiliar para extrair números de strings
+const parseValue = (descricao: string): number | null => {
+  const numericPart = descricao.replace(/[^0-9.,]/g, "").replace(",", ".");
+  if (numericPart) {
+    return parseFloat(numericPart);
+  }
+  return null;
+};
+
+export async function findMatchingDispositivos(
+  criterios: PesquisaDispositivoDTO["caracteristicas"]
+) {
+  if (!criterios || criterios.length === 0) {
+    throw new Error("Critérios de pesquisa são obrigatórios.");
+  }
+
+  // Busca todos os dispositivos
+  const allDispositivos = await getAllDispositivos();
+  const scoredDispositivos: { dispositivo: any; score: number }[] = [];
+
+  // Tipos que devem ser tratados numericamente
+  const numericTypes = new Set([
+    "screen_size",
+    "ram",
+    "rom",
+    "battery",
+    "benchmark",
+    "main_camera",
+    "secondary_camera",
+    "tertiary_camera",
+    "front_camera",
+    "refresh_rate",
+  ]);
+
+  // Normaliza critérios: tipo, descrição, valor numérico
+  const criteriosNormalizados = criterios.map((c) => ({
+    tipo: c.tipo.toLowerCase(),
+    descricao: c.descricao.toLowerCase(),
+    valor: parseValue(c.descricao),
+  }));
+
+  for (const dispositivo of allDispositivos) {
+    const caracteristicasMap = new Map(
+      dispositivo.caracteristicas.map((c) => [
+        c.caracteristica.tipo.toLowerCase(),
+        c.caracteristica.descricao,
+      ])
+    );
+
+    let score = 0;
+
+    for (const criterio of criteriosNormalizados) {
+      const caracteristicaDesc = caracteristicasMap.get(criterio.tipo);
+      if (!caracteristicaDesc) continue;
+
+      if (numericTypes.has(criterio.tipo)) {
+        const valorDispositivo = parseValue(caracteristicaDesc);
+        if (
+          criterio.valor !== null &&
+          valorDispositivo !== null &&
+          valorDispositivo >= criterio.valor
+        ) {
+          score++;
+        }
+      } else {
+        // Comparação textual exata
+        if (caracteristicaDesc.toLowerCase() === criterio.descricao) {
+          score++;
+        }
+      }
+    }
+
+    // Guarda dispositivo e score
+    scoredDispositivos.push({ dispositivo, score });
+  }
+
+  // Ordena pelo score decrescente
+  scoredDispositivos.sort((a, b) => b.score - a.score);
+
+  // Retorna top 3, adicionando matchScore percentual
+  return scoredDispositivos.slice(0, 3).map((s) => ({
+    ...s.dispositivo,
+    matchScore: (s.score / criteriosNormalizados.length) * 100, // percentual
+  }));
+}
+
+
+
+
+// ANTIGA
+// // Funcao auxiliar para extrair numeros de strings
+// const parseValue = (descricao: string): number | null => {
+//   const numericPart = descricao.replace(/[^0-9.,]/g, "").replace(",", ".");
+//   if (numericPart) {
+//     return parseFloat(numericPart);
+//   }
+//   return null;
+// };
+
+// export async function findMatchingDispositivos(
+//   criterios: PesquisaDispositivoDTO["caracteristicas"]
+// ) {
+//   if (!criterios || criterios.length === 0) {
+//     throw new Error("Critérios de pesquisa são obrigatórios.");
+//   }
+
+//   // Busca todos os dispositivos
+//   const allDispositivos = await getAllDispositivos();
+//   const scoredDispositivos = [];
+
+//   const numericTypes = new Set([
+//     "ram",
+//     "rom",
+//     "camera",
+//     "benchmark",
+//     "tela",
+//     "bateria",
+//   ]);
+
+//   // Normaliza criterios/ filtros
+//   const criteriosNormalizados = criterios.map((criterio) => ({
+//     tipo: criterio.tipo.toLowerCase(),
+//     descricao: criterio.descricao.toLowerCase(),
+//     valor: parseValue(criterio.descricao),
+//   }));
+
+//   for (const dispositivo of allDispositivos) {
+//     // Converte caracteristicas em um Map para busca
+//     const caracteristicasMap = new Map(
+//       dispositivo.caracteristicas.map((c) => [
+//         c.caracteristica.tipo.toLowerCase(),
+//         c.caracteristica.descricao,
+//       ])
+//     );
+
+//     let score = 0;
+
+//     for (const criterio of criteriosNormalizados) {
+//       const caracteristicaDesc = caracteristicasMap.get(criterio.tipo);
+
+//       if (!caracteristicaDesc) continue;
+
+//       if (numericTypes.has(criterio.tipo)) {
+//         const valorDispositivo = parseValue(caracteristicaDesc);
+//         if (
+//           criterio.valor !== null &&
+//           valorDispositivo !== null &&
+//           valorDispositivo >= criterio.valor
+//         ) {
+//           score++;
+//         }
+//       } else {
+//         // Comparacao textual exata
+//         if (caracteristicaDesc.toLowerCase() === criterio.descricao) {
+//           score++;
+//         }
+//       }
+//     }
+
+//     // so entra se bateu todos os criterios
+//     if (score === criteriosNormalizados.length) {
+//       scoredDispositivos.push(dispositivo);
+//     }
+//   }
+
+//   return scoredDispositivos.slice(0, 3);
+// }
+
+
+
+
+export class GeminiService {
+  static async extract(text: string): Promise<CriterioPesquisa[]> {
+    const prompt = `
+      Você é um extrator de critérios técnicos para celulares.  
+      Sua única saída deve ser **um JSON válido**, nada além disso.
+
+      Formato de saída:
+      [
+        { "tipo": "um dos tipos permitidos", "descricao": "valor convertido" }
+      ]
+
+      Tipos permitidos: ${allowedTypes.join(", ")}
+
+      Instruções críticas:
+      - Extraia **todas** as informações possíveis que o usuário mencionar, mesmo que sejam vagas, aproximadas ou em sinônimos.
+      - Se o usuário falar sobre mais de uma característica (ex.: RAM, bateria, câmera, processador, tela), extraia todas em entradas separadas no JSON.
+      - Se houver múltiplos detalhes sobre câmeras (principal, frontal, etc.), extraia em campos distintos.
+      - Nunca descarte uma informação relevante. Se não tiver certeza absoluta de onde mapear, escolha o tipo mais próximo da lista.
+      - Se o valor não estiver nos mapeamentos, normalize para o mais parecido. Exemplo: “tela gigante” → “6.8”.
+      - Se o usuário citar nomes técnicos (ex.: processador Snapdragon), retorne exatamente o texto citado.
+      - Só use os tipos da lista; se não encontrar correspondência, ignore a informação.  
+      - Se nada for encontrado, retorne pelo menos uma caracteristica mais proxima do que o usuario pedir.
+
+      Conversão de descrições vagas para valores (usar exatamente como abaixo):
+
+      RAM:
+        - "básica" → 4
+        - "intermediária" → 6
+        - "boa", "ótima" → 8
+        - "excelente", "topo" → 12
+
+      ROM:
+        - "baixo" → 64
+        - "intermediário" → 128
+        - "grande espaço" → 256
+        - "muito espaço", "máximo" → 512
+
+      Bateria:
+        - "uso leve", "bateria fraca" → 4000
+        - "uso moderado", "bateria ok" → 4500
+        - "boa bateria", "dura o dia todo" → 5000
+        - "muita bateria", "dura mais de um dia" → 6000
+
+      Benchmark:
+        - "básico" → 400000
+        - "intermediário" → 700000
+        - "avançado" → 1000000
+        - "topo de linha", "máximo desempenho" → 1500000
+
+      Tela (screen_size):
+        - "pequena" → 5.5
+        - "média" → 6.0
+        - "grande" → 6.5
+        - "muito grande", "gigante" → 6.8
+
+      Câmeras:
+        - "fraca" → 8~12
+        - "razoável" → 12~20
+        - "boa" → 50
+        - "top" → 64+
+
+      Refresh Rate:
+        - "normal" → 60
+        - "boa" → 90
+        - "ótima" → 120
+
+      Processador:
+        - Retorne o nome citado pelo usuário, sem alteração.
+
+      Exemplo de comportamento:
+      Usuário: "quero celular com 6GB RAM, tela gigante, bateria que dure o dia todo e câmera frontal boa"
+      Saída:
+      [
+        { "tipo": "ram", "descricao": "6" },
+        { "tipo": "screen_size", "descricao": "6.8" },
+        { "tipo": "battery", "descricao": "5000" },
+        { "tipo": "front_camera", "descricao": "50" }
+      ]
+
+      Texto do usuário: """${text}"""
+      `;
+    const URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`;
+
+    const body = { contents: [{ parts: [{ text: prompt }] }] };
+
+    const res: AxiosResponse<GenerateContentResponse> = await axios.post(
+      URL,
+      body,
+      {
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": process.env.GEMINI_API_KEY ?? "",
+        },
+      }
+    );
+
+    const raw = res.data.candidates?.[0]?.content?.parts?.[0]?.text ?? "[]";
+
+    let parsed: unknown;
+    try {
+      parsed = JSON.parse(raw);
+    } catch {
+      const match = raw.match(/\[[\s\S]*\]/);
+      parsed = match ? JSON.parse(match[0]) : [];
+    }
+
+    const clean = Array.isArray(parsed)
+      ? parsed.filter(
+          (item: any) =>
+            item && typeof item === "object" && allowedTypes.includes(item.tipo)
+        )
+      : [];
+
+    return clean;
+  }
 }
