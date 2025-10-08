@@ -89,7 +89,7 @@ export default function Navbar() {
                     <ul className="absolute top-full mt-1 left-0 w-40 bg-white border rounded shadow-md">
                       <li>
                         <Link
-                          href="/users"
+                          href="/admin/users"
                           className="block px-4 py-2 hover:bg-gray-100"
                         >
                           Usuários

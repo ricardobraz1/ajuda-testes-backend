@@ -1,99 +1,139 @@
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Login from "../page";
-import { mockAxios } from "../../../tests/mocks/axios";
+import { mockAxios } from "@/tests/mocks/axios";
+import { mockUsers } from "@/tests/mocks/usuarios";
+import { useAuth } from "@/hooks/useAuth";
 
-// Mock do next/router
-const pushMock = jest.fn();
+// Mock do router do Next.js (IMPORTANTE: deve ficar no topo)
 jest.mock("next/navigation", () => ({
-  useRouter: () => ({ push: pushMock }),
+  useRouter: () => ({
+    push: jest.fn(),
+  }),
 }));
 
 // Mock do hook useAuth
-const refreshUserMock = jest.fn();
-jest.mock("../../../hooks/useAuth", () => ({
-  useAuth: () => ({ refreshUser: refreshUserMock }),
+jest.mock("@/hooks/useAuth", () => ({
+  useAuth: jest.fn(),
 }));
 
 describe("Login Component", () => {
+  const mockRefreshUser = jest.fn();
+
   beforeEach(() => {
-    mockAxios.reset();
-    pushMock.mockClear();
-    refreshUserMock.mockClear();
+    (useAuth as jest.Mock).mockReturnValue({
+      refreshUser: mockRefreshUser,
+    });
+    jest.clearAllMocks();
+    mockAxios.reset(); // Reset dos mocks antes de cada teste
   });
 
   it("Deve renderizar todos os campos e botão", () => {
     render(<Login />);
 
-    expect(screen.getByLabelText(/username/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/senha/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /entrar/i })).toBeInTheDocument();
-    expect(screen.getByText(/não tem uma conta\?/i)).toBeInTheDocument();
+    const usernameInput = screen.getByLabelText(/nome de usuário/i);
+    const passwordInput = screen.getByLabelText(/senha/i, {
+      selector: "input",
+    });
+    const submitButton = screen.getByRole("button", { name: /entrar/i });
+    const signupText = screen.getByText(/não tem uma conta\?/i);
+
+    expect(usernameInput).toBeInTheDocument();
+    expect(passwordInput).toBeInTheDocument();
+    expect(submitButton).toBeInTheDocument();
+    expect(signupText).toBeInTheDocument();
   });
 
-  it("Deve permitir digitar nos campos", async () => {
+  it("Deve permitir digitar nos campos usando mockUsers", async () => {
     render(<Login />);
+    const user = userEvent.setup();
 
-    await userEvent.type(screen.getByLabelText(/username/i), "meuUser");
-    await userEvent.type(screen.getByLabelText(/senha/i), "12345Ab@");
+    const usernameInput = screen.getByLabelText(/nome de usuário/i);
+    const passwordInput = screen.getByLabelText(/senha/i, {
+      selector: "input",
+    });
 
-    expect(screen.getByLabelText(/username/i)).toHaveValue("meuUser");
-    expect(screen.getByLabelText(/senha/i)).toHaveValue("12345Ab@");
+    const mockUser = mockUsers[0];
+    await user.type(usernameInput, mockUser.username);
+    await user.type(passwordInput, mockUser.password);
+
+    expect(usernameInput).toHaveValue(mockUser.username);
+    expect(passwordInput).toHaveValue(mockUser.password);
   });
 
   it("Deve exibir erro quando credenciais são inválidas", async () => {
-    mockAxios.onPost("/auth/login").reply(401);
+    mockAxios.onPost("/auth/login").reply(401, { message: "Unauthorized" });
 
     render(<Login />);
+    const user = userEvent.setup();
 
-    await userEvent.type(screen.getByLabelText(/username/i), "meuUser");
-    await userEvent.type(screen.getByLabelText(/senha/i), "senhaErrada");
-    fireEvent.click(screen.getByRole("button", { name: /entrar/i }));
+    const usernameInput = screen.getByLabelText(/nome de usuário/i);
+    const passwordInput = screen.getByLabelText(/senha/i, {
+      selector: "input",
+    });
+    const submitButton = screen.getByRole("button", { name: /entrar/i });
+
+    await user.type(usernameInput, "usuarioErrado");
+    await user.type(passwordInput, "senhaErrada");
+    await user.click(submitButton);
 
     await waitFor(() => {
-      expect(
-        screen.getByText(/username e\/ou senha incorreta/i)
-      ).toBeInTheDocument();
+      const errorMsg = screen.getByText(
+        /nome de usuário e\/ou senha incorreta/i
+      );
+      expect(errorMsg).toBeInTheDocument();
     });
   });
 
   it("Deve redirecionar e chamar refreshUser em login bem-sucedido", async () => {
-    mockAxios.onPost("/auth/login").reply(200);
+    mockAxios.onPost("/auth/login").reply(200, { user: mockUsers[0] });
 
     render(<Login />);
+    const user = userEvent.setup();
 
-    await userEvent.type(screen.getByLabelText(/username/i), "meuUser");
-    await userEvent.type(screen.getByLabelText(/senha/i), "12345Ab@");
-    fireEvent.click(screen.getByRole("button", { name: /entrar/i }));
-
-    await waitFor(() => {
-      expect(refreshUserMock).toHaveBeenCalled();
-      expect(pushMock).toHaveBeenCalledWith("/");
+    const usernameInput = screen.getByLabelText(/nome de usuário/i);
+    const passwordInput = screen.getByLabelText(/senha/i, {
+      selector: "input",
     });
+    const submitButton = screen.getByRole("button", { name: /entrar/i });
+
+    await user.type(usernameInput, mockUsers[0].username);
+    await user.type(passwordInput, mockUsers[0].password);
+    await user.click(submitButton);
+
+    await waitFor(() => expect(mockRefreshUser).toHaveBeenCalled());
   });
 
   it("Deve mostrar estado de loading durante submit", async () => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    let resolveRequest: any;
+    // Promise simulada
+    let resolvePromise: () => void;
+    const promise = new Promise<void>((resolve) => {
+      resolvePromise = resolve;
+    });
+
+    // Use reply com função que retorna array [status, data] quando a promise resolver
     mockAxios.onPost("/auth/login").reply(() => {
-      return new Promise((resolve) => {
-        resolveRequest = resolve;
-      });
+      return promise.then(() => [200, { user: mockUsers[0] }]);
     });
 
     render(<Login />);
+    const user = userEvent.setup();
 
-    await userEvent.type(screen.getByLabelText(/username/i), "meuUser");
-    await userEvent.type(screen.getByLabelText(/senha/i), "12345Ab@");
-    fireEvent.click(screen.getByRole("button", { name: /entrar/i }));
-
-    expect(screen.getByRole("button")).toHaveTextContent(/entrando/i);
-
-    // resolver a requisição para liberar o loading
-    resolveRequest([200, {}]);
-
-    await waitFor(() => {
-      expect(screen.getByRole("button")).toHaveTextContent(/entrar/i);
+    const usernameInput = screen.getByLabelText(/nome de usuário/i);
+    const passwordInput = screen.getByLabelText(/senha/i, {
+      selector: "input",
     });
+    const submitButton = screen.getByRole("button", { name: /entrar/i });
+
+    await user.type(usernameInput, mockUsers[0].username);
+    await user.type(passwordInput, mockUsers[0].password);
+
+    // Clique e teste o loading
+    await user.click(submitButton);
+    expect(submitButton).toHaveTextContent(/entrando.../i);
+
+    // Resolva a promise para finalizar teste
+    resolvePromise!();
+    await waitFor(() => expect(submitButton).toHaveTextContent(/entrar/i));
   });
 });

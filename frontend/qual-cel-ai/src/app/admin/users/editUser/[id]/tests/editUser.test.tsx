@@ -99,7 +99,7 @@ describe("EditUserPage Component", () => {
       fireEvent.click(cancelButton);
 
       await waitFor(() => {
-        expect(pushMock).toHaveBeenCalledWith("/users");
+        expect(pushMock).toHaveBeenCalledWith("/admin/users");
       });
     });
   });
@@ -117,7 +117,7 @@ describe("EditUserPage Component", () => {
       render(<EditUserPage />);
 
       await waitFor(() => {
-        expect(pushMock).toHaveBeenCalledWith("/users");
+        expect(pushMock).toHaveBeenCalledWith("/admin/users");
       });
     });
 

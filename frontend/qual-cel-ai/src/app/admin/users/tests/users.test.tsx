@@ -1,4 +1,3 @@
-// src/app/users/tests/usersPage.test.tsx
 import {
   render,
   screen,
@@ -8,13 +7,13 @@ import {
 } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import UsersPage from "../page";
-import { backApi } from "../../../services/api";
+import { backApi } from "@/services/api";
 import {
   userMockSuport,
   userMockAdmin,
   userMockSimple,
   mockUsersAdm,
-} from "../../../tests/mocks/usuarios";
+} from "@/tests/mocks/usuarios";
 
 // Mock do next/navigation
 const pushMock = jest.fn();
@@ -23,7 +22,7 @@ jest.mock("next/navigation", () => ({
 }));
 
 // Mock do hook useAuth
-jest.mock("../../../hooks/useAuth.ts", () => ({
+jest.mock("@/hooks/useAuth.ts", () => ({
   useAuth: () => ({
     user: userMockAdmin, // Pode alterar para userMockSuport em testes específicos
     loading: false,
@@ -31,12 +30,12 @@ jest.mock("../../../hooks/useAuth.ts", () => ({
 }));
 
 // Mock do useProtectedRoute
-jest.mock("../../../hooks/useProtectedRoute.ts", () => ({
+jest.mock("@/hooks/useProtectedRoute.ts", () => ({
   useProtectedRoute: jest.fn(),
 }));
 
 // Mock do backApi
-jest.mock("../../../services/api.ts", () => ({
+jest.mock("@/services/api.ts", () => ({
   backApi: {
     get: jest.fn(),
     delete: jest.fn(),
@@ -150,7 +149,7 @@ describe("UsersPage Component", () => {
     const addButton = screen.getByTestId("add-user-button");
     fireEvent.click(addButton);
 
-    expect(pushMock).toHaveBeenCalledWith("/users/addUser");
+    expect(pushMock).toHaveBeenCalledWith("/admin/users/addUser");
   });
   it("Deve ordenar usuários por coluna Username", async () => {
     // Mock da API para retornar usuários

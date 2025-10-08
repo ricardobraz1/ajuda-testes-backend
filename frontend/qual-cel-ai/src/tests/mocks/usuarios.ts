@@ -8,7 +8,7 @@ export const mockUsers: UserCadastro[] = [
     nascimento: "2000-03-02",
     email: "bethany.bosco14@gmail.com",
     celular: "5592977777777",
-    password: "$2b$10$.a8UVZKlrwvjkyd3g43eoegVwyJlDnfhYav8ZcBId/vrKJUzTqb/a",
+    password: "12345Ab@",
   },
   {
     // idUsuario: "422496bb-b726-4351-bb8b-5b5faadb425d",
@@ -17,7 +17,7 @@ export const mockUsers: UserCadastro[] = [
     nascimento: "2001-01-23",
     email: "graciela_kunde@yahoo.com",
     celular: "5592977777779",
-    password: "$2b$10$.F5SqUnFq3mXyQQIU5GRReITW55lmDerg7x7wt4NnChNa5lLskHgu",
+    password: "12345Ab@",
     // tipo: "0",
   },
 ];
@@ -30,7 +30,7 @@ export const mockUsersAdm: UserCadastroAdm[] = [
     nascimento: "2000-03-02",
     email: "bethany.bosco14@gmail.com",
     celular: "5592977777377",
-    password: "$2b$10$.a8UVZKlrwvjkyd3g43eoegVwyJlDnfhYav8ZcBId/vrKJUzTqb/a",
+    password: "12345Ab@",
     tipo: "0",
   },
 
@@ -41,7 +41,7 @@ export const mockUsersAdm: UserCadastroAdm[] = [
     nascimento: "2001-01-23",
     email: "graciela_kunde@yahoo.com",
     celular: "5592977717779",
-    password: "$2b$10$.F5SqUnFq3mXyQQIU5GRReITW55lmDerg7x7wt4NnChNa5lLskHgu",
+    password: "12345Ab@",
     tipo: "1",
   },
   {
@@ -51,7 +51,7 @@ export const mockUsersAdm: UserCadastroAdm[] = [
     nascimento: "2001-01-23",
     email: "maria@yahoo.com",
     celular: "5592927777779",
-    password: "$2b$10$.F5SqUnFq3mXyQQIU5GRReITW55lmDerg7x7wt4NnChNa5lLskHgu",
+    password: "12345Ab@",
     tipo: "1",
   },
 ];

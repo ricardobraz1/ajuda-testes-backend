@@ -280,7 +280,7 @@ describe("AddUserPage Component", () => {
 
     it("Deve redirecionar ao clicar no botão voltar", () => {
       fireEvent.click(screen.getByRole("button", { name: /voltar/i }));
-      expect(pushMock).toHaveBeenCalledWith("/users");
+      expect(pushMock).toHaveBeenCalledWith("/admin/users");
     });
   });
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { backApi } from "../../services/api";
+import { backApi } from "@/services/api";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -12,7 +12,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Card } from "@/components/ui/card";
-import { Pencil, Trash2, ChevronUp, ChevronDown } from "lucide-react";
+import { Pencil, Trash2, ChevronUp, ChevronDown, Plus } from "lucide-react";
 import {
   Pagination,
   PaginationContent,
@@ -20,11 +20,11 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
-import { UserAuth, UserCadastroAdm } from "../../types/user";
+import { UserAuth, UserCadastroAdm } from "@/types/user";
 import { Input } from "@/components/ui/input";
-import { formatCelular } from "../../utils/masks";
+import { formatCelular } from "@/utils/masks";
 import { useRouter } from "next/navigation";
-import { useAuth } from "../../hooks/useAuth";
+import { useAuth } from "@/hooks/useAuth";
 import { useProtectedRoute } from "@/hooks/useProtectedRoute";
 
 type SortOrder = "asc" | "desc";
@@ -142,21 +142,24 @@ export default function UsersPage() {
         </div>
       )}
 
-      <div className="flex justify-between items-center mb-4">
+      <div className="flex justify-end items-center mb-4">
         <Button
-          onClick={() => router.push("/users/addUser")}
+          onClick={() => router.push("/admin/users/addUser")}
           data-testid="add-user-button"
         >
-          Adicionar Usuário
+          <Plus className="w-4 h-4" />
+          Novo Usuário
         </Button>
       </div>
+
+      <hr className="border-t border-gray-200 mb-4" />
 
       {loading ? (
         <p>Carregando usuários...</p>
       ) : (
         <>
           {/* Desktop */}
-          <div className="hidden md:block">
+          <div className="hidden lg:block">
             <Table data-testid="users-table">
               <TableHeader>
                 <TableRow>
@@ -223,7 +226,9 @@ export default function UsersPage() {
                           size="icon"
                           aria-label={`Editar ${item.username} desktop`}
                           onClick={() =>
-                            router.push(`/users/editUser/${item.idUsuario}`)
+                            router.push(
+                              `/admin/users/editUser/${item.idUsuario}`
+                            )
                           }
                           data-testid={`edit-${item.idUsuario}-desktop`}
                         >
@@ -249,7 +254,7 @@ export default function UsersPage() {
           </div>
 
           {/* Mobile */}
-          <div className="grid gap-4 md:hidden">
+          <div className="grid gap-4 lg:hidden">
             {paginatedUsers.map((item) => (
               <Card
                 key={item.idUsuario}
@@ -289,7 +294,7 @@ export default function UsersPage() {
                       size="icon"
                       aria-label={`Editar ${item.username} mobile`}
                       onClick={() =>
-                        router.push(`/users/editUser/${item.idUsuario}`)
+                        router.push(`/admin/users/editUser/${item.idUsuario}`)
                       }
                       data-testid={`edit-${item.idUsuario}-mobile`}
                     >
