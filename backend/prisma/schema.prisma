@@ -1,8 +1,6 @@
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
 generator client {
   provider = "prisma-client-js"
 }
@@ -20,9 +18,9 @@ model Dispositivo {
   createdAt     DateTime @default(now()) @map("dt_created_at")
   updatedAt     DateTime @updatedAt @map("dt_updated_at")
 
-  caracteristicas   CaracteristicaDispositivo[]
-  favoritos         Favorito[]
-  ResultadoPesquisa ResultadoPesquisa[]
+  caracteristicas    CaracteristicaDispositivo[]
+  favoritos          Favorito[]
+  resultadosPesquisa ResultadoPesquisa[]
 
   @@unique([fabricante, modelo], name: "fabricante_modelo")
   @@index([modelo])
@@ -37,7 +35,7 @@ model Usuario {
   email      String   @unique @map("tx_email") @db.VarChar(100)
   celular    String   @unique @map("tx_celular") @db.VarChar(15)
   password   String   @map("tx_password") @db.VarChar(255)
-  tipo       String   @default("1") @map("tx_tipo") @db.Char(1) //0- Administrador 1- Usuário 2- Suporte
+  tipo       String   @default("1") @map("tx_tipo") @db.Char(1)
 
   favoritos Favorito[]
   pesquisas HistoricoPesquisa[]
@@ -63,22 +61,22 @@ model CaracteristicaDispositivo {
 
   caracteristica Caracteristica @relation(fields: [idCaracteristica], references: [idCaracteristica], onDelete: Cascade)
   dispositivo    Dispositivo    @relation(fields: [idDispositivo], references: [idDispositivo], onDelete: Cascade)
-  favoritos      Favorito[]
 
   @@id([idDispositivo, idCaracteristica])
   @@map("caracteristica_dispositivo")
 }
 
 model Favorito {
-  idFavorito       String @id @default(uuid()) @map("id_favorito") @db.Char(36)
-  idUsuario        String @map("id_usuario") @db.Char(36)
-  idDispositivo    String @map("id_dispositivo") @db.Char(36)
-  idCaracteristica String @map("id_caracteristica") @db.Char(36)
+  idFavorito    String @id @default(uuid()) @map("id_favorito") @db.Char(36)
+  idUsuario     String @map("id_usuario") @db.Char(36)
+  idDispositivo String @map("id_dispositivo") @db.Char(36)
+  idHistorico   String @map("id_historico") @db.Char(36) // Campo para guardar o contexto
 
-  usuario        Usuario                   @relation(fields: [idUsuario], references: [idUsuario], onDelete: Cascade)
-  dispositivo    Dispositivo               @relation(fields: [idDispositivo], references: [idDispositivo], onDelete: Cascade)
-  catDispositivo CaracteristicaDispositivo @relation(fields: [idDispositivo, idCaracteristica], references: [idDispositivo, idCaracteristica], onDelete: Cascade)
+  usuario     Usuario           @relation(fields: [idUsuario], references: [idUsuario], onDelete: Cascade)
+  dispositivo Dispositivo       @relation(fields: [idDispositivo], references: [idDispositivo], onDelete: Cascade)
+  historico   HistoricoPesquisa @relation(fields: [idHistorico], references: [idHistorico], onDelete: Cascade)
 
+  @@unique([idUsuario, idDispositivo])
   @@map("favorito")
 }
 
@@ -90,6 +88,7 @@ model HistoricoPesquisa {
 
   usuario    Usuario             @relation(fields: [idUsuario], references: [idUsuario], onDelete: Cascade)
   resultados ResultadoPesquisa[]
+  favoritos  Favorito[]
 
   @@map("historico_pesquisa")
 }
