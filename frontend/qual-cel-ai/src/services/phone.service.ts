@@ -4,7 +4,10 @@ import type {
   PhoneItem,
   CriterioPesquisa,
 } from "@/types/phones";
-import { mapDispositivoToPhoneItem, mapPhoneItemToBackend } from "./mappers/phone.mapper";
+import {
+  mapDispositivoToPhoneItem,
+  mapPhoneItemToBackend,
+} from "./mappers/phone.mapper";
 
 /**
  * Envia os critérios de pesquisa para o backend e retorna os resultados formatados.
@@ -19,6 +22,11 @@ export async function pesquisarDispositivos(
     const response = await backApi.post<BackendDispositivo[]>(
       "/dispositivos/pesquisar",
       payload
+    );
+
+    console.log(
+      "DADOS BRUTOS RECEBIDOS DO BACKEND:",
+      JSON.stringify(response.data, null, 2)
     );
 
     if (!response.data) return [];
@@ -68,7 +76,6 @@ export async function atualizarDispositivo(
   );
   return mapDispositivoToPhoneItem(data);
 }
-
 
 /**
  * Remove um dispositivo.

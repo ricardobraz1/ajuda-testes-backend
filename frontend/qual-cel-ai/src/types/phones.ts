@@ -24,7 +24,7 @@ export interface PhoneSpecs {
 export interface PhoneItem {
   id: string;
   title: string;
-  imageUrls: string[];  // Agora é um array para suportar todas as imagens
+  imageUrls: string[]; // Agora é um array para suportar todas as imagens
   specs: PhoneSpecs;
 }
 

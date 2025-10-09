@@ -1,5 +1,3 @@
-// src/middlewares/validate.ts
-
 import { Request, Response, NextFunction } from "express";
 import { Schema } from "joi";
 import { StatusCodes } from "http-status-codes";
@@ -29,10 +27,6 @@ const validate = (
       return res.status(StatusCodes.BAD_REQUEST).json({ fieldErrors });
     }
 
-    // --- CORREÇÃO APLICADA AQUI ---
-    // Apenas 'body' pode ser substituído diretamente.
-    // Para 'query' e 'params', usamos Object.assign para mesclar os valores validados
-    // (incluindo os defaults do Joi) de volta ao objeto original sem substituí-lo.
     if (source === "body") {
       req.body = value;
     } else {

@@ -1,3 +1,4 @@
+// file: hooks/useDevice.ts
 "use client";
 
 import { useCallback } from "react";
@@ -12,6 +13,7 @@ export function useDevice() {
     isLoadingPesquisa,
     isLoadingDetalhe,
     isError,
+    isErrorDetalhe, // MUDANÇA 1: Pegando o novo estado de erro do contexto
     criterios,
     dispositivoDetalhado,
     setCriterios,
@@ -23,10 +25,9 @@ export function useDevice() {
     obterDispositivoDetalhado,
   } = useDispositivosContext();
 
-  // agora inclui loading do detalhe
+  // A lógica de loading combinado permanece a mesma
   const loading = isLoading || isLoadingPesquisa || isLoadingDetalhe;
 
-  // Busca um dispositivo pelo ID (verifica ambas as listas)
   const getById = useCallback(
     (id: string): PhoneItem | undefined =>
       dispositivosPesquisa.find((d) => String(d.id) === String(id)) ||
@@ -34,7 +35,6 @@ export function useDevice() {
     [dispositivos, dispositivosPesquisa]
   );
 
-  // Atualizações de lista/pesquisa com proteção contra chamadas simultâneas
   const refreshLista = useCallback(() => {
     if (!loading) refetchLista();
   }, [refetchLista, loading]);
@@ -43,7 +43,6 @@ export function useDevice() {
     if (!loading) refetchPesquisa();
   }, [refetchPesquisa, loading]);
 
-  // Helpers de CRUD (mantém semântica uniforme)
   const create = useCallback(
     async (payload: Omit<PhoneItem, "id">) => {
       return await criar(payload);
@@ -81,7 +80,11 @@ export function useDevice() {
 
     // Status
     loading,
-    error: isError ? "Erro ao carregar dispositivos." : null,
+    // Em vez de retornar um booleano, retornamos uma string de erro ou nulo.
+    error: isError
+      ? "Ocorreu um erro ao carregar a lista de dispositivos."
+      : null,
+    errorDetalhe: isErrorDetalhe,
 
     // Ações
     refreshLista,

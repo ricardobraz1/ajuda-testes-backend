@@ -9,6 +9,7 @@ import { mapDispositivoToPhoneItem } from "@/services/mappers/phone.mapper";
 
 export function useChatManager() {
   const [messages, setMessages] = useState<ChatMsg[]>([]);
+  const [error, setError] = useState<string | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [isLoadingHistory, setIsLoadingHistory] = useState(false);
@@ -26,6 +27,7 @@ export function useChatManager() {
   useEffect(() => {
     async function carregarHistoricoInicial() {
       setIsLoadingHistory(true);
+      setError(null);
       try {
         const response = await getHistorico(1, 10);
         if (response.data?.length) {
@@ -53,6 +55,7 @@ export function useChatManager() {
         }
       } catch (err) {
         console.error("Erro ao carregar histórico inicial:", err);
+        setError("Não foi possível carregar o histórico.");
       } finally {
         setIsLoadingHistory(false);
       }
@@ -60,9 +63,13 @@ export function useChatManager() {
     carregarHistoricoInicial();
   }, []);
 
+  // Lógica de novas buscas
   useEffect(() => {
-    if (!criterios?.length || isLoadingHistory) return;
+    // MUDANÇA 2: Removemos o bloqueio de 'isLoadingHistory'.
+    // Uma nova busca pode ser iniciada a qualquer momento.
+    if (!criterios?.length) return;
 
+    setError(null); // Limpa erros de buscas anteriores
     const userMsg: ChatMsg = {
       id: generateId(),
       role: "user",
@@ -76,10 +83,10 @@ export function useChatManager() {
     setMessages((prev) => [...prev, userMsg, loadingMsg]);
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [criterios, generateId]); // isLoadingHistory e desconsiderado por enquanto
+  }, [criterios, generateId]);
 
   useEffect(() => {
-    if (isSearching || isLoadingHistory) return;
+    if (isSearching) return; // Só roda quando a busca termina
 
     setMessages((prev) => {
       const loadingIndex = prev.findIndex(
@@ -88,13 +95,11 @@ export function useChatManager() {
       if (loadingIndex === -1) return prev;
 
       const newMsgs = [...prev];
+      // MUDANÇA 3: Usamos 'deviceError' para definir o erro local
       if (deviceError) {
-        newMsgs[loadingIndex] = {
-          id: generateId(),
-          role: "assistant",
-          type: "text",
-          content: "Ocorreu um erro ao buscar os dispositivos.",
-        };
+        setError("Ocorreu um erro ao buscar os dispositivos.");
+        // Remove a mensagem de loading em caso de erro
+        return newMsgs.filter((_, index) => index !== loadingIndex);
       } else if (dispositivosPesquisa.length > 0) {
         newMsgs[loadingIndex] = {
           id: generateId(),
@@ -114,13 +119,14 @@ export function useChatManager() {
     });
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isSearching, dispositivosPesquisa, deviceError, generateId]); // Ignoramos isLoadingHistory intencionalmente
+  }, [isSearching, dispositivosPesquisa, deviceError, generateId]);
 
-  // Paginação do histórico
+  // Paginação do histórico (permanece inalterada)
   const handleScrollToTop = useCallback(
     async (target: HTMLDivElement) => {
       if (isLoadingHistory || currentPage >= totalPages) return;
       setIsLoadingHistory(true);
+      setError(null);
       const nextPage = currentPage + 1;
       const { scrollHeight: oldScrollHeight } = target;
       try {
@@ -144,9 +150,8 @@ export function useChatManager() {
               return [userMsg, assistantMsg];
             })
             .flat();
-
           setMessages((prev) => {
-            const combined = [...newHistoryMsgs.reverse(), ...prev];
+            const combined = [...newHistoryMsgs, ...prev];
             const uniqueIds = new Set<string>();
             const uniqueMessages = combined.filter((msg) => {
               if (uniqueIds.has(msg.id)) return false;
@@ -155,7 +160,6 @@ export function useChatManager() {
             });
             return uniqueMessages;
           });
-
           setCurrentPage(response.meta.currentPage);
           requestAnimationFrame(() => {
             target.scrollTop = target.scrollHeight - oldScrollHeight;
@@ -163,6 +167,7 @@ export function useChatManager() {
         }
       } catch (err) {
         console.error("Erro ao carregar mais histórico:", err);
+        setError("Não foi possível carregar mais itens do histórico.");
       } finally {
         setIsLoadingHistory(false);
       }
@@ -178,13 +183,13 @@ export function useChatManager() {
 
   useEffect(() => {
     if (!isLoadingHistory) {
-      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+      // messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
     }
   }, [messages, isLoadingHistory]);
 
   return {
     messages,
-    error: deviceError,
+    error, // Retorna o erro localmente gerenciado
     isLoadingHistory,
     isSearching,
     handleScroll,

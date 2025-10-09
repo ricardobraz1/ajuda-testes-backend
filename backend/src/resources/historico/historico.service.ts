@@ -64,7 +64,8 @@ export async function getHistoricoPaginado(
 export async function salvarHistorico(
   idUsuario: string,
   criterios: CriterioPesquisa[],
-  recomendacoes: any[] // Usamos 'any[]' para flexibilidade, mas pode ser um tipo mais forte
+  recomendacoes: any[] // Usamos 'any[]' para flexibilidade, mas pode ser um tipo mais forte, definitivamente tenho que tipar isso mais forte
+  
 ) {
   try {
     await prisma.$transaction(async (tx) => {
