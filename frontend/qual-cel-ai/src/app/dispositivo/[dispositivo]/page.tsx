@@ -7,37 +7,40 @@ import { DispositivoDetalhesView } from "./_components/DispositivoDetalhesView";
 import { useDevice } from "@/hooks/useDevice";
 
 export default function DispositivoDetalhes() {
-  // O nome da pasta é [dispositivo], então o param é 'dispositivo'
   const params = useParams<{ dispositivo: string }>();
   const id = Array.isArray(params?.dispositivo)
     ? params.dispositivo[0]
     : params?.dispositivo;
 
-  const { loading, error, getById, fetchDetail, dispositivoDetalhado } =
+  const { loading, errorDetalhe, getById, fetchDetail, dispositivoDetalhado } =
     useDevice();
 
-  // Evita conflito de nome com o param
   const item = (id ? getById(id) : null) || dispositivoDetalhado;
 
   useEffect(() => {
-    if (id && !getById(id)) {
-      fetchDetail(id).catch(() => {});
+    // MUDANÇA CRÍTICA:
+    // A condição agora é: "Se temos um ID E (não temos um item OU o item que temos é do ID errado)"
+    if (id && (!item || item.id !== id)) {
+      // E também garantimos que não estamos no meio de outro carregamento
+      if (!loading) {
+        fetchDetail(id).catch(() => {});
+      }
     }
-  }, [id, getById, fetchDetail]);
+  }, [id, item, loading, fetchDetail]); // As dependências continuam as mesmas
 
-  const aindaCarregando = loading && !item;
+  // A lógica de 'aindaCarregando' está correta e ajuda a evitar piscar a tela com dados antigos
+  const aindaCarregando = loading && (!item || item.id !== id);
 
   return (
     <PageStatusWrapper
       isLoading={aindaCarregando}
-      isError={!!error}
-      dispositivo={item ?? undefined}
+      isError={errorDetalhe}
+      dispositivo={item} // Passar o 'item' diretamente é mais seguro
     >
-      {item ? (
+      {/* Renderiza a view apenas se o item existir E não estivermos carregando a nova versão */}
+      {item && !aindaCarregando ? (
         <DispositivoDetalhesView dispositivo={item} />
-      ) : (
-        !aindaCarregando && <p>Dispositivo não encontrado.</p>
-      )}
+      ) : null}
     </PageStatusWrapper>
   );
 }

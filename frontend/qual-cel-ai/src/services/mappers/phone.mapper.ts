@@ -5,7 +5,6 @@ import type {
   BackendCaracteristica,
 } from "@/types/phones";
 
-// Mapeamento das características padrões
 const specMapping: Record<string, keyof PhoneSpecs> = {
   ram: "ram",
   rom: "storage",
@@ -20,47 +19,45 @@ const specMapping: Record<string, keyof PhoneSpecs> = {
   refresh_rate: "refreshRate",
 };
 
-
-// Mapeia as características do backend para o modelo PhoneSpecs
 function mapCaracteristicasToSpecs(
-  caracteristicas: BackendCaracteristica[]
+  caracteristicas: BackendCaracteristica[] | null | undefined
 ): PhoneSpecs {
   const specs: Partial<PhoneSpecs> = {};
 
-  caracteristicas.forEach((item) => {
-    const tipo = item.caracteristica.tipo?.toLowerCase().trim();
-    const descricao = item.caracteristica.descricao;
+  // MUDANÇA 1: Garante que 'caracteristicas' seja um array antes do loop
+  // Se 'caracteristicas' for null ou undefined, usamos um array vazio [].
+  (caracteristicas || []).forEach((item) => {
+    // Adicionamos optional chaining (?) para segurança extra
+    const tipo = item.caracteristica?.tipo?.toLowerCase().trim();
+    const descricao = item.caracteristica?.descricao;
 
-    const specKey = specMapping[tipo];
-    
-    if (specKey) {
-      // Se a característica está mapeada, usa o mapeamento
-      specs[specKey] = descricao;
-    } else {
-      // Se não estiver mapeado, coloca a chave dinâmica
-      specs[tipo] = descricao;
+    if (tipo && descricao) {
+      const specKey = specMapping[tipo];
+      if (specKey) {
+        specs[specKey] = descricao;
+      } else {
+        specs[tipo] = descricao;
+      }
     }
   });
 
   return specs as PhoneSpecs;
 }
 
-// Mapeia um dispositivo para o formato PhoneItem (front-end)
 export function mapDispositivoToPhoneItem(
   dispositivo: BackendDispositivo
 ): PhoneItem {
   return {
     id: dispositivo.idDispositivo,
     title: `${dispositivo.fabricante} ${dispositivo.modelo}`,
-    imageUrls: dispositivo.photos.map(photo => photo.src), // Agora pega todas as imagens
+    // MUDANÇA 2: Garante que 'photos' seja um array antes de mapear
+    // Se 'dispositivo.photos' for null ou undefined, usamos um array vazio [].
+    imageUrls: (dispositivo.photos || []).map((photo) => photo.src),
     specs: mapCaracteristicasToSpecs(dispositivo.caracteristicas),
   };
 }
 
-// Mapeia o PhoneItem para o formato de requisição do backend
-export function mapPhoneItemToBackend(
-  item: Omit<PhoneItem, "id">
-): {
+export function mapPhoneItemToBackend(item: Omit<PhoneItem, "id">): {
   fabricante: string;
   modelo: string;
   photos: { title: string; src: string }[];
@@ -70,6 +67,7 @@ export function mapPhoneItemToBackend(
   const modelo = restoModelo.join(" ") || fabricante;
 
   const caracteristicas = Object.entries(item.specs || {})
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     .filter(([_, descricao]) => Boolean(descricao))
     .map(([tipo, descricao]) => ({
       tipo,
@@ -79,8 +77,9 @@ export function mapPhoneItemToBackend(
   return {
     fabricante,
     modelo,
-    photos: item.imageUrls.map((src, index) => ({
-      title: `Imagem ${index + 1}`, // Gerar título dinâmico
+    // Garante que imageUrls seja um array antes de mapear
+    photos: (item.imageUrls || []).map((src, index) => ({
+      title: `Imagem ${index + 1}`,
       src,
     })),
     caracteristicas,
