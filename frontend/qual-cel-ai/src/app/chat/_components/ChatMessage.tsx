@@ -9,6 +9,7 @@ interface ChatMessageListProps {
   messages: ChatMsg[];
   isLoadingHistory: boolean;
   error: string | null;
+  onToggleFavorite: (id: string) => void;
 }
 
 // Função utilitária para formatar os critérios do usuário
@@ -30,6 +31,7 @@ export function ChatMessageList({
   messages,
   isLoadingHistory,
   error,
+  onToggleFavorite,
 }: ChatMessageListProps) {
   const isChatEmpty = messages.length === 0 && !isLoadingHistory;
 
@@ -87,7 +89,11 @@ export function ChatMessageList({
                 align="left"
                 title="Aqui estão minhas recomendações"
               >
-                <MessageResults items={message.items} error={null} />
+                <MessageResults
+                  items={message.items}
+                  error={null}
+                  onToggleFavorite={onToggleFavorite}
+                />
               </MessageBubble>
             );
           case "text":

@@ -16,9 +16,10 @@ import { useRouter } from "next/navigation";
 
 type Props = {
   item: PhoneItem;
+  onToggleFavorite: (id: string) => void;
 };
 
-export function PhoneCard({ item }: Props) {
+export function PhoneCard({ item, onToggleFavorite }: Props) {
   const router = useRouter();
 
   const verDetalhesDispositivo = (id: string) => {
@@ -35,9 +36,26 @@ export function PhoneCard({ item }: Props) {
         <h3 className="text-[#001428] font-semibold text-sm leading-snug">
           {item.title}
         </h3>
-        <div className="mt-1 flex items-center gap-1 text-rose-500">
-          <Heart size={16} aria-label="Favoritar aparelho" />
-        </div>
+        <button
+          type="button"
+          onClick={() => onToggleFavorite(item.id)}
+          aria-label={
+            item.isFavorite
+              ? "Remover dos favoritos"
+              : "Adicionar aos favoritos"
+          }
+          aria-pressed={item.isFavorite ? "true" : "false"}
+          className="mt-1 inline-flex items-center gap-1 text-rose-500 transition-colors hover:text-rose-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f5f3f1]"
+        >
+          <Heart
+            size={18}
+            fill={item.isFavorite ? "currentColor" : "none"}
+            aria-hidden="true"
+          />
+          <span className="text-xs font-medium">
+            {item.isFavorite ? "Favoritado" : "Favoritar"}
+          </span>
+        </button>
       </CardHeader>
 
       <CardContent className="flex flex-col items-center gap-2 p-2 flex-1">

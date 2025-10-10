@@ -12,6 +12,7 @@ export function ClientSection() {
     handleScroll,
     scrollContainerRef,
     messagesEndRef,
+    toggleFavorite,
   } = useChatManager();
 
   return (
@@ -26,6 +27,7 @@ export function ClientSection() {
             messages={messages}
             isLoadingHistory={isLoadingHistory}
             error={error}
+            onToggleFavorite={toggleFavorite}
           />
           <div ref={messagesEndRef} />
         </div>

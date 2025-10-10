@@ -26,6 +26,7 @@ export interface PhoneItem {
   title: string;
   imageUrls: string[]; // Agora é um array para suportar todas as imagens
   specs: PhoneSpecs;
+  isFavorite?: boolean;
 }
 
 // Tipos para as características recebidas do backend

@@ -17,9 +17,15 @@ type Props = {
   loading?: boolean;
   items?: PhoneItem[] | null;
   error?: string | null;
+  onToggleFavorite: (id: string) => void;
 };
 
-export function MessageResults({ loading, items, error }: Props) {
+export function MessageResults({
+  loading,
+  items,
+  error,
+  onToggleFavorite,
+}: Props) {
   if (loading) {
     return (
       <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
@@ -46,7 +52,7 @@ export function MessageResults({ loading, items, error }: Props) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
       {items.map((it) => (
-        <PhoneCard key={it.id} item={it} />
+        <PhoneCard key={it.id} item={it} onToggleFavorite={onToggleFavorite} />
       ))}
     </div>
   );
