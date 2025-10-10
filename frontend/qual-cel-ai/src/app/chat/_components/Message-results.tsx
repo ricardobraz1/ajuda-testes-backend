@@ -7,7 +7,7 @@
  * @param {string | null} [props.error] - Se presente, exibe uma mensagem de erro.
  * @returns {JSX.Element} A UI correspondente ao estado atual: uma grade de skeletons, uma mensagem de erro, uma mensagem de "nada encontrado" ou a grade de resultados.
  */
-"use-client";
+"use client";
 
 import { PhoneCard } from "./Phone-card";
 import { PhoneCardSkeleton } from "./Phone-card-skeleton";
@@ -17,7 +17,8 @@ type Props = {
   loading?: boolean;
   items?: PhoneItem[] | null;
   error?: string | null;
-  onToggleFavorite: (id: string) => void;
+  onToggleFavorite: (id: string, historicoId?: string) => void;
+  isTogglingFavorite?: boolean;
 };
 
 export function MessageResults({
@@ -25,6 +26,7 @@ export function MessageResults({
   items,
   error,
   onToggleFavorite,
+  isTogglingFavorite,
 }: Props) {
   if (loading) {
     return (
@@ -52,7 +54,12 @@ export function MessageResults({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
       {items.map((it) => (
-        <PhoneCard key={it.id} item={it} onToggleFavorite={onToggleFavorite} />
+        <PhoneCard
+          key={it.id}
+          item={it}
+          onToggleFavorite={onToggleFavorite}
+          disableFavorite={isTogglingFavorite}
+        />
       ))}
     </div>
   );

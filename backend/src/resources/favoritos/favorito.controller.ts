@@ -5,15 +5,11 @@ import {
   RemoverFavoritoParams,
 } from "./favorito.types";
 
-interface AuthenticatedRequest extends Request {
-  user?: { id: string };
-}
-
 export async function addFavorito(
-  req: AuthenticatedRequest & Request<unknown, any, AdicionarFavoritoInput>,
+  req: Request<unknown, any, AdicionarFavoritoInput>,
   res: Response
 ) {
-  const idUsuario = req.user?.id;
+  const idUsuario = req.session?.uid;
   const { idDispositivo, idHistorico } = req.body;
 
   if (!idUsuario) {
@@ -38,11 +34,8 @@ export async function addFavorito(
   }
 }
 
-export async function listarFavoritos(
-  req: AuthenticatedRequest,
-  res: Response
-) {
-  const idUsuario = req.user?.id;
+export async function listarFavoritos(req: Request, res: Response) {
+  const idUsuario = req.session?.uid;
 
   if (!idUsuario) {
     return res.status(401).json({ message: "Usuário não autenticado." });
@@ -58,10 +51,10 @@ export async function listarFavoritos(
 }
 
 export async function removerFavorito(
-  req: AuthenticatedRequest & Request<RemoverFavoritoParams>,
+  req: Request<RemoverFavoritoParams>,
   res: Response
 ) {
-  const idUsuario = req.user?.id;
+  const idUsuario = req.session?.uid;
   const { idDispositivo } = req.params;
 
   if (!idUsuario) {

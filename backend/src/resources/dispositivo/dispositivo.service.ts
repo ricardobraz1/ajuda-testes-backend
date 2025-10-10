@@ -392,14 +392,18 @@ export async function findMatchingDispositivos(
 
   // 4. CHAMAR A FUNÇÃO PARA SALVAR O HISTÓRICO (ANTES DO RETURN)
   //    Verificamos se um idUsuario foi passado e se encontramos resultados.
+  let historicoId: string | null = null;
   if (idUsuario && recomendacoesFinais.length > 0) {
     console.log(
       `Iniciando salvamento de histórico para o usuário: ${idUsuario}`
     );
-    // A função de salvar roda em paralelo
-    salvarHistorico(idUsuario, criterios, recomendacoesFinais);
+    historicoId = await salvarHistorico(idUsuario, criterios, recomendacoesFinais);
   }
-  return recomendacoesFinais;
+
+  return recomendacoesFinais.map((rec) => ({
+    ...rec,
+    historicoId: historicoId ?? undefined,
+  }));
 }
 
 export class GeminiService {

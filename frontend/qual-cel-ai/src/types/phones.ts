@@ -27,6 +27,9 @@ export interface PhoneItem {
   imageUrls: string[]; // Agora é um array para suportar todas as imagens
   specs: PhoneSpecs;
   isFavorite?: boolean;
+  favoriteId?: string;
+  historicoId?: string;
+  matchScore?: number;
 }
 
 // Tipos para as características recebidas do backend
@@ -49,6 +52,10 @@ export interface BackendDispositivo {
   modelo: string;
   photos: Foto[];
   caracteristicas: BackendCaracteristica[];
+  matchScore?: number;
+  historicoId?: string;
+  isFavorite?: boolean;
+  favoriteId?: string;
 }
 
 // Tipo para o corpo da requisição da API

@@ -9,6 +9,7 @@ export function ClientSection() {
     messages,
     error,
     isLoadingHistory,
+    isUpdatingFavorite,
     handleScroll,
     scrollContainerRef,
     messagesEndRef,
@@ -27,6 +28,7 @@ export function ClientSection() {
             messages={messages}
             isLoadingHistory={isLoadingHistory}
             error={error}
+            isTogglingFavorite={isUpdatingFavorite}
             onToggleFavorite={toggleFavorite}
           />
           <div ref={messagesEndRef} />

@@ -47,7 +47,7 @@ function mapCaracteristicasToSpecs(
 export function mapDispositivoToPhoneItem(
   dispositivo: BackendDispositivo
 ): PhoneItem {
-  return {
+  const phoneItem: PhoneItem = {
     id: dispositivo.idDispositivo,
     title: `${dispositivo.fabricante} ${dispositivo.modelo}`,
     // MUDANÇA 2: Garante que 'photos' seja um array antes de mapear
@@ -55,6 +55,24 @@ export function mapDispositivoToPhoneItem(
     imageUrls: (dispositivo.photos || []).map((photo) => photo.src),
     specs: mapCaracteristicasToSpecs(dispositivo.caracteristicas),
   };
+
+  if (typeof dispositivo.matchScore === "number") {
+    phoneItem.matchScore = dispositivo.matchScore;
+  }
+
+  if (dispositivo.historicoId) {
+    phoneItem.historicoId = dispositivo.historicoId;
+  }
+
+  if (typeof dispositivo.isFavorite === "boolean") {
+    phoneItem.isFavorite = dispositivo.isFavorite;
+  }
+
+  if (dispositivo.favoriteId) {
+    phoneItem.favoriteId = dispositivo.favoriteId;
+  }
+
+  return phoneItem;
 }
 
 export function mapPhoneItemToBackend(item: Omit<PhoneItem, "id">): {

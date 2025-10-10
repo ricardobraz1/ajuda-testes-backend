@@ -15,6 +15,10 @@ export interface HistoricoResultado {
   dispositivo: BackendDispositivo; // Reutiliza o tipo que você já tem
 }
 
+export interface HistoricoFavorito {
+  idDispositivo: string;
+}
+
 export interface HistoricoItem {
   idHistorico: string;
   createdAt: string; // Vem como string no JSON
@@ -23,6 +27,7 @@ export interface HistoricoItem {
     descricao: string;
   }[];
   resultados: HistoricoResultado[];
+  favoritos?: HistoricoFavorito[];
 }
 
 export interface GetHistoricoResponse {

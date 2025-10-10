@@ -16,10 +16,15 @@ import { useRouter } from "next/navigation";
 
 type Props = {
   item: PhoneItem;
-  onToggleFavorite: (id: string) => void;
+  onToggleFavorite: (id: string, historicoId?: string) => void;
+  disableFavorite?: boolean;
 };
 
-export function PhoneCard({ item, onToggleFavorite }: Props) {
+export function PhoneCard({
+  item,
+  onToggleFavorite,
+  disableFavorite = false,
+}: Props) {
   const router = useRouter();
 
   const verDetalhesDispositivo = (id: string) => {
@@ -38,14 +43,16 @@ export function PhoneCard({ item, onToggleFavorite }: Props) {
         </h3>
         <button
           type="button"
-          onClick={() => onToggleFavorite(item.id)}
+          onClick={() => onToggleFavorite(item.id, item.historicoId)}
           aria-label={
             item.isFavorite
               ? "Remover dos favoritos"
               : "Adicionar aos favoritos"
           }
           aria-pressed={item.isFavorite ? "true" : "false"}
-          className="mt-1 inline-flex items-center gap-1 text-rose-500 transition-colors hover:text-rose-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f5f3f1]"
+          aria-busy={disableFavorite ? "true" : undefined}
+          disabled={disableFavorite}
+          className="mt-1 inline-flex items-center gap-1 text-rose-500 transition-colors hover:text-rose-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f5f3f1] disabled:cursor-not-allowed disabled:opacity-60"
         >
           <Heart
             size={18}
@@ -53,7 +60,7 @@ export function PhoneCard({ item, onToggleFavorite }: Props) {
             aria-hidden="true"
           />
           <span className="text-xs font-medium">
-            {item.isFavorite ? "Favoritado" : "Favoritar"}
+            {item.isFavorite ? "Favorito" : "Favoritar"}
           </span>
         </button>
       </CardHeader>

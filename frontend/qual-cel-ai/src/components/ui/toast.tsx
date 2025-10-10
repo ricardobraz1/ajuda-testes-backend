@@ -51,3 +51,8 @@ export const ToastDescription = React.forwardRef<
 ));
 
 export const ToastAction = ToastPrimitive.Action;
+
+ToastViewport.displayName = "ToastViewport";
+Toast.displayName = "Toast";
+ToastTitle.displayName = "ToastTitle";
+ToastDescription.displayName = "ToastDescription";

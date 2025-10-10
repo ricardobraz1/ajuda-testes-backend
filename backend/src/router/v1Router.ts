@@ -3,6 +3,7 @@ import dispositivoRouter from "../resources/dispositivo/dispositivo.router";
 import usuarioRouter from "../resources/user/user.router";
 import authRouter from "../resources/auth/auth.router";
 import historicoRouter from "../resources/historico/historico.router";
+import favoritoRouter from "../resources/favoritos/favorito.router";
 
 const router = Router();
 
@@ -20,6 +21,12 @@ router.use(
 router.use('/historico',
   // #swagger.tags = ['historico']
   historicoRouter
+);
+
+router.use(
+  "/favoritos",
+  // #swagger.tags = ['favorito']
+  favoritoRouter
 );
 
 router.use(

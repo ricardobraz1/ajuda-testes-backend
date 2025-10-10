@@ -29,18 +29,31 @@ export function useChatHistory({ setMessages, setError }: UseChatHistoryParams) 
         if (response.data?.length) {
           const historicoMsgs = response.data
             .map((item) => {
+              const favoritosIds = new Set(
+                (item.favoritos ?? []).map(
+                  (fav) => fav.idDispositivo
+                )
+              );
+
               const userMsg: ChatMsg = {
                 id: `${item.idHistorico}-user`,
                 role: "user",
                 criterios: item.criterios,
               };
+
               const assistantMsg: ChatMsg = {
                 id: `${item.idHistorico}-assistant`,
                 role: "assistant",
                 type: "cards",
-                items: item.resultados.map((r) =>
-                  mapDispositivoToPhoneItem(r.dispositivo)
-                ),
+                items: item.resultados.map((r) => {
+                  const phone = mapDispositivoToPhoneItem(r.dispositivo);
+                  phone.historicoId = item.idHistorico;
+                  phone.matchScore = r.matchScore;
+                  if (favoritosIds.has(phone.id)) {
+                    phone.isFavorite = true;
+                  }
+                  return phone;
+                }),
               };
               return [userMsg, assistantMsg];
             })
@@ -78,18 +91,31 @@ export function useChatHistory({ setMessages, setError }: UseChatHistoryParams) 
         if (response.data?.length) {
           const newHistoryMsgs = response.data
             .map((item) => {
+              const favoritosIds = new Set(
+                (item.favoritos ?? []).map(
+                  (fav) => fav.idDispositivo
+                )
+              );
+
               const userMsg: ChatMsg = {
                 id: `${item.idHistorico}-user`,
                 role: "user",
                 criterios: item.criterios,
               };
+
               const assistantMsg: ChatMsg = {
                 id: `${item.idHistorico}-assistant`,
                 role: "assistant",
                 type: "cards",
-                items: item.resultados.map((r) =>
-                  mapDispositivoToPhoneItem(r.dispositivo)
-                ),
+                items: item.resultados.map((r) => {
+                  const phone = mapDispositivoToPhoneItem(r.dispositivo);
+                  phone.historicoId = item.idHistorico;
+                  phone.matchScore = r.matchScore;
+                  if (favoritosIds.has(phone.id)) {
+                    phone.isFavorite = true;
+                  }
+                  return phone;
+                }),
               };
               return [userMsg, assistantMsg];
             })
@@ -127,4 +153,3 @@ export function useChatHistory({ setMessages, setError }: UseChatHistoryParams) 
     handleScrollToTop,
   };
 }
-

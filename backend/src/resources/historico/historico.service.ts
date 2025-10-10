@@ -35,6 +35,11 @@ export async function getHistoricoPaginado(
             },
           },
         },
+        favoritos: {
+          select: {
+            idDispositivo: true,
+          },
+        },
       },
     }),
     prisma.historicoPesquisa.count({
@@ -65,10 +70,9 @@ export async function salvarHistorico(
   idUsuario: string,
   criterios: CriterioPesquisa[],
   recomendacoes: any[] // Usamos 'any[]' para flexibilidade, mas pode ser um tipo mais forte, definitivamente tenho que tipar isso mais forte
-  
-) {
+): Promise<string | null> {
   try {
-    await prisma.$transaction(async (tx) => {
+    const novoHistoricoId = await prisma.$transaction(async (tx) => {
       // Cria o registro "pai" do histórico
       const novoHistorico = await tx.historicoPesquisa.create({
         data: {
@@ -88,9 +92,16 @@ export async function salvarHistorico(
       await tx.resultadoPesquisa.createMany({
         data: resultadosData,
       });
+
+      return novoHistorico.idHistorico;
     });
-    console.log(`Histórico salvo para o usuário ${idUsuario}`);
+
+    console.log(
+      `Histórico salvo para o usuário ${idUsuario} (id: ${novoHistoricoId})`
+    );
+    return novoHistoricoId;
   } catch (error) {
     console.error("Falha ao salvar o histórico de pesquisa:", error);
+    return null;
   }
 }
