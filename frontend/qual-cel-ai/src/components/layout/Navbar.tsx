@@ -89,6 +89,14 @@ export default function Navbar() {
                     <ul className="absolute top-full mt-1 left-0 w-40 bg-white border rounded shadow-md">
                       <li>
                         <Link
+                          href="/admin"
+                          className="block px-4 py-2 hover:bg-gray-100"
+                        >
+                          Dashboard
+                        </Link>
+                      </li>
+                      <li>
+                        <Link
                           href="/admin/users"
                           className="block px-4 py-2 hover:bg-gray-100"
                         >
@@ -170,6 +178,11 @@ export default function Navbar() {
                       <li>
                         <span className="font-semibold">Gestão</span>
                         <ul className="ml-4 mt-2 flex flex-col gap-2">
+                          <li>
+                            <Link href="/admin" className="text-black">
+                              Dashboard
+                            </Link>
+                          </li>
                           <li>
                             <Link href="/admin/users" className="text-black">
                               Usuários

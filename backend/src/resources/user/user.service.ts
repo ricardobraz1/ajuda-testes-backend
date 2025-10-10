@@ -1,4 +1,4 @@
-import { PrismaClient, Usuario } from "@prisma/client";
+import { Prisma, PrismaClient, Usuario } from "@prisma/client";
 import { CreateUsuarioDTO, UpdateUsuarioDTO } from "./user.types";
 import { compare, genSalt, hash } from "bcryptjs";
 
@@ -89,4 +89,65 @@ export const changePasswordUsuario = async (
     }
   }
   return false;
+};
+
+export const getUsuariosMetrics = async () => {
+  const [totalUsuarios, totalDispositivos, totalAdmins, totalSuporte] =
+    await prisma.$transaction([
+      prisma.usuario.count(),
+      prisma.dispositivo.count(),
+      prisma.usuario.count({
+        where: { tipo: "0" },
+      }),
+      prisma.usuario.count({
+        where: { tipo: "2" },
+      }),
+    ]);
+
+  let timeline: { month: string; total: number }[] = [];
+
+  try {
+    const usuariosCriados = await prisma.usuario.findMany({
+      select: { createdAt: true },
+      orderBy: { createdAt: "asc" },
+    });
+
+    const monthlyMap = new Map<string, number>();
+
+    usuariosCriados.forEach(({ createdAt }) => {
+      if (!createdAt) return;
+      const monthKey = createdAt.toISOString().slice(0, 7); // YYYY-MM
+      monthlyMap.set(monthKey, (monthlyMap.get(monthKey) ?? 0) + 1);
+    });
+
+    const sortedMonths = Array.from(monthlyMap.entries()).sort((a, b) =>
+      a[0].localeCompare(b[0])
+    );
+
+    let cumulative = 0;
+    timeline = sortedMonths.map(([month, count]) => {
+      cumulative += count;
+      return { month, total: cumulative };
+    });
+  } catch (error) {
+    if (
+      !(
+        error instanceof Prisma.PrismaClientValidationError ||
+        error instanceof Prisma.PrismaClientKnownRequestError
+      )
+    ) {
+      throw error;
+    }
+    timeline = [];
+  }
+
+  return {
+    totals: {
+      usuarios: totalUsuarios,
+      dispositivos: totalDispositivos,
+      admins: totalAdmins,
+      suporte: totalSuporte,
+    },
+    timeline,
+  };
 };

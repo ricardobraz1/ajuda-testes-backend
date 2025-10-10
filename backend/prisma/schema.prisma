@@ -36,6 +36,7 @@ model Usuario {
   celular    String   @unique @map("tx_celular") @db.VarChar(15)
   password   String   @map("tx_password") @db.VarChar(255)
   tipo       String   @default("1") @map("tx_tipo") @db.Char(1)
+  createdAt  DateTime @default(now()) @map("dt_created_at") @db.DateTime(3)
 
   favoritos Favorito[]
   pesquisas HistoricoPesquisa[]

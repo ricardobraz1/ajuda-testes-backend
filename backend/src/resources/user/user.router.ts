@@ -14,6 +14,12 @@ import { hasRole } from "../../middlewares/hasRole";
 const router = Router();
 
 router.get("/", isAuth, hasRole(["0", "2"]), userController.index);
+router.get(
+  "/metrics/overview",
+  isAuth,
+  hasRole(["0"]),
+  userController.metrics
+);
 router.post(
   "/",
   isAuth,

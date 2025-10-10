@@ -15,6 +15,7 @@ import {
   getUsuarioByCelular,
   changePasswordUsuario,
   getUsuarioById,
+  getUsuariosMetrics,
 } from "./user.service";
 import { StatusCodes, ReasonPhrases } from "http-status-codes";
 import { DefaultError } from "../error/erros";
@@ -232,6 +233,15 @@ const selfRemove = async (req: Request, res: Response) => {
   }
 };
 
+const metrics = async (_req: Request, res: Response) => {
+  try {
+    const overview = await getUsuariosMetrics();
+    res.status(StatusCodes.OK).json(overview);
+  } catch (err) {
+    DefaultError(res, err);
+  }
+};
+
 export default {
   index,
   create,
@@ -241,4 +251,5 @@ export default {
   changePassword,
 
   selfRemove,
+  metrics,
 };
