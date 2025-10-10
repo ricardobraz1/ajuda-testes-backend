@@ -72,30 +72,32 @@ export default function HomePage() {
                         transition-all duration-300 ease-in-out hover:shadow-2xl hover:scale-105"
         >
           <h2 className="text-2xl font-bold">Veja seus Motos favoritos</h2>
-          <div className="flex flex-grow items-center justify-center">
-            <svg
-              width="120"
-              height="250"
-              viewBox="0 0 120 220"
-              fill="none"
-              xmlns="http://www.w3.org/2000/svg"
-              className="opacity-40 transition-all duration-300 group-hover:opacity-60 -rotate-6 group-hover:rotate-12"
-            >
-              <rect
-                x="2"
-                y="2"
-                width="116"
-                height="226"
-                rx="25"
-                stroke="white"
-                strokeWidth="4"
-              />
-              <path
-                d="M60 95C50 85 40 90 40 100C40 110 60 130 60 130C60 130 80 110 80 100C80 90 70 85 60 95Z"
-                fill="white"
-              />
-            </svg>
-          </div>
+          <Link href="/favoritos" className="group block">
+            <div className="flex flex-grow items-center justify-center">
+              <svg
+                width="120"
+                height="250"
+                viewBox="0 0 120 220"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+                className="opacity-40 transition-all duration-300 group-hover:opacity-60 -rotate-6 group-hover:rotate-12"
+              >
+                <rect
+                  x="2"
+                  y="2"
+                  width="116"
+                  height="226"
+                  rx="25"
+                  stroke="white"
+                  strokeWidth="4"
+                />
+                <path
+                  d="M60 95C50 85 40 90 40 100C40 110 60 130 60 130C60 130 80 110 80 100C80 90 70 85 60 95Z"
+                  fill="white"
+                />
+              </svg>
+            </div>
+          </Link>
         </div>
       </div>
     </main>

@@ -107,18 +107,6 @@ export default function Navbar() {
                   )}
                 </li>
               )}
-
-              {/* Favoritos */}
-              {user && (
-                <li>
-                  <Link
-                    href="/favoritos"
-                    className="text-black hover:underline font-semibold"
-                  >
-                    Favoritos
-                  </Link>
-                </li>
-              )}
             </ul>
 
             {/* Área do usuário + botão sair */}
