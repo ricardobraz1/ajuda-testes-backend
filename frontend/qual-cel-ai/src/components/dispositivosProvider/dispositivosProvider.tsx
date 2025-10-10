@@ -1,4 +1,3 @@
-// file: components/dispositivosProvider/dispositivosProvider.tsx
 "use client";
 
 import {
@@ -28,8 +27,8 @@ type DispositivosContextType = {
   isLoading: boolean;
   isLoadingPesquisa: boolean;
   isLoadingDetalhe: boolean;
-  isError: boolean; // Erro da lista geral
-  isErrorDetalhe: boolean; // MUDANÇA 1: Adicionado tipo para o erro de detalhe
+  isError: boolean;
+  isErrorDetalhe: boolean;
   criterios: CriterioPesquisa[];
   dispositivoDetalhado: PhoneItem | null;
   setCriterios: (c: CriterioPesquisa[]) => void;
@@ -51,7 +50,6 @@ export function DispositivosProvider({ children }: { children: ReactNode }) {
   const [dispositivoDetalhado, setDispositivoDetalhado] =
     useState<PhoneItem | null>(null);
   const [isLoadingDetalhe, setIsLoadingDetalhe] = useState(false);
-  // MUDANÇA 2: Novo estado para gerenciar o erro da busca de detalhe
   const [isErrorDetalhe, setIsErrorDetalhe] = useState(false);
   const queryClient = useQueryClient();
 
@@ -78,7 +76,7 @@ export function DispositivosProvider({ children }: { children: ReactNode }) {
   const {
     data: dispositivos = [],
     isLoading,
-    isError, // Este 'isError' pertence apenas à query da lista geral
+    isError, 
     refetch: refetchLista,
   } = useQuery({
     queryKey: ["dispositivos"],
@@ -95,7 +93,6 @@ export function DispositivosProvider({ children }: { children: ReactNode }) {
     enabled: criterios.length > 0,
   });
 
-  // MUDANÇA 3: A função agora gerencia o estado 'isErrorDetalhe'
   const obterDispositivoDetalhado = useCallback(async (id: string) => {
     lastRequestedIdRef.current = id;
     setDispositivoDetalhado(null);

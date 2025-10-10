@@ -97,7 +97,7 @@ export default function Navbar() {
                       </li>
                       <li>
                         <Link
-                          href="/produtos"
+                          href="/admin/dispositivos"
                           className="block px-4 py-2 hover:bg-gray-100"
                         >
                           Produtos
@@ -171,12 +171,12 @@ export default function Navbar() {
                         <span className="font-semibold">Gestão</span>
                         <ul className="ml-4 mt-2 flex flex-col gap-2">
                           <li>
-                            <Link href="/users" className="text-black">
+                            <Link href="/admin/users" className="text-black">
                               Usuários
                             </Link>
                           </li>
                           <li>
-                            <Link href="/produtos" className="text-black">
+                            <Link href="/admin/dispositivos" className="text-black">
                               Produtos
                             </Link>
                           </li>
