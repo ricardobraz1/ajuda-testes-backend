@@ -3,7 +3,7 @@
 import { useState, useRef, UIEvent, useMemo, useCallback } from "react";
 import type { ChatMsg } from "../_types/chat.types";
 import { useDevice } from "@/hooks/useDevice";
-import { useIdGenerator } from "../_hooks/useIdGenerator";
+import { useIdGenerator } from "../../../hooks/useIdGenerator";
 import { useChatHistory } from "./useChatHistory";
 import { useChatSearchMessages } from "./useChatSearchMessages";
 import { useFavoritePhones } from "./useFavoritePhones";
