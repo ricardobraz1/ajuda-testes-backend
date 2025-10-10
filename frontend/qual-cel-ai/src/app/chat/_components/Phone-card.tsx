@@ -10,7 +10,7 @@
 import Image from "next/image";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Smartphone } from "lucide-react";
+import { Heart, Smartphone } from "lucide-react";
 import type { PhoneItem } from "@/types/phones";
 import { useRouter } from "next/navigation";
 
@@ -35,6 +35,9 @@ export function PhoneCard({ item }: Props) {
         <h3 className="text-[#001428] font-semibold text-sm leading-snug">
           {item.title}
         </h3>
+        <div className="mt-1 flex items-center gap-1 text-rose-500">
+          <Heart size={16} aria-label="Favoritar aparelho" />
+        </div>
       </CardHeader>
 
       <CardContent className="flex flex-col items-center gap-2 p-2 flex-1">
