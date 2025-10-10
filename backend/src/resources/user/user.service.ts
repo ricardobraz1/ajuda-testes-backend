@@ -1,4 +1,5 @@
 import { Prisma, PrismaClient, Usuario } from "@prisma/client";
+import { getFavoritosRanking } from "../favoritos/favorito.service";
 import { CreateUsuarioDTO, UpdateUsuarioDTO } from "./user.types";
 import { compare, genSalt, hash } from "bcryptjs";
 
@@ -141,6 +142,11 @@ export const getUsuariosMetrics = async () => {
     timeline = [];
   }
 
+  const [topFavorites, bottomFavorites] = await Promise.all([
+    getFavoritosRanking(10, "desc"),
+    getFavoritosRanking(10, "asc"),
+  ]);
+
   return {
     totals: {
       usuarios: totalUsuarios,
@@ -149,5 +155,9 @@ export const getUsuariosMetrics = async () => {
       suporte: totalSuporte,
     },
     timeline,
+    favorites: {
+      top: topFavorites,
+      bottom: bottomFavorites,
+    },
   };
 };

@@ -2,11 +2,18 @@
 
 import { useMemo, type ElementType } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Loader2, Users, Smartphone, ShieldCheck, LifeBuoy } from "lucide-react";
+import {
+  Loader2,
+  Users,
+  Smartphone,
+  ShieldCheck,
+  LifeBuoy,
+} from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getAdminOverview } from "@/services/admin.service";
 import { UserGrowthChart } from "./_components/UserGrowthChart";
 import type { AdminOverviewMetrics } from "@/types/admin";
+import { HorizontalBarChart } from "./_components/HorizontalBarChart";
 
 const numberFormatter = new Intl.NumberFormat("pt-BR");
 
@@ -53,6 +60,22 @@ export default function AdminDashboardPage() {
   });
 
   const cards = useMemo(() => (data ? buildMetricCards(data) : []), [data]);
+  const topFavorites = useMemo(
+    () =>
+      data?.favorites.top.map((item) => ({
+        label: item.title,
+        value: item.favorites,
+      })) ?? [],
+    [data]
+  );
+  const leastFavorites = useMemo(
+    () =>
+      data?.favorites.bottom.map((item) => ({
+        label: item.title,
+        value: item.favorites,
+      })) ?? [],
+    [data]
+  );
 
   const isBusy = isLoading || isRefetching;
 
@@ -60,14 +83,10 @@ export default function AdminDashboardPage() {
     <main className="min-h-screen bg-[#f5f3f1] px-6 py-10">
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-8">
         <header className="flex flex-col gap-2">
-          <span className="text-sm font-semibold uppercase tracking-wide text-[#fb7185]">
-            Painel administrativo
-          </span>
-          <h1 className="text-3xl font-bold text-[#001428]">
-            Visão geral dos usuários
-          </h1>
+          <h1 className="text-3xl font-bold text-[#001428]">DashBoard</h1>
           <p className="max-w-3xl text-sm text-muted-foreground">
-            Acompanhe a evolução da base, monitore a performance da equipe e mantenha a gestão de dispositivos sob controle a partir deste painel.
+            Acompanhe a evolução da base de dados, veja a evolução do desempenho
+            de dispositivos e dos usuarios a partir deste painel.
           </p>
         </header>
 
@@ -75,7 +94,9 @@ export default function AdminDashboardPage() {
           <Card className="border-rose-200 bg-rose-50 text-rose-700">
             <CardContent className="flex items-center justify-between gap-4 py-6">
               <div>
-                <h2 className="font-semibold">Não foi possível carregar os indicadores.</h2>
+                <h2 className="font-semibold">
+                  Não foi possível carregar os indicadores.
+                </h2>
                 <p className="text-sm text-rose-600">
                   Verifique sua conexão ou tente novamente em instantes.
                 </p>
@@ -91,36 +112,46 @@ export default function AdminDashboardPage() {
         )}
 
         <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {(isBusy && !data ? Array.from({ length: 4 }) : cards).map((item, index) => {
-            if (!data) {
+          {(isBusy && !data ? Array.from({ length: 4 }) : cards).map(
+            (item, index) => {
+              if (!data) {
+                return (
+                  <Card
+                    key={`skeleton-${index}`}
+                    className="animate-pulse border border-transparent bg-white/70"
+                  >
+                    <CardContent className="flex flex-col gap-4 py-6">
+                      <div className="h-10 w-10 rounded-full bg-gray-200" />
+                      <div className="h-4 w-24 rounded bg-gray-200" />
+                      <div className="h-6 w-32 rounded bg-gray-200" />
+                    </CardContent>
+                  </Card>
+                );
+              }
+
+              const Icon = item.icon;
               return (
-                <Card key={`skeleton-${index}`} className="animate-pulse border border-transparent bg-white/70">
+                <Card
+                  key={item.label}
+                  className="border border-white bg-white shadow-sm transition-shadow hover:shadow-lg"
+                >
                   <CardContent className="flex flex-col gap-4 py-6">
-                    <div className="h-10 w-10 rounded-full bg-gray-200" />
-                    <div className="h-4 w-24 rounded bg-gray-200" />
-                    <div className="h-6 w-32 rounded bg-gray-200" />
+                    <div
+                      className={`flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br ${item.gradient} text-white`}
+                    >
+                      <Icon className="h-6 w-6" />
+                    </div>
+                    <span className="text-sm font-medium text-muted-foreground">
+                      {item.label}
+                    </span>
+                    <span className="text-3xl font-bold text-[#001428]">
+                      {numberFormatter.format(item.value)}
+                    </span>
                   </CardContent>
                 </Card>
               );
             }
-
-            const Icon = item.icon;
-            return (
-              <Card key={item.label} className="border border-white bg-white shadow-sm transition-shadow hover:shadow-lg">
-                <CardContent className="flex flex-col gap-4 py-6">
-                  <div
-                    className={`flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br ${item.gradient} text-white`}
-                  >
-                    <Icon className="h-6 w-6" />
-                  </div>
-                  <span className="text-sm font-medium text-muted-foreground">{item.label}</span>
-                  <span className="text-3xl font-bold text-[#001428]">
-                    {numberFormatter.format(item.value)}
-                  </span>
-                </CardContent>
-              </Card>
-            );
-          })}
+          )}
         </section>
 
         <section>
@@ -140,6 +171,55 @@ export default function AdminDashboardPage() {
                 </div>
               ) : (
                 <UserGrowthChart data={data?.timeline ?? []} />
+              )}
+            </CardContent>
+          </Card>
+        </section>
+
+        <section className="grid gap-6 lg:grid-cols-2">
+          <Card className="border border-white bg-white shadow-sm">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-lg font-semibold text-[#001428]">
+                Top 10 dispositivos mais favoritados
+              </CardTitle>
+              <p className="text-sm text-muted-foreground">
+                Popularidade com base no volume total de favoritos.
+              </p>
+            </CardHeader>
+            <CardContent>
+              {isBusy && !data ? (
+                <div className="flex h-64 items-center justify-center">
+                  <Loader2 className="h-8 w-8 animate-spin text-rose-500" />
+                </div>
+              ) : (
+                <HorizontalBarChart
+                  data={topFavorites}
+                  emptyMessage="Ainda não há favoritos suficientes para exibir este ranking."
+                />
+              )}
+            </CardContent>
+          </Card>
+
+          <Card className="border border-white bg-white shadow-sm">
+            <CardHeader className="pb-2">
+              <CardTitle className="text-lg font-semibold text-[#001428]">
+                10 dispositivos menos favoritados
+              </CardTitle>
+              <p className="text-sm text-muted-foreground">
+                Equipamentos com menor engajamento em favoritos.
+              </p>
+            </CardHeader>
+            <CardContent>
+              {isBusy && !data ? (
+                <div className="flex h-64 items-center justify-center">
+                  <Loader2 className="h-8 w-8 animate-spin text-rose-500" />
+                </div>
+              ) : (
+                <HorizontalBarChart
+                  data={leastFavorites}
+                  emptyMessage="Nenhum dispositivo com favoritos registrados até o momento."
+                  barClassName="bg-gradient-to-r from-indigo-400 to-blue-500"
+                />
               )}
             </CardContent>
           </Card>

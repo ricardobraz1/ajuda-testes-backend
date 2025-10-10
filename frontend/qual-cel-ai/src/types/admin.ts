@@ -10,8 +10,17 @@ export interface UsersTimelinePoint {
   total: number;
 }
 
+export interface FavoriteRankingItem {
+  dispositivoId: string;
+  title: string;
+  favorites: number;
+}
+
 export interface AdminOverviewMetrics {
   totals: AdminTotals;
   timeline: UsersTimelinePoint[];
+  favorites: {
+    top: FavoriteRankingItem[];
+    bottom: FavoriteRankingItem[];
+  };
 }
-
