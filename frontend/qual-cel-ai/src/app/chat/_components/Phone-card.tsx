@@ -36,7 +36,7 @@ export function PhoneCard({
   };
 
   return (
-    <Card className="w-full bg-[#f5f3f1] border border-gray-200 rounded-2xl shadow-sm scroll-m-2 overflow-hidden flex flex-col transition-transform duration-300 hover:scale-[1.02]">
+    <Card className="w-full bg-[#f5f3f1] border border-gray-200 rounded-2xl shadow-sm scroll-m-2 overflow-hidden flex flex-col transition-transform duration-300 hover:scale-[1.02] hover:border-gray-300">
       <CardHeader className="p-2">
         <h3 className="text-[#001428] font-semibold text-sm leading-snug">
           {item.title}
