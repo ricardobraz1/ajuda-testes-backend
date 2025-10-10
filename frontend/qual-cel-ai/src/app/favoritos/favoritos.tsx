@@ -76,13 +76,9 @@ export default function FavoritosContent() {
           <span className="text-sm font-semibold uppercase tracking-wide text-rose-500">
             Seus favoritos
           </span>
-          <h1 className="text-3xl font-bold text-[#001428]">
-            Moto Match ❤️
-          </h1>
           <p className="max-w-2xl text-sm text-muted-foreground">
             Gerencie os aparelhos que você marcou como favoritos durante suas
-            conversas com a Moto Match AI. Remover um item daqui também o tira
-            da lista de favoritos do chat.
+            conversas com a Moto Match AI.
           </p>
         </header>
 
