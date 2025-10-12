@@ -10,19 +10,20 @@ import {
 import { formatCelular } from "@/utils/masks";
 
 // Mock do next/navigation
-const pushMock = jest.fn();
+const mockPush = jest.fn();
 let mockId = mockUsersAdm[0].idUsuario;
 
 jest.mock("next/navigation", () => ({
-  useRouter: () => ({ push: pushMock, replace: pushMock }),
+  useRouter: () => ({ push: mockPush, replace: mockPush }),
   useParams: () => ({ id: mockId }),
 }));
 
 // Mock do useAuth
-const useAuthMock = jest.fn();
 jest.mock("@/hooks/useAuth", () => ({
-  useAuth: () => useAuthMock(),
+  useAuth: jest.fn(),
 }));
+
+import { useAuth } from "@/hooks/useAuth";
 
 // Mock do useProtectedRoute
 jest.mock("@/hooks/useProtectedRoute", () => ({
@@ -32,12 +33,12 @@ jest.mock("@/hooks/useProtectedRoute", () => ({
 describe("EditUserPage Component", () => {
   beforeEach(() => {
     mockAxios.reset();
-    pushMock.mockClear();
+    mockPush.mockClear();
   });
 
   describe("Admin", () => {
     beforeEach(() => {
-      useAuthMock.mockReturnValue({ user: userMockAdmin, loading: false });
+      (useAuth as jest.Mock).mockReturnValue({ user: userMockAdmin, loading: false });
       mockId = mockUsersAdm[0].idUsuario;
     });
 
@@ -46,21 +47,11 @@ describe("EditUserPage Component", () => {
 
       render(<EditUserPage />);
 
-      expect(
-        await screen.findByDisplayValue(mockUsersAdm[0].nome)
-      ).toBeInTheDocument();
-      expect(
-        screen.getByDisplayValue(mockUsersAdm[0].username)
-      ).toBeInTheDocument();
-      expect(
-        screen.getByDisplayValue(mockUsersAdm[0].email)
-      ).toBeInTheDocument();
-      expect(
-        screen.getByDisplayValue(formatCelular(mockUsersAdm[0].celular))
-      ).toBeInTheDocument();
-      expect(
-        screen.getByDisplayValue(mockUsersAdm[0].nascimento)
-      ).toBeInTheDocument();
+      expect(await screen.findByDisplayValue(mockUsersAdm[0].nome)).toBeInTheDocument();
+      expect(screen.getByDisplayValue(mockUsersAdm[0].username)).toBeInTheDocument();
+      expect(screen.getByDisplayValue(mockUsersAdm[0].email)).toBeInTheDocument();
+      expect(screen.getByDisplayValue(formatCelular(mockUsersAdm[0].celular))).toBeInTheDocument();
+      expect(screen.getByDisplayValue(mockUsersAdm[0].nascimento)).toBeInTheDocument();
       expect(screen.getByLabelText(/Usuário/i)).toBeInTheDocument();
       expect(screen.getByLabelText(/Suporte/i)).toBeInTheDocument();
       expect(screen.getByLabelText(/Administrador/i)).toBeInTheDocument();
@@ -73,18 +64,14 @@ describe("EditUserPage Component", () => {
       render(<EditUserPage />);
 
       const nomeInput = await screen.findByDisplayValue(mockUsersAdm[0].nome);
-      const submitButton = await screen.findByRole("button", {
-        name: /Salvar alterações/i,
-      });
+      const submitButton = await screen.findByRole("button", { name: /Salvar alterações/i });
 
       await userEvent.clear(nomeInput);
       await userEvent.type(nomeInput, "Nome Alterado");
       fireEvent.click(submitButton);
 
       await waitFor(() => {
-        expect(
-          screen.getByText(/Usuário atualizado com sucesso!/i)
-        ).toBeInTheDocument();
+        expect(screen.getByText(/Usuário atualizado com sucesso!/i)).toBeInTheDocument();
       });
     });
 
@@ -93,37 +80,33 @@ describe("EditUserPage Component", () => {
 
       render(<EditUserPage />);
 
-      const cancelButton = await screen.findByRole("button", {
-        name: /Cancelar/i,
-      });
+      const cancelButton = await screen.findByRole("button", { name: /Cancelar/i });
       fireEvent.click(cancelButton);
 
       await waitFor(() => {
-        expect(pushMock).toHaveBeenCalledWith("/admin/users");
+        expect(mockPush).toHaveBeenCalledWith("/admin/users");
       });
     });
   });
 
   describe("Usuário Suporte", () => {
     beforeEach(() => {
-      useAuthMock.mockReturnValue({ user: userMockSuport, loading: false });
+      (useAuth as jest.Mock).mockReturnValue({ user: userMockSuport, loading: false });
     });
 
     it("Usuário suporte não deve acessar usuários admin", async () => {
-      mockAxios
-        .onGet(`/users/${mockUsersAdm[0].idUsuario}`)
-        .reply(200, mockUsersAdm[0]);
+      mockAxios.onGet(`/users/${mockUsersAdm[0].idUsuario}`).reply(200, mockUsersAdm[0]);
 
       render(<EditUserPage />);
 
       await waitFor(() => {
-        expect(pushMock).toHaveBeenCalledWith("/admin/users");
+        expect(mockPush).toHaveBeenCalledWith("/admin/users");
       });
     });
 
     it("Deve exibir apenas opção de usuário comum", async () => {
       const mockUser = { ...mockUsersAdm[1], tipo: "1" };
-      mockId = mockUsersAdm[1].idUsuario; // atualiza id para o useParams
+      mockId = mockUsersAdm[1].idUsuario;
       mockAxios.onGet(`/users/${mockId}`).reply(200, mockUser);
 
       render(<EditUserPage />);

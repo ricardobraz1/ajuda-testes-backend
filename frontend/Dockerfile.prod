@@ -1,0 +1,35 @@
+# Stage 1: Build
+FROM node:lts AS builder
+WORKDIR /app
+
+# Define build-arg para Next.js
+ARG NEXT_PUBLIC_API_URL
+ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL
+
+# Instala todas as dependências
+COPY package*.json ./
+RUN npm ci
+
+# Copia o código
+COPY . .
+
+# Build do Next.js
+RUN npm run build
+
+# Stage 2: Runtime
+FROM node:lts
+WORKDIR /app
+
+# Instala apenas dependências de produção
+COPY package*.json ./
+RUN npm ci --omit=dev
+
+# Copia build real do Next.js
+COPY --from=builder /app/.next ./.next
+COPY --from=builder /app/public ./public
+
+# Expõe porta
+EXPOSE 3000
+
+# Comando de execução
+CMD ["npm", "run", "start"]

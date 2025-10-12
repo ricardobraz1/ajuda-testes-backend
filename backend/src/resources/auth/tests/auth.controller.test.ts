@@ -1,20 +1,38 @@
-import request from "supertest";
 import express from "express";
 import session from "express-session";
-import authRouter from "../auth.router";
-import { mockUsers, newUserMockAuth } from "../../../tests/mocks/usuarios";
+import request from "supertest";
+import { Prisma } from "@prisma/client";
 import { StatusCodes } from "http-status-codes";
+
+import authRouter from "../auth.router";
 import { DefaultError } from "../../error/erros";
+import { mockUsers, newUserMockAuth } from "../../../tests/mocks/usuarios";
 
 const issueEmailVerificationTokenMock = jest.fn();
 const verifyEmailTokenMock = jest.fn();
 const sendGmailEmailMock = jest.fn();
 const isGmailConfiguredMock = jest.fn().mockReturnValue(true);
+const isGoogleClientConfiguredMock = jest.fn().mockReturnValue(true);
+const hasRefreshTokenMock = jest.fn().mockReturnValue(true);
+const getOAuthClientMock = jest.fn((...args: unknown[]) => {
+  void args;
+  return {
+    generateAuthUrl: jest.fn().mockReturnValue("http://localhost/google-auth"),
+    setCredentials: jest.fn(),
+    getAccessToken: jest
+      .fn()
+      .mockResolvedValue({ token: "mock-access-token" }),
+  };
+});
 
 jest.mock("../../../utils/gmailClient", () => ({
   sendGmailEmail: (...args: unknown[]) => sendGmailEmailMock(...args),
   isGmailConfigured: () => isGmailConfiguredMock(),
+  isGoogleClientConfigured: () => isGoogleClientConfiguredMock(),
+  hasRefreshToken: () => hasRefreshTokenMock(),
+  getOAuthClient: (...args: unknown[]) => getOAuthClientMock(...args),
 }));
+
 
 // Mock do user.service
 jest.mock("../../user/user.service", () => ({
@@ -335,11 +353,6 @@ describe("Auth Controller", () => {
     });
   });
 });
-
-// ============================
-// TESTES DE DefaultError
-// ============================
-import { Prisma } from "@prisma/client";
 
 describe("DefaultError", () => {
   let mockRes: any;

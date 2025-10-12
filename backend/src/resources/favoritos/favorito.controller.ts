@@ -1,4 +1,4 @@
-import { Request, Response } from "express";
+import { Request, Response, RequestHandler } from "express";
 import * as favoritoService from "./favorito.service";
 import {
   AdicionarFavoritoInput,
@@ -50,12 +50,12 @@ export async function listarFavoritos(req: Request, res: Response) {
   }
 }
 
-export async function removerFavorito(
-  req: Request<RemoverFavoritoParams>,
+export const removerFavorito: RequestHandler = async (
+  req: Request,
   res: Response
-) {
+) => {
   const idUsuario = req.session?.uid;
-  const { idDispositivo } = req.params;
+  const { idDispositivo } = req.params as unknown as RemoverFavoritoParams;
 
   if (!idUsuario) {
     return res.status(401).json({ message: "Usuário não autenticado." });
@@ -68,4 +68,5 @@ export async function removerFavorito(
     console.error(error);
     return res.status(500).json({ message: "Erro ao remover favorito." });
   }
-}
+};
+

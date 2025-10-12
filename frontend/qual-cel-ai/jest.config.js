@@ -1,14 +1,13 @@
 /** @type {import('ts-jest').JestConfigWithTsJest} */
 module.exports = {
-  preset: "ts-jest/presets/js-with-ts",
-  testEnvironment: "jest-environment-jsdom",
+  preset: "ts-jest/presets/js-with-babel",
+  testEnvironment: "jsdom",
   roots: ["<rootDir>/src"],
   transform: {
-    "^.+\\.(ts|tsx)$": "ts-jest",
+    "^.+\\.(ts|tsx|js|jsx)$": ["babel-jest", { configFile: "./babel.config.jest.js" }],
   },
   moduleNameMapper: {
-    "\\.(css|scss|sass|png|jpg|jpeg|gif|svg)$":
-      "<rootDir>/__mocks__/styleMock.js",
+    "\\.(css|scss|sass|png|jpg|jpeg|gif|svg)$": "<rootDir>/__mocks__/styleMock.js",
     "^@/(.*)$": "<rootDir>/src/$1",
   },
   setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],

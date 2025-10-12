@@ -23,13 +23,13 @@ export const mockUsers: Usuario[] = [
     celular: "5592977777779",
     password: "12345Ab@",
     tipo: "1",
+    createdAt: new Date("2023-01-02T00:00:00.000Z"),
     emailVerificado: false,
     verificadoEm: null,
-    createdAt: new Date("2024-01-02T10:00:00Z"),
   },
 ];
 
-export const newUserMock = {
+export const newUserMock: Omit<Usuario, "idUsuario"> = {
   username: "novouser",
   nome: "Novo Usuário",
   nascimento: new Date("2000-01-01"),
@@ -37,10 +37,13 @@ export const newUserMock = {
   celular: "5592929999999",
   password: "12345Ab@",
   tipo: "1",
+  createdAt: new Date(),
+  emailVerificado: false,
+  verificadoEm: null,
 };
 
 // Novo usuário para testes de fluxo de erro ou criação única
-export const anotherUserMock = {
+export const anotherUserMock: Omit<Usuario, "idUsuario"> = {
   username: "usuario.unico.erro",
   nome: "Usuário Teste Erro",
   nascimento: new Date("1999-05-05"),
@@ -48,23 +51,34 @@ export const anotherUserMock = {
   celular: "5592988888884",
   password: "Abc1235@",
   tipo: "1",
+  createdAt: new Date(),
+  emailVerificado: false,
+  verificadoEm: null,
 };
 
-export const newUserMockAuth = {
+export const newUserMockAuth: Omit<Usuario, "idUsuario"> = {
   username: "novouser",
   nome: "Novo Usuário",
   nascimento: new Date("2000-01-01"),
   email: "novo@teste.com",
   celular: "5592959999999",
   password: "12345Ab@",
+  tipo: "1",
+  createdAt: new Date(),
+  emailVerificado: false,
+  verificadoEm: null,
 };
 
 // Novo usuário para testes de fluxo de erro ou criação única
-export const anotherUserMockAuth = {
+export const anotherUserMockAuth: Omit<Usuario, "idUsuario"> = {
   username: "usuario_unico_erro",
   nome: "Usuário Teste Erro",
   nascimento: new Date("1999-05-05"),
   email: "erro@teste.com",
   celular: "5592988188888",
   password: "Abc125@",
+  tipo: "1",
+  createdAt: new Date(),
+  emailVerificado: false,
+  verificadoEm: null,
 };

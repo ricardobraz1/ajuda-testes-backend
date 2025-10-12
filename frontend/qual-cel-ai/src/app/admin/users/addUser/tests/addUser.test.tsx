@@ -8,10 +8,10 @@ import {
   userMockSuport,
 } from "@/tests/mocks/usuarios";
 
-// Mock do next/router
-const pushMock = jest.fn();
+// Mock do next/navigation
+const mockPush = jest.fn();
 jest.mock("next/navigation", () => ({
-  useRouter: () => ({ push: pushMock }),
+  useRouter: () => ({ push: mockPush }),
 }));
 
 // Mock do useProtectedRoute
@@ -19,21 +19,22 @@ jest.mock("@/hooks/useProtectedRoute", () => ({
   useProtectedRoute: jest.fn(),
 }));
 
-// Mock do useAuth, será sobrescrito nos beforeEach
-const useAuthMock = jest.fn();
+// Mock do useAuth
 jest.mock("@/hooks/useAuth", () => ({
-  useAuth: () => useAuthMock(),
+  useAuth: jest.fn(),
 }));
+
+import { useAuth } from "@/hooks/useAuth";
 
 describe("AddUserPage Component", () => {
   beforeEach(() => {
     mockAxios.reset();
-    pushMock.mockClear();
+    mockPush.mockClear();
   });
 
   describe("Admin", () => {
     beforeEach(() => {
-      useAuthMock.mockReturnValue({ user: userMockAdmin, loading: false });
+      (useAuth as jest.Mock).mockReturnValue({ user: userMockAdmin, loading: false });
       render(<AddUserPage />);
     });
 
@@ -47,9 +48,7 @@ describe("AddUserPage Component", () => {
       expect(screen.getByLabelText(/Usuário/i)).toBeInTheDocument();
       expect(screen.getByLabelText(/Administrador/i)).toBeInTheDocument();
       expect(screen.getByLabelText(/Suporte/i)).toBeInTheDocument();
-      expect(
-        screen.getByRole("button", { name: /confirmar cadastro/i })
-      ).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /confirmar cadastro/i })).toBeInTheDocument();
     });
 
     it("Usuário admin pode ver todas as opções", () => {
@@ -60,7 +59,7 @@ describe("AddUserPage Component", () => {
 
   describe("Usuário Suporte", () => {
     beforeEach(() => {
-      useAuthMock.mockReturnValue({ user: userMockSuport, loading: false });
+      (useAuth as jest.Mock).mockReturnValue({ user: userMockSuport, loading: false });
       render(<AddUserPage />);
     });
 
@@ -73,69 +72,36 @@ describe("AddUserPage Component", () => {
 
   describe("Formulário e API", () => {
     beforeEach(() => {
-      useAuthMock.mockReturnValue({ user: userMockAdmin, loading: false });
+      (useAuth as jest.Mock).mockReturnValue({ user: userMockAdmin, loading: false });
       render(<AddUserPage />);
     });
 
     it("Deve permitir digitar nos campos e selecionar tipo", async () => {
       await userEvent.type(screen.getByLabelText(/nome/i), newUserMock.nome);
-      await userEvent.type(
-        screen.getByLabelText(/username/i),
-        newUserMock.username
-      );
-      await userEvent.type(
-        screen.getByLabelText(/data de nascimento/i),
-        "2000-01-01"
-      );
+      await userEvent.type(screen.getByLabelText(/username/i), newUserMock.username);
+      await userEvent.type(screen.getByLabelText(/data de nascimento/i), "2000-01-01");
       await userEvent.type(screen.getByLabelText(/e-mail/i), newUserMock.email);
-      await userEvent.type(
-        screen.getByLabelText(/celular/i),
-        newUserMock.celular
-      );
-      await userEvent.type(
-        screen.getByLabelText(/senha/i),
-        newUserMock.password
-      );
+      await userEvent.type(screen.getByLabelText(/celular/i), newUserMock.celular);
+      await userEvent.type(screen.getByLabelText(/senha/i), newUserMock.password);
 
       fireEvent.click(screen.getByLabelText(/usuário/i));
 
       expect(screen.getByLabelText(/nome/i)).toHaveValue(newUserMock.nome);
-      expect(screen.getByLabelText(/username/i)).toHaveValue(
-        newUserMock.username
-      );
-      expect(
-        (screen.getByLabelText(/usuário/i) as HTMLInputElement).checked
-      ).toBe(true);
+      expect(screen.getByLabelText(/username/i)).toHaveValue(newUserMock.username);
+      expect((screen.getByLabelText(/usuário/i) as HTMLInputElement).checked).toBe(true);
     });
 
     it("Deve mostrar erro de campo quando a API retorna 400 com field", async () => {
-      mockAxios.onPost("/users/").reply(400, {
-        field: "username",
-        message: "Username já cadastrado",
-      });
+      mockAxios.onPost("/users/").reply(400, { field: "username", message: "Username já cadastrado" });
 
       await userEvent.type(screen.getByLabelText(/nome/i), newUserMock.nome);
-      await userEvent.type(
-        screen.getByLabelText(/username/i),
-        newUserMock.username
-      );
-      await userEvent.type(
-        screen.getByLabelText(/data de nascimento/i),
-        "2000-01-01"
-      );
+      await userEvent.type(screen.getByLabelText(/username/i), newUserMock.username);
+      await userEvent.type(screen.getByLabelText(/data de nascimento/i), "2000-01-01");
       await userEvent.type(screen.getByLabelText(/e-mail/i), newUserMock.email);
-      await userEvent.type(
-        screen.getByLabelText(/celular/i),
-        newUserMock.celular
-      );
-      await userEvent.type(
-        screen.getByLabelText(/senha/i),
-        newUserMock.password
-      );
+      await userEvent.type(screen.getByLabelText(/celular/i), newUserMock.celular);
+      await userEvent.type(screen.getByLabelText(/senha/i), newUserMock.password);
 
-      fireEvent.click(
-        screen.getByRole("button", { name: /confirmar cadastro/i })
-      );
+      fireEvent.click(screen.getByRole("button", { name: /confirmar cadastro/i }));
 
       await waitFor(() => {
         expect(screen.getByText(/Username já cadastrado/i)).toBeInTheDocument();
@@ -144,34 +110,17 @@ describe("AddUserPage Component", () => {
 
     it("Deve mostrar múltiplos erros de campo quando a API retorna fieldErrors", async () => {
       mockAxios.onPost("/users/").reply(400, {
-        fieldErrors: {
-          username: "Username inválido",
-          password: "Senha fraca",
-        },
+        fieldErrors: { username: "Username inválido", password: "Senha fraca" },
       });
 
       await userEvent.type(screen.getByLabelText(/nome/i), newUserMock.nome);
-      await userEvent.type(
-        screen.getByLabelText(/username/i),
-        newUserMock.username
-      );
-      await userEvent.type(
-        screen.getByLabelText(/data de nascimento/i),
-        "2000-01-01"
-      );
+      await userEvent.type(screen.getByLabelText(/username/i), newUserMock.username);
+      await userEvent.type(screen.getByLabelText(/data de nascimento/i), "2000-01-01");
       await userEvent.type(screen.getByLabelText(/e-mail/i), newUserMock.email);
-      await userEvent.type(
-        screen.getByLabelText(/celular/i),
-        newUserMock.celular
-      );
-      await userEvent.type(
-        screen.getByLabelText(/senha/i),
-        newUserMock.password
-      );
+      await userEvent.type(screen.getByLabelText(/celular/i), newUserMock.celular);
+      await userEvent.type(screen.getByLabelText(/senha/i), newUserMock.password);
 
-      fireEvent.click(
-        screen.getByRole("button", { name: /confirmar cadastro/i })
-      );
+      fireEvent.click(screen.getByRole("button", { name: /confirmar cadastro/i }));
 
       await waitFor(() => {
         expect(screen.getByText(/Username inválido/i)).toBeInTheDocument();
@@ -182,35 +131,18 @@ describe("AddUserPage Component", () => {
     it("Deve mostrar mensagem de sucesso após cadastro bem-sucedido e resetar formulário", async () => {
       mockAxios.onPost("/users/").reply(201, { idUsuario: "123" });
 
-      const nomeInput = screen.getByLabelText(/nome/i);
-      await userEvent.type(nomeInput, newUserMock.nome);
-      await userEvent.type(
-        screen.getByLabelText(/username/i),
-        newUserMock.username
-      );
-      await userEvent.type(
-        screen.getByLabelText(/data de nascimento/i),
-        "2000-01-01"
-      );
+      await userEvent.type(screen.getByLabelText(/nome/i), newUserMock.nome);
+      await userEvent.type(screen.getByLabelText(/username/i), newUserMock.username);
+      await userEvent.type(screen.getByLabelText(/data de nascimento/i), "2000-01-01");
       await userEvent.type(screen.getByLabelText(/e-mail/i), newUserMock.email);
-      await userEvent.type(
-        screen.getByLabelText(/celular/i),
-        newUserMock.celular
-      );
-      await userEvent.type(
-        screen.getByLabelText(/senha/i),
-        newUserMock.password
-      );
+      await userEvent.type(screen.getByLabelText(/celular/i), newUserMock.celular);
+      await userEvent.type(screen.getByLabelText(/senha/i), newUserMock.password);
 
-      fireEvent.click(
-        screen.getByRole("button", { name: /confirmar cadastro/i })
-      );
+      fireEvent.click(screen.getByRole("button", { name: /confirmar cadastro/i }));
 
       await waitFor(() => {
-        expect(
-          screen.getByText(/usuário cadastrado com sucesso/i)
-        ).toBeInTheDocument();
-        expect(nomeInput).toHaveValue("");
+        expect(screen.getByText(/usuário cadastrado com sucesso/i)).toBeInTheDocument();
+        expect(screen.getByLabelText(/nome/i)).toHaveValue("");
       });
     });
 
@@ -218,27 +150,13 @@ describe("AddUserPage Component", () => {
       mockAxios.onPost("/users/").reply(400, "Erro desconhecido");
 
       await userEvent.type(screen.getByLabelText(/nome/i), newUserMock.nome);
-      await userEvent.type(
-        screen.getByLabelText(/username/i),
-        newUserMock.username
-      );
-      await userEvent.type(
-        screen.getByLabelText(/data de nascimento/i),
-        "2000-01-01"
-      );
+      await userEvent.type(screen.getByLabelText(/username/i), newUserMock.username);
+      await userEvent.type(screen.getByLabelText(/data de nascimento/i), "2000-01-01");
       await userEvent.type(screen.getByLabelText(/e-mail/i), newUserMock.email);
-      await userEvent.type(
-        screen.getByLabelText(/celular/i),
-        newUserMock.celular
-      );
-      await userEvent.type(
-        screen.getByLabelText(/senha/i),
-        newUserMock.password
-      );
+      await userEvent.type(screen.getByLabelText(/celular/i), newUserMock.celular);
+      await userEvent.type(screen.getByLabelText(/senha/i), newUserMock.password);
 
-      fireEvent.click(
-        screen.getByRole("button", { name: /confirmar cadastro/i })
-      );
+      fireEvent.click(screen.getByRole("button", { name: /confirmar cadastro/i }));
 
       await waitFor(() => {
         expect(screen.getByText(/Erro desconhecido/i)).toBeInTheDocument();
@@ -248,28 +166,14 @@ describe("AddUserPage Component", () => {
     it("Deve desabilitar o botão ao enviar", async () => {
       mockAxios.onPost("/users/").reply(201, { idUsuario: "123" });
 
-      const button = screen.getByRole("button", {
-        name: /confirmar cadastro/i,
-      });
+      const button = screen.getByRole("button", { name: /confirmar cadastro/i });
 
       await userEvent.type(screen.getByLabelText(/nome/i), newUserMock.nome);
-      await userEvent.type(
-        screen.getByLabelText(/username/i),
-        newUserMock.username
-      );
-      await userEvent.type(
-        screen.getByLabelText(/data de nascimento/i),
-        "2000-01-01"
-      );
+      await userEvent.type(screen.getByLabelText(/username/i), newUserMock.username);
+      await userEvent.type(screen.getByLabelText(/data de nascimento/i), "2000-01-01");
       await userEvent.type(screen.getByLabelText(/e-mail/i), newUserMock.email);
-      await userEvent.type(
-        screen.getByLabelText(/celular/i),
-        newUserMock.celular
-      );
-      await userEvent.type(
-        screen.getByLabelText(/senha/i),
-        newUserMock.password
-      );
+      await userEvent.type(screen.getByLabelText(/celular/i), newUserMock.celular);
+      await userEvent.type(screen.getByLabelText(/senha/i), newUserMock.password);
 
       fireEvent.click(button);
 
@@ -280,7 +184,7 @@ describe("AddUserPage Component", () => {
 
     it("Deve redirecionar ao clicar no botão voltar", () => {
       fireEvent.click(screen.getByRole("button", { name: /voltar/i }));
-      expect(pushMock).toHaveBeenCalledWith("/admin/users");
+      expect(mockPush).toHaveBeenCalledWith("/admin/users");
     });
   });
 });
