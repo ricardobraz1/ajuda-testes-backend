@@ -1,9 +1,10 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import Login from "../page";
+import Login from "../_components/loginPage";
 import { mockAxios } from "@/tests/mocks/axios";
 import { mockUsers } from "@/tests/mocks/usuarios";
 import { useAuth } from "@/hooks/useAuth";
+import { toast } from "sonner";
 
 // Mock do router do Next.js (IMPORTANTE: deve ficar no topo)
 jest.mock("next/navigation", () => ({
@@ -17,6 +18,12 @@ jest.mock("@/hooks/useAuth", () => ({
   useAuth: jest.fn(),
 }));
 
+jest.mock("sonner", () => ({
+  toast: {
+    success: jest.fn(),
+  },
+}));
+
 describe("Login Component", () => {
   const mockRefreshUser = jest.fn();
 
@@ -26,6 +33,7 @@ describe("Login Component", () => {
     });
     jest.clearAllMocks();
     mockAxios.reset(); // Reset dos mocks antes de cada teste
+    (toast.success as jest.Mock).mockClear();
   });
 
   it("Deve renderizar todos os campos e botão", () => {
@@ -102,6 +110,9 @@ describe("Login Component", () => {
     await user.click(submitButton);
 
     await waitFor(() => expect(mockRefreshUser).toHaveBeenCalled());
+    expect(toast.success).toHaveBeenCalledWith(
+      "Autenticação realizada com sucesso!"
+    );
   });
 
   it("Deve mostrar estado de loading durante submit", async () => {
@@ -135,5 +146,32 @@ describe("Login Component", () => {
     // Resolva a promise para finalizar teste
     resolvePromise!();
     await waitFor(() => expect(submitButton).toHaveTextContent(/entrar/i));
+  });
+
+  it("Deve informar quando o e-mail não estiver verificado", async () => {
+    mockAxios.onPost("/auth/login").reply(403, {
+      message: "E-mail não verificado. Verifique sua caixa de entrada.",
+    });
+
+    render(<Login />);
+    const user = userEvent.setup();
+
+    const usernameInput = screen.getByLabelText(/nome de usuário/i);
+    const passwordInput = screen.getByLabelText(/senha/i, {
+      selector: "input",
+    });
+    const submitButton = screen.getByRole("button", { name: /entrar/i });
+
+    await user.type(usernameInput, mockUsers[0].username);
+    await user.type(passwordInput, mockUsers[0].password);
+    await user.click(submitButton);
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(
+          /E-mail não verificado. Verifique sua caixa de entrada./i
+        )
+      ).toBeInTheDocument();
+    });
   });
 });

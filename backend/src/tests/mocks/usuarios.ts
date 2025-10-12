@@ -10,6 +10,9 @@ export const mockUsers: Usuario[] = [
     celular: "5592977777777",
     password: "12345Ab@",
     tipo: "0",
+    emailVerificado: true,
+    verificadoEm: new Date("2024-01-01T12:00:00Z"),
+    createdAt: new Date("2024-01-01T10:00:00Z"),
   },
   {
     idUsuario: "422496bb-b726-4351-bb8b-5b5faadb425d",
@@ -20,6 +23,9 @@ export const mockUsers: Usuario[] = [
     celular: "5592977777779",
     password: "12345Ab@",
     tipo: "1",
+    emailVerificado: false,
+    verificadoEm: null,
+    createdAt: new Date("2024-01-02T10:00:00Z"),
   },
 ];
 

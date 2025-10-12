@@ -9,6 +9,7 @@ import swaggerUi from "swagger-ui-express";
 import swaggerFile from "./swagger-output.json";
 import cors from "cors";
 import crypto from "crypto";
+import authRouter from "./resources/auth/auth.router";
 
 declare module "express-session" {
   interface SessionData {
@@ -47,6 +48,7 @@ app.use(
 
 app.use(express.json());
 
+app.use("/api/auth", authRouter);
 app.use("/api", swaggerUi.serve, swaggerUi.setup(swaggerFile));
 
 app.use(router);

@@ -1,6 +1,4 @@
-// src/types/historico.ts
-
-import type { BackendDispositivo } from "./phones"; // Reutilizando seu tipo existente
+import type { BackendDispositivo } from "./phones"; 
 
 export interface PaginationMeta {
   totalItems: number;
@@ -12,7 +10,7 @@ export interface PaginationMeta {
 export interface HistoricoResultado {
   idResultado: string;
   matchScore: number;
-  dispositivo: BackendDispositivo; // Reutiliza o tipo que você já tem
+  dispositivo: BackendDispositivo; 
 }
 
 export interface HistoricoFavorito {
@@ -21,7 +19,7 @@ export interface HistoricoFavorito {
 
 export interface HistoricoItem {
   idHistorico: string;
-  createdAt: string; // Vem como string no JSON
+  createdAt: string; 
   criterios: {
     tipo: string;
     descricao: string;

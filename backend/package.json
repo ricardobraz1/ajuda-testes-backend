@@ -28,6 +28,7 @@
     "express": "^5.1.0",
     "express-session": "^1.18.1",
     "glob": "^11.0.3",
+    "googleapis": "^144.0.0",
     "http-status-codes": "^2.3.0",
     "joi": "^17.13.3",
     "pacote": "^21.0.1",

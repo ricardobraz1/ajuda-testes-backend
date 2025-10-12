@@ -8,7 +8,7 @@ import {
   findMatchingDispositivos,
 } from "../dispositivo.service";
 
-import schema, { schemaBatch, pesquisaSchema } from "../dispositivo.shema";
+import schema, { schemaBatch, pesquisaSchema } from "../dispositivo.schema";
 import { prismaMock } from "../../../tests/mocks/databaseMock";
 import { Prisma } from "@prisma/client";
 

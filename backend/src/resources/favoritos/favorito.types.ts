@@ -3,6 +3,6 @@ export interface AdicionarFavoritoInput {
   idHistorico: string;
 }
 
-export interface RemoverFavoritoParams {
+export interface RemoverFavoritoParams extends Record<string, string> {
   idDispositivo: string;
 }

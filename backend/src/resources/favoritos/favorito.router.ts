@@ -6,7 +6,12 @@ import {
   adicionarFavoritoSchema,
   removerFavoritoSchema,
 } from "./favorito.schema";
-import { addFavorito, listarFavoritos, removerFavorito } from "./favorito.controller";
+import {
+  addFavorito,
+  listarFavoritos,
+  removerFavorito,
+} from "./favorito.controller";
+import { RemoverFavoritoParams } from "./favorito.types";
 
 const router = Router();
 
@@ -23,7 +28,7 @@ router.get(
   listarFavoritos
 );
 
-router.delete(
+router.delete<RemoverFavoritoParams>(
   "/:idDispositivo",
   isAuth, 
   validate(removerFavoritoSchema, "params"),
