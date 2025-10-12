@@ -22,7 +22,7 @@ export function DeviceSpecs({ specs }: DeviceSpecsProps) {
             // Se o valor não existir, não renderiza nada
             if (!value) return null;
 
-            const { label, formattedValue } = formatSpec(key, value);
+            const { label, formattedValue } = formatSpec(String(key), value); // <- ajuste aqui
 
             return (
               <div key={key}>
