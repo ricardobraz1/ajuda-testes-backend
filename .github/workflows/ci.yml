@@ -63,7 +63,7 @@ jobs:
           docker build \
             --build-arg NEXT_PUBLIC_API_URL=https://back-c16b.onrender.com/v1 \
             -t front-test \
-            -f frontend/qual-cel-ai/Dockerfile.prod \
+            -f frontend/Dockerfile.prod \
             frontend/qual-cel-ai
 
   create_pr_to_main:
