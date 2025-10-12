@@ -14,8 +14,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: 'false'  # Desativado para evitar o problema de cache global
-
+          # Não usa o cache do setup-node aqui
+          
       # --- BACKEND ---
       - name: Cache backend npm
         uses: actions/cache@v3
