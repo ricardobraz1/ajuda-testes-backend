@@ -65,17 +65,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          persist-credentials: false  
+          persist-credentials: true  # mantém o GITHUB_TOKEN padrão
 
-      - name: Create or Update Pull Request develop → main
+      - name: Create Pull Request develop → main
         uses: peter-evans/create-pull-request@v6
         with:
-          token: ${{ secrets.GITHUB_TOKEN }}
           base: main
-          head: develop                
+          branch: develop
           title: "Auto PR: develop → main (CI passed)"
           body: |
             PR gerado automaticamente após a CI bem-sucedida.
             Inclui as mudanças mais recentes de develop.
           signoff: false
-          update-existing: true        
+          delete-branch: false
+          draft: false
