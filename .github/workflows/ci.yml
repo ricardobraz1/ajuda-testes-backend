@@ -14,8 +14,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          # Não usa o cache do setup-node aqui
-          
+
       # --- BACKEND ---
       - name: Cache backend npm
         uses: actions/cache@v3
@@ -25,12 +24,10 @@ jobs:
           restore-keys: |
             backend-npm-
 
-      - name: Install & test backend (dev mode)
+      - name: Install & test backend
         run: |
-          set -e
           cd backend
           npm ci
-          # Geração do Prisma Client
           npx prisma generate
           npm run test -- --passWithNoTests
 
@@ -43,23 +40,18 @@ jobs:
           restore-keys: |
             frontend-npm-
 
-      - name: Install & test frontend (dev mode)
+      - name: Install & test frontend
         run: |
-          set -e
           cd frontend/qual-cel-ai
           npm ci
           npm run test -- --passWithNoTests
 
-      # --- Validate backend Dockerfile (prod)
+      # --- Validate Dockerfiles ---
       - name: Validate backend Dockerfile (prod)
-        run: |
-          set -e
-          docker build -t back-test -f backend/Dockerfile.prod backend
+        run: docker build -t back-test -f backend/Dockerfile.prod backend
 
-      # --- Validate frontend Dockerfile (prod)
       - name: Validate frontend Dockerfile (prod)
         run: |
-          set -e
           docker build \
             --build-arg NEXT_PUBLIC_API_URL=https://back-c16b.onrender.com/v1 \
             -t front-test \
@@ -77,9 +69,10 @@ jobs:
         uses: peter-evans/create-pull-request@v6
         with:
           token: ${{ github.token }}
-          base: main
-          branch: develop
+          base: main        # PR vai para main
+          branch: develop   # pega a develop atual
           title: "Auto PR: develop → main (CI passed)"
           body: |
             PR gerado automaticamente após a CI bem-sucedida.
             Inclui as mudanças mais recentes de develop.
+          signoff: false
