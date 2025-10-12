@@ -1,14 +1,42 @@
+# --------------------------
+# Stage 1: Build
+# --------------------------
+FROM node:lts AS builder
+WORKDIR /app
+
+# Copia package.json e package-lock.json
+COPY package*.json ./
+
+# Instala TODAS as dependências (prod + dev)
+RUN npm ci
+
+# Copia todo o código
+COPY . .
+
+# Gera o Prisma Client
+RUN npx prisma generate
+
+# Compila TypeScript
+RUN npm run build
+
+# --------------------------
+# Stage 2: Runtime / produção
+# --------------------------
 FROM node:lts
 WORKDIR /app
 
+# Copia apenas package.json e package-lock.json
 COPY package*.json ./
+
+# Instala apenas dependências de produção
 RUN npm ci --omit=dev
 
-COPY . .
+# Copia build e Prisma Client do stage anterior
+COPY --from=builder /app/build ./build
+COPY --from=builder /app/prisma ./prisma
 
-RUN npx prisma generate
-RUN npm run build
-
+# Expõe porta
 EXPOSE 3001
-CMD ["sh", "-c", "npx prisma migrate deploy || npx prisma generate && node build/index.js"]
 
+# Comando de execução
+CMD ["sh", "-c", "npx prisma migrate deploy || npx prisma generate && node build/index.js"]
