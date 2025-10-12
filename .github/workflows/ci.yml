@@ -14,9 +14,17 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: 'npm'
+          cache: 'false'  # Desativado para evitar o problema de cache global
 
       # --- BACKEND ---
+      - name: Cache backend npm
+        uses: actions/cache@v3
+        with:
+          path: backend/node_modules
+          key: backend-npm-${{ hashFiles('backend/package-lock.json') }}
+          restore-keys: |
+            backend-npm-
+
       - name: Install & test backend (dev mode)
         run: |
           set -e
@@ -25,6 +33,14 @@ jobs:
           npm run test -- --passWithNoTests
 
       # --- FRONTEND ---
+      - name: Cache frontend npm
+        uses: actions/cache@v3
+        with:
+          path: frontend/qual-cel-ai/node_modules
+          key: frontend-npm-${{ hashFiles('frontend/qual-cel-ai/package-lock.json') }}
+          restore-keys: |
+            frontend-npm-
+
       - name: Install & test frontend (dev mode)
         run: |
           set -e
