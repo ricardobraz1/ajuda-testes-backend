@@ -64,15 +64,18 @@ jobs:
     if: ${{ needs.test_and_validate.result == 'success' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false  
 
-      - name: Create Pull Request develop → main
+      - name: Create or Update Pull Request develop → main
         uses: peter-evans/create-pull-request@v6
         with:
-          token: ${{ github.token }}
-          base: main        # PR vai para main
-          branch: develop   # pega a develop atual
+          token: ${{ secrets.GITHUB_TOKEN }}
+          base: main
+          head: develop                
           title: "Auto PR: develop → main (CI passed)"
           body: |
             PR gerado automaticamente após a CI bem-sucedida.
             Inclui as mudanças mais recentes de develop.
           signoff: false
+          update-existing: true        
