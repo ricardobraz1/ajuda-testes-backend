@@ -129,23 +129,26 @@ export default function AdminDashboardPage() {
                 );
               }
 
-              const Icon = item.icon;
+              // Ajuste aqui: garante que item é MetricCardConfig
+              const typedItem = item as MetricCardConfig;
+              const Icon = typedItem.icon;
+
               return (
                 <Card
-                  key={item.label}
+                  key={typedItem.label}
                   className="border border-white bg-white shadow-sm transition-shadow hover:shadow-lg"
                 >
                   <CardContent className="flex flex-col gap-4 py-6">
                     <div
-                      className={`flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br ${item.gradient} text-white`}
+                      className={`flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br ${typedItem.gradient} text-white`}
                     >
                       <Icon className="h-6 w-6" />
                     </div>
                     <span className="text-sm font-medium text-muted-foreground">
-                      {item.label}
+                      {typedItem.label}
                     </span>
                     <span className="text-3xl font-bold text-[#001428]">
-                      {numberFormatter.format(item.value)}
+                      {numberFormatter.format(typedItem.value)}
                     </span>
                   </CardContent>
                 </Card>
