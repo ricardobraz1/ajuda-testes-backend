@@ -8,6 +8,7 @@ import swaggerUi from "swagger-ui-express";
 import swaggerFile from "./swagger-output.json";
 import cors from "cors";
 import crypto from "crypto";
+import authRouter from "./resources/auth/auth.router";
 import { RedisStore } from "connect-redis";
 import Redis from "ioredis";
 
@@ -17,7 +18,6 @@ declare module "express-session" {
     userTypeId: string; // tipo do usuário (ex: "0" admin, "1" usuário)
   }
 }
-
 
 dotenv.config();
 validateEnv();
@@ -35,7 +35,8 @@ app.use(
 async function setupSession() {
   const sessionOptions: session.SessionOptions = {
     genid: () => uuidv4(),
-    secret: process.env.SESSION_SECRET ?? crypto.randomBytes(64).toString("hex"),
+    secret:
+      process.env.SESSION_SECRET ?? crypto.randomBytes(64).toString("hex"),
     resave: false,
     saveUninitialized: false,
     cookie: {
@@ -49,6 +50,8 @@ async function setupSession() {
   if (process.env.NODE_ENV === "production" && process.env.REDIS_URL) {
     console.log("Configurando Redis como store de sessão...");
 
+    app.use("/api/auth", authRouter);
+    app.use("/api", swaggerUi.serve, swaggerUi.setup(swaggerFile));
     try {
       const redisClient = new Redis(process.env.REDIS_URL, {
         tls: { rejectUnauthorized: false },
@@ -75,16 +78,21 @@ async function setupSession() {
       });
 
       sessionOptions.store = store;
-      console.log("🗄️  Sessões configuradas com RedisStore");
+      console.log("Sessões configuradas com RedisStore");
     } catch (err) {
-      console.error("Falha ao conectar ao Redis. Usando MemoryStore local.", err);
+      console.error(
+        "Falha ao conectar ao Redis. Usando MemoryStore local.",
+        err
+      );
     }
   } else {
     console.log("Usando MemoryStore local (modo dev ou sem REDIS_URL)");
   }
 
   app.use(session(sessionOptions));
-  console.log(`Store ativo: ${sessionOptions.store ? "RedisStore" : "MemoryStore"}`);
+  console.log(
+    `Store ativo: ${sessionOptions.store ? "RedisStore" : "MemoryStore"}`
+  );
 }
 
 setupSession().then(() => {

@@ -1,11 +1,37 @@
-import request from "supertest";
 import express from "express";
 import session from "express-session";
-import authRouter from "../auth.router";
-import { mockUsers, newUserMockAuth, anotherUserMockAuth } from "../../../tests/mocks/usuarios";
-import { compare } from "bcryptjs";
+import request from "supertest";
+import { Prisma } from "@prisma/client";
 import { StatusCodes } from "http-status-codes";
+
+import authRouter from "../auth.router";
 import { DefaultError } from "../../error/erros";
+import { mockUsers, newUserMockAuth } from "../../../tests/mocks/usuarios";
+
+const issueEmailVerificationTokenMock = jest.fn();
+const verifyEmailTokenMock = jest.fn();
+const sendGmailEmailMock = jest.fn();
+const isGmailConfiguredMock = jest.fn().mockReturnValue(true);
+const isGoogleClientConfiguredMock = jest.fn().mockReturnValue(true);
+const hasRefreshTokenMock = jest.fn().mockReturnValue(true);
+const getOAuthClientMock = jest.fn((...args: unknown[]) => {
+  void args;
+  return {
+    generateAuthUrl: jest.fn().mockReturnValue("http://localhost/google-auth"),
+    setCredentials: jest.fn(),
+    getAccessToken: jest
+      .fn()
+      .mockResolvedValue({ token: "mock-access-token" }),
+  };
+});
+
+jest.mock("../../../utils/gmailClient", () => ({
+  sendGmailEmail: (...args: unknown[]) => sendGmailEmailMock(...args),
+  isGmailConfigured: () => isGmailConfiguredMock(),
+  isGoogleClientConfigured: () => isGoogleClientConfiguredMock(),
+  hasRefreshToken: () => hasRefreshTokenMock(),
+  getOAuthClient: (...args: unknown[]) => getOAuthClientMock(...args),
+}));
 
 
 // Mock do user.service
@@ -24,7 +50,13 @@ jest.mock("../../user/user.service", () => ({
     (celular: string) => mockUsers.find((u) => u.celular === celular) || null
   ),
   createUsuario: jest.fn((data) => {
-    const newUser = { ...data, idUsuario: "novo-id" };
+    const newUser = {
+      ...data,
+      idUsuario: "novo-id",
+      emailVerificado: false,
+      verificadoEm: null,
+      createdAt: new Date(),
+    };
     mockUsers.push(newUser as any);
     return newUser;
   }),
@@ -38,6 +70,13 @@ jest.mock("../auth.service", () => ({
     if (data.password === user.password) return user;
     return null;
   }),
+}));
+
+jest.mock("../emailVerification.service", () => ({
+  issueEmailVerificationToken: (...args: unknown[]) =>
+    issueEmailVerificationTokenMock(...args),
+  verifyEmailToken: (...args: unknown[]) =>
+    verifyEmailTokenMock(...args),
 }));
 
 describe("Auth Controller", () => {
@@ -58,6 +97,21 @@ describe("Auth Controller", () => {
     agent = request.agent(app);
   });
 
+  beforeEach(() => {
+    issueEmailVerificationTokenMock.mockResolvedValue({
+      token: "token-mock",
+      verificationUrl:
+        "http://localhost:3000/verify-email?token=token-mock",
+      expiresAt: new Date(Date.now() + 3600000),
+      emailSent: true,
+    });
+    verifyEmailTokenMock.mockReset();
+    sendGmailEmailMock.mockReset();
+    sendGmailEmailMock.mockResolvedValue("message-id");
+    isGmailConfiguredMock.mockReset();
+    isGmailConfiguredMock.mockReturnValue(true);
+  });
+
   afterEach(() => {
     jest.clearAllMocks();
   });
@@ -72,7 +126,19 @@ describe("Auth Controller", () => {
   it("deve cadastrar um usuário no /signup", async () => {
     const res = await agent.post("/auth/signup").send(newUserMockAuth);
     expect(res.status).toBe(StatusCodes.CREATED);
-    expect(res.body.username).toBe(newUserMockAuth.username);
+    expect(res.body).toHaveProperty(
+      "message",
+      "Cadastro realizado com sucesso. Verifique seu e-mail para ativar a conta."
+    );
+    expect(res.body.user.username).toBe(newUserMockAuth.username);
+    expect(issueEmailVerificationTokenMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        idUsuario: "novo-id",
+        email: newUserMockAuth.email,
+      })
+    );
+    expect(res.body.verification).toBeDefined();
+    expect(res.body.verification.verificationUrl).toContain("token-mock");
   });
 
   it("não deve cadastrar se usuário já existe", async () => {
@@ -138,6 +204,18 @@ describe("Auth Controller", () => {
     });
     expect(res.status).toBe(StatusCodes.UNAUTHORIZED);
     expect(res.body).toHaveProperty("message", "Credenciais inválidas");
+  });
+
+  it("não deve logar se o e-mail não estiver verificado", async () => {
+    const res = await agent.post("/auth/login").send({
+      username: mockUsers[1].username,
+      password: mockUsers[1].password,
+    });
+    expect(res.status).toBe(StatusCodes.FORBIDDEN);
+    expect(res.body).toHaveProperty(
+      "message",
+      "E-mail não verificado. Verifique sua caixa de entrada ou solicite um novo link."
+    );
   });
 
   // ============================
@@ -212,12 +290,69 @@ describe("Auth Controller", () => {
     expect(res.status).toBe(StatusCodes.INTERNAL_SERVER_ERROR);
     expect(res.body).toHaveProperty("message");
   });
-});
 
-// ============================
-// TESTES DE DefaultError
-// ============================
-import { Prisma } from "@prisma/client";
+  // ============================
+  // TESTES DE VERIFICAÇÃO DE E-MAIL
+  // ============================
+  it("deve verificar e-mail com token válido", async () => {
+    verifyEmailTokenMock.mockResolvedValueOnce({ status: "success" });
+    const res = await agent
+      .get("/auth/verify-email")
+      .query({ token: "token-valido" });
+    expect(res.status).toBe(StatusCodes.OK);
+    expect(res.body).toMatchObject({
+      status: "success",
+      message: "E-mail verificado com sucesso.",
+    });
+  });
+
+  it("deve indicar token inválido", async () => {
+    verifyEmailTokenMock.mockResolvedValueOnce({ status: "invalid" });
+    const res = await agent
+      .get("/auth/verify-email")
+      .query({ token: "token-invalido" });
+    expect(res.status).toBe(StatusCodes.BAD_REQUEST);
+    expect(res.body).toMatchObject({
+      status: "invalid",
+      message: "Token de verificação inválido ou já utilizado.",
+    });
+  });
+
+  it("deve indicar token expirado", async () => {
+    verifyEmailTokenMock.mockResolvedValueOnce({ status: "expired" });
+    const res = await agent
+      .get("/auth/verify-email")
+      .query({ token: "token-expirado" });
+    expect(res.status).toBe(StatusCodes.GONE);
+    expect(res.body).toMatchObject({
+      status: "expired",
+      message: "O link de verificação expirou. Solicite um novo e-mail.",
+    });
+  });
+
+  it("deve informar quando o e-mail já está verificado", async () => {
+    verifyEmailTokenMock.mockResolvedValueOnce({
+      status: "already-verified",
+    });
+    const res = await agent
+      .get("/auth/verify-email")
+      .query({ token: "token-usado" });
+    expect(res.status).toBe(StatusCodes.OK);
+    expect(res.body).toMatchObject({
+      status: "already-verified",
+      message: "E-mail já verificado anteriormente.",
+    });
+  });
+
+  it("deve retornar erro quando token não é informado", async () => {
+    const res = await agent.get("/auth/verify-email");
+    expect(res.status).toBe(StatusCodes.BAD_REQUEST);
+    expect(res.body).toMatchObject({
+      status: "invalid",
+      message: "Token de verificação inválido.",
+    });
+  });
+});
 
 describe("DefaultError", () => {
   let mockRes: any;

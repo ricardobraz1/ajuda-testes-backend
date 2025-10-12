@@ -10,7 +10,9 @@ export const mockUsers: Usuario[] = [
     celular: "5592977777777",
     password: "12345Ab@",
     tipo: "0",
-    createdAt: new Date("2023-01-01T00:00:00.000Z"),
+    emailVerificado: true,
+    verificadoEm: new Date("2024-01-01T12:00:00Z"),
+    createdAt: new Date("2024-01-01T10:00:00Z"),
   },
   {
     idUsuario: "422496bb-b726-4351-bb8b-5b5faadb425d",
@@ -22,6 +24,8 @@ export const mockUsers: Usuario[] = [
     password: "12345Ab@",
     tipo: "1",
     createdAt: new Date("2023-01-02T00:00:00.000Z"),
+    emailVerificado: false,
+    verificadoEm: null,
   },
 ];
 
@@ -34,6 +38,8 @@ export const newUserMock: Omit<Usuario, "idUsuario"> = {
   password: "12345Ab@",
   tipo: "1",
   createdAt: new Date(),
+  emailVerificado: false,
+  verificadoEm: null,
 };
 
 // Novo usuário para testes de fluxo de erro ou criação única
@@ -46,6 +52,8 @@ export const anotherUserMock: Omit<Usuario, "idUsuario"> = {
   password: "Abc1235@",
   tipo: "1",
   createdAt: new Date(),
+  emailVerificado: false,
+  verificadoEm: null,
 };
 
 export const newUserMockAuth: Omit<Usuario, "idUsuario"> = {
@@ -57,6 +65,8 @@ export const newUserMockAuth: Omit<Usuario, "idUsuario"> = {
   password: "12345Ab@",
   tipo: "1",
   createdAt: new Date(),
+  emailVerificado: false,
+  verificadoEm: null,
 };
 
 // Novo usuário para testes de fluxo de erro ou criação única
@@ -69,4 +79,6 @@ export const anotherUserMockAuth: Omit<Usuario, "idUsuario"> = {
   password: "Abc125@",
   tipo: "1",
   createdAt: new Date(),
+  emailVerificado: false,
+  verificadoEm: null,
 };

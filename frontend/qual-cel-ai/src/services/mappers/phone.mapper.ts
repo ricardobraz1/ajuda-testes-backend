@@ -23,9 +23,6 @@ function mapCaracteristicasToSpecs(
   caracteristicas: BackendCaracteristica[] | null | undefined
 ): PhoneSpecs {
   const specs: Partial<PhoneSpecs> = {};
-
-  // MUDANÇA 1: Garante que 'caracteristicas' seja um array antes do loop
-  // Se 'caracteristicas' for null ou undefined, usamos um array vazio [].
   (caracteristicas || []).forEach((item) => {
     // Adicionamos optional chaining (?) para segurança extra
     const tipo = item.caracteristica?.tipo?.toLowerCase().trim();
@@ -50,8 +47,6 @@ export function mapDispositivoToPhoneItem(
   const phoneItem: PhoneItem = {
     id: dispositivo.idDispositivo,
     title: `${dispositivo.fabricante} ${dispositivo.modelo}`,
-    // MUDANÇA 2: Garante que 'photos' seja um array antes de mapear
-    // Se 'dispositivo.photos' for null ou undefined, usamos um array vazio [].
     imageUrls: (dispositivo.photos || []).map((photo) => photo.src),
     specs: mapCaracteristicasToSpecs(dispositivo.caracteristicas),
   };

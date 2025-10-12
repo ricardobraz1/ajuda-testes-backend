@@ -1,7 +1,7 @@
 // src/app/signup/tests/signup.test.tsx
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import SignUp from "../page";
+import SignUp from "../signupPage";
 import { mockAxios } from "../../../tests/mocks/axios";
 import { newUserMock } from "../../../tests/mocks/usuarios";
 

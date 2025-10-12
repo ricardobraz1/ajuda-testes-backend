@@ -19,6 +19,10 @@ export interface UserAuth {
   email: string;
   celular: string;
   tipo: string;
+  nascimento: string;
+  emailVerificado: boolean;
+  verificadoEm: string | null;
+  createdAt: string;
 }
 
 export interface UserCadastroAdm {

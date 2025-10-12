@@ -33,6 +33,8 @@ model Usuario {
   nome       String   @map("tx_nome") @db.VarChar(100)
   nascimento DateTime @map("dt_nascimento") @db.Date
   email      String   @unique @map("tx_email") @db.VarChar(100)
+  emailVerificado Boolean   @default(false) @map("fl_email_verificado")
+  verificadoEm    DateTime? @map("dt_email_verificado") @db.DateTime(3)
   celular    String   @unique @map("tx_celular") @db.VarChar(15)
   password   String   @map("tx_password") @db.VarChar(255)
   tipo       String   @default("1") @map("tx_tipo") @db.Char(1)
@@ -40,9 +42,42 @@ model Usuario {
 
   favoritos Favorito[]
   pesquisas HistoricoPesquisa[]
+  contasOAuth ContaOAuth[]
+  tokensVerificacaoEmail EmailVerificationToken[]
 
   @@index([username])
   @@map("usuario")
+}
+
+model ContaOAuth {
+  idConta       String   @id @default(uuid()) @map("id_conta") @db.Char(36)
+  provedor      String   @map("tx_provedor") @db.VarChar(40)
+  provedorId    String   @map("tx_provedor_id") @db.VarChar(100)
+  emailProvedor String?  @map("tx_email_provedor") @db.VarChar(100)
+  fotoPerfil    String?  @map("tx_foto_perfil") @db.VarChar(255)
+  accessToken   String?  @map("tx_access_token") @db.Text
+  refreshToken  String?  @map("tx_refresh_token") @db.Text
+  idUsuario     String   @map("id_usuario") @db.Char(36)
+  createdAt     DateTime @default(now()) @map("dt_created_at") @db.DateTime(3)
+
+  usuario Usuario @relation(fields: [idUsuario], references: [idUsuario], onDelete: Cascade)
+
+  @@unique([provedor, provedorId], name: "provedor_provedorId")
+  @@index([idUsuario])
+  @@map("conta_oauth")
+}
+
+model EmailVerificationToken {
+  id        String   @id @default(uuid()) @map("id_token") @db.Char(36)
+  token     String   @unique @map("tx_token") @db.Char(64)
+  userId    String   @map("id_usuario") @db.Char(36)
+  expiresAt DateTime @map("dt_expires_at") @db.DateTime(3)
+  createdAt DateTime @default(now()) @map("dt_created_at") @db.DateTime(3)
+
+  usuario Usuario @relation(fields: [userId], references: [idUsuario], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("email_verification_token")
 }
 
 model Caracteristica {
