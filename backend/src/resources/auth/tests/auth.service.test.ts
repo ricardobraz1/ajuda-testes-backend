@@ -1,5 +1,3 @@
-// ========== IMPORTANTE: colocar os jest.mock() ANTES do import do módulo sob teste ==========
-
 import { mockUsers } from "../../../tests/mocks/usuarios";
 
 // mocks simples que serão compartilhados nas funções
