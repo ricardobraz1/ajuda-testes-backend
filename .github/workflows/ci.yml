@@ -30,6 +30,8 @@ jobs:
           set -e
           cd backend
           npm ci
+          # Geração do Prisma Client
+          npx prisma generate
           npm run test -- --passWithNoTests
 
       # --- FRONTEND ---
