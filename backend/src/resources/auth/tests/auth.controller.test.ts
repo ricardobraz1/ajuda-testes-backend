@@ -2,15 +2,11 @@ import request from "supertest";
 import express from "express";
 import session from "express-session";
 import authRouter from "../auth.router";
-import { mockUsers, newUserMockAuth } from "../../../tests/mocks/usuarios";
+import { mockUsers, newUserMockAuth, anotherUserMockAuth } from "../../../tests/mocks/usuarios";
 import { compare } from "bcryptjs";
-import {
-  mockUsers,
-  newUserMockAuth,
-  anotherUserMockAuth,
-} from "../../../tests/mocks/usuarios";
 import { StatusCodes } from "http-status-codes";
 import { DefaultError } from "../../error/erros";
+
 
 // Mock do user.service
 jest.mock("../../user/user.service", () => ({

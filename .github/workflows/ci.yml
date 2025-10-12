@@ -1,0 +1,67 @@
+name: CI - Test & Create PR (develop → main)
+
+on:
+  push:
+    branches: [ develop ]
+
+jobs:
+  test_and_validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      # --- BACKEND ---
+      - name: Install & test backend (dev mode)
+        run: |
+          set -e
+          cd backend
+          npm ci
+          npm run test -- --passWithNoTests
+
+      # --- FRONTEND ---
+      - name: Install & test frontend (dev mode)
+        run: |
+          set -e
+          cd frontend/qual-cel-ai
+          npm ci
+          npm run test -- --passWithNoTests
+
+      # --- Validate backend Dockerfile (prod)
+      - name: Validate backend Dockerfile (prod)
+        run: |
+          set -e
+          docker build -t back-test -f backend/Dockerfile.prod backend
+
+      # --- Validate frontend Dockerfile (prod)
+      - name: Validate frontend Dockerfile (prod)
+        run: |
+          set -e
+          docker build \
+            --build-arg NEXT_PUBLIC_API_URL=https://back-c16b.onrender.com/v1 \
+            -t front-test \
+            -f frontend/qual-cel-ai/Dockerfile.prod \
+            frontend/qual-cel-ai
+
+  create_pr_to_main:
+    runs-on: ubuntu-latest
+    needs: test_and_validate
+    if: ${{ needs.test_and_validate.result == 'success' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create Pull Request develop → main
+        uses: peter-evans/create-pull-request@v6
+        with:
+          token: ${{ github.token }}
+          base: main
+          branch: develop
+          title: "Auto PR: develop → main (CI passed)"
+          body: |
+            PR gerado automaticamente após a CI bem-sucedida.
+            Inclui as mudanças mais recentes de develop.

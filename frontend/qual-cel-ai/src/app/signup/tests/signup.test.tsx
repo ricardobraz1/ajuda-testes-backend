@@ -5,16 +5,16 @@ import SignUp from "../page";
 import { mockAxios } from "../../../tests/mocks/axios";
 import { newUserMock } from "../../../tests/mocks/usuarios";
 
-// Mock do next/router
-const pushMock = jest.fn();
+// Mock do next/navigation
+const mockPush = jest.fn();
 jest.mock("next/navigation", () => ({
-  useRouter: () => ({ push: pushMock }),
+  useRouter: () => ({ push: mockPush }),
 }));
 
 describe("SignUp Component", () => {
   beforeEach(() => {
-    mockAxios.reset(); // limpar qualquer mock anterior
-    pushMock.mockClear(); // limpar chamadas anteriores do push
+    mockAxios.reset(); // limpa qualquer mock anterior
+    mockPush.mockClear(); // limpa chamadas anteriores do push
   });
 
   it("Deve renderizar todos os campos do formulário", () => {
@@ -48,7 +48,7 @@ describe("SignUp Component", () => {
     expect(screen.getByLabelText(/username/i)).toHaveValue("novoUser");
   });
 
-  it("Deve mostrar erro quando a API retorna 400", async () => {
+  it("Deve mostrar erro específico de campo quando API retorna 400", async () => {
     mockAxios.onPost("/auth/signup").reply(400, {
       field: "username",
       message: "Username cadastrado",
@@ -70,7 +70,10 @@ describe("SignUp Component", () => {
       screen.getByLabelText(/celular/i),
       newUserMock.celular
     );
-    await userEvent.type(screen.getByLabelText(/senha/i), newUserMock.password);
+    await userEvent.type(
+      screen.getByLabelText(/senha/i),
+      newUserMock.password
+    );
 
     fireEvent.click(
       screen.getByRole("button", { name: /confirmar cadastro/i })
@@ -100,47 +103,17 @@ describe("SignUp Component", () => {
       screen.getByLabelText(/celular/i),
       newUserMock.celular
     );
-    await userEvent.type(screen.getByLabelText(/senha/i), newUserMock.password);
+    await userEvent.type(
+      screen.getByLabelText(/senha/i),
+      newUserMock.password
+    );
 
     fireEvent.click(
       screen.getByRole("button", { name: /confirmar cadastro/i })
     );
 
     await waitFor(() => {
-      expect(pushMock).toHaveBeenCalledWith("/login");
-    });
-  });
-
-  it("Deve mostrar erro específico de campo retornado pela API", async () => {
-    mockAxios.onPost("/auth/signup").reply(400, {
-      field: "email",
-      message: "E-mail já cadastrado",
-    });
-
-    render(<SignUp />);
-
-    await userEvent.type(screen.getByLabelText(/nome/i), newUserMock.nome);
-    await userEvent.type(
-      screen.getByLabelText(/username/i),
-      newUserMock.username
-    );
-    await userEvent.type(
-      screen.getByLabelText(/data de nascimento/i),
-      "2000-01-01"
-    );
-    await userEvent.type(screen.getByLabelText(/e-mail/i), newUserMock.email);
-    await userEvent.type(
-      screen.getByLabelText(/celular/i),
-      newUserMock.celular
-    );
-    await userEvent.type(screen.getByLabelText(/senha/i), newUserMock.password);
-
-    fireEvent.click(
-      screen.getByRole("button", { name: /confirmar cadastro/i })
-    );
-
-    await waitFor(() => {
-      expect(screen.getByText(/E-mail já cadastrado/i)).toBeInTheDocument();
+      expect(mockPush).toHaveBeenCalledWith("/login");
     });
   });
 
@@ -168,7 +141,10 @@ describe("SignUp Component", () => {
       screen.getByLabelText(/celular/i),
       newUserMock.celular
     );
-    await userEvent.type(screen.getByLabelText(/senha/i), newUserMock.password);
+    await userEvent.type(
+      screen.getByLabelText(/senha/i),
+      newUserMock.password
+    );
 
     fireEvent.click(
       screen.getByRole("button", { name: /confirmar cadastro/i })
@@ -180,7 +156,7 @@ describe("SignUp Component", () => {
     });
   });
 
-  it("Deve mostrar erro geral quando a API retorna uma string simples", async () => {
+  it("Deve mostrar erro geral quando API retorna string simples", async () => {
     mockAxios.onPost("/auth/signup").reply(400, "Erro desconhecido");
 
     render(<SignUp />);
@@ -199,7 +175,10 @@ describe("SignUp Component", () => {
       screen.getByLabelText(/celular/i),
       newUserMock.celular
     );
-    await userEvent.type(screen.getByLabelText(/senha/i), newUserMock.password);
+    await userEvent.type(
+      screen.getByLabelText(/senha/i),
+      newUserMock.password
+    );
 
     fireEvent.click(
       screen.getByRole("button", { name: /confirmar cadastro/i })
